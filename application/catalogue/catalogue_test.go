@@ -45,4 +45,13 @@ func TestTheFeedInUseIsFoundWhereItIs(t *testing.T) {
 	if i := FeedIndex(sampleCatalogue[1].Feeds, sampleCatalogue[1].Feeds[0]); i != 0 {
 		t.Errorf("feed %d", i)
 	}
+	// A choice read back from settings carries no publisher; it is still the
+	// catalogue's feed.
+	published := []news.Feed{{Name: "Paper", URL: "https://example.com/paper", Publisher: "The Paper"}}
+	if i := FeedIndex(published, news.Feed{Name: "Paper", URL: "https://example.com/paper"}); i != 0 {
+		t.Errorf("a saved choice was not found: %d", i)
+	}
+	if i := FeedIndex(published, news.Feed{Name: "Other", URL: "https://example.com/paper"}); i != -1 {
+		t.Errorf("a feed of another name was taken for it: %d", i)
+	}
 }

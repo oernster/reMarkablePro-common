@@ -96,3 +96,37 @@ func TestFeedFailures(t *testing.T) {
 		t.Error("bad URL not reported")
 	}
 }
+
+// A synthetic document with each picture form measured on 2026-12-21: sizes
+// in media:content (the Guardian), a thumbnail (the BBC), a video named the
+// same way and the full HTML in content:encoded (NASA).
+const mediaDoc = `<?xml version="1.0"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel><title>  Sample paper  </title>
+<item><title>Sized</title><link>https://example.com/s</link>
+<media:content width="140" url="https://example.com/140.jpg"/><media:content width="wide" url="https://example.com/x.jpg"/>
+<media:content medium="video" url="https://example.com/v.mp4"/><media:thumbnail width="240" url="https://example.com/t.jpg"/>
+<content:encoded><![CDATA[<p><img src="https://example.com/n.jpg"></p>]]></content:encoded></item>
+</channel></rss>`
+
+func TestAChannelGivesItsTitleAndEachItemsPictures(t *testing.T) {
+	t.Parallel()
+	srv, _ := testkit.Serve(t, http.StatusOK, mediaDoc)
+	ch, err := FetchChannel(context.Background(), srv.Client(), srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch.Title != "Sample paper" || len(ch.Items) != 1 {
+		t.Fatalf("channel %+v", ch)
+	}
+	it := ch.Items[0]
+	if len(it.Contents) != 3 || it.Contents[0].Width != "140" || it.Contents[1].Width != "wide" || len(it.Thumbnails) != 1 || it.Thumbnails[0].URL != "https://example.com/t.jpg" {
+		t.Fatalf("media %+v %+v", it.Contents, it.Thumbnails)
+	}
+	if !it.Contents[0].IsImage() || it.Contents[2].IsImage() || (Media{Type: "audio/mpeg"}).IsImage() || !(Media{Medium: "image", Type: "image/jpeg"}).IsImage() {
+		t.Fatal("pictures and other media are not told apart")
+	}
+	if !strings.Contains(it.Encoded, "n.jpg") {
+		t.Fatalf("encoded %q", it.Encoded)
+	}
+}

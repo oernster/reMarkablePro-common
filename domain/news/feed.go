@@ -7,10 +7,17 @@ import (
 )
 
 // Feed is one news feed: a name to choose it by and its RSS address.
+// Publisher names who writes its stories, for credits; empty when not known
+// (a feed the owner added), so the feed's own title stands in.
 type Feed struct {
-	Name string
-	URL  string
+	Name      string
+	URL       string
+	Publisher string
 }
+
+// Same reports whether two feeds are the same choice: the same name and
+// address, the two things a choice is saved by; the publisher is not saved.
+func (f Feed) Same(o Feed) bool { return f.Name == o.Name && f.URL == o.URL }
 
 // Category is a named group of feeds in the catalogue.
 type Category struct {

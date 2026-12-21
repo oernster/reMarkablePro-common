@@ -117,3 +117,23 @@ func TestPictureRefusesWhatGoesWrong(t *testing.T) {
 		t.Error("unreachable server not reported")
 	}
 }
+
+// An app's own limits hold where the standard ones would let a picture by.
+func TestAnAppsOwnLimitsHold(t *testing.T) {
+	t.Parallel()
+	png := encodedPNG(t)
+	srv, _ := testkit.Serve(t, http.StatusOK, string(png))
+	body, err := Within(srv.Client(), Standard()).Bytes(context.Background(), srv.URL)
+	if err != nil || string(body) != string(png) {
+		t.Fatalf("bytes %d, %v", len(body), err)
+	}
+	if _, err := Within(srv.Client(), Limits{Bytes: len(png) - 1, Side: MaxSide}).Picture(context.Background(), srv.URL); !errors.Is(err, ErrTooLarge) {
+		t.Errorf("over the app's byte limit: %v", err)
+	}
+	if _, err := (Limits{Bytes: len(png) - 1, Side: MaxSide}).Decode(png); !errors.Is(err, ErrTooLarge) {
+		t.Errorf("decoding over the byte limit: %v", err)
+	}
+	if _, err := (Limits{Bytes: MaxBytes, Side: sample().Bounds().Dx() - 1}).Decode(png); !errors.Is(err, ErrTooLarge) {
+		t.Errorf("over the app's side limit: %v", err)
+	}
+}

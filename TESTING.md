@@ -57,7 +57,9 @@ in the owner's zone (a July time, so UTC left unconverted reads an hour
 early, which was seen to fail). With pictures, each lands in its place; one
 that fails, panics or has an address that is not https keeps its caption
 alone and joins the error; no more than `MaxPictures` are fetched. `application/catalogue` puts "My feeds" first
-only when there are any and finds the feed in use on each screen.
+only when there are any and finds the feed in use on each screen, a
+choice read back from settings (which carries no publisher) included: with
+whole feeds compared again, that was seen to fail.
 
 ### The adapters read the real formats
 
@@ -72,7 +74,9 @@ item's own link were each seen to fail.
 
 `infrastructure/feeds` parses documents with the structure of the live BBC
 feeds, reads a description holding HTML (a Guardian sample) as its text
-alone, which was seen to fail with the description left as written. It also
+alone, which was seen to fail with the description left as written. It
+reads a channel's title and each item's pictures as Media RSS names them
+(sizes, a thumbnail, a video told apart from a picture) and its full HTML. It also
 holds the catalogue to what the screens can show (every address
 https, no name twice, no more categories or feeds than a screen holds).
 `infrastructure/article` reads sample pages built to the markup measured on
@@ -103,7 +107,10 @@ to fail.
 `infrastructure/picture`
 decodes JPEG, PNG and WebP (the one-pixel lossless WebP browsers' feature
 checks use, since Go has no WebP encoder) and refuses a body over `MaxBytes` or a picture stating
-a side over `MaxSide`, before any pixel is set aside. `infrastructure/qtfb` proves, for each
+a side over `MaxSide`, before any pixel is set aside; an app's own smaller
+limits refuse what the standard ones let by; `Bytes` gives the picture
+as sent. `infrastructure/atomic` writes into a new folder, replaces a file
+whole leaving no temporary file behind and fails beneath a file. `infrastructure/qtfb` proves, for each
 of AppLoad's four rotation codes, where the frame's corners land, that taps
 map back to the frame pixel, that a frame of the wrong shape or an unknown
 code is refused, the RGB565 packing and that an init reply asking for an

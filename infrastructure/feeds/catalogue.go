@@ -8,36 +8,36 @@ import "remarkablepro-common/domain/news"
 // found. Feeds that failed either check were left out, not listed here.
 var Catalogue = []news.Category{
 	{Name: "Top stories", Feeds: []news.Feed{
-		{Name: "BBC News", URL: BBCTopStoriesURL},
+		{Name: "BBC News", URL: BBCTopStoriesURL, Publisher: "BBC"},
 	}},
 	{Name: "UK", Feeds: []news.Feed{
-		{Name: "BBC News UK", URL: "https://feeds.bbci.co.uk/news/uk/rss.xml"},
-		{Name: "The Guardian UK", URL: "https://www.theguardian.com/uk-news/rss"},
-		{Name: "The Independent UK", URL: "https://www.independent.co.uk/news/uk/rss"},
+		{Name: "BBC News UK", URL: "https://feeds.bbci.co.uk/news/uk/rss.xml", Publisher: "BBC"},
+		{Name: "The Guardian UK", URL: "https://www.theguardian.com/uk-news/rss", Publisher: "The Guardian"},
+		{Name: "The Independent UK", URL: "https://www.independent.co.uk/news/uk/rss", Publisher: "The Independent"},
 	}},
 	{Name: "World", Feeds: []news.Feed{
-		{Name: "BBC News World", URL: "https://feeds.bbci.co.uk/news/world/rss.xml"},
-		{Name: "The Guardian World", URL: "https://www.theguardian.com/world/rss"},
-		{Name: "NPR World", URL: "https://feeds.npr.org/1004/rss.xml"},
+		{Name: "BBC News World", URL: "https://feeds.bbci.co.uk/news/world/rss.xml", Publisher: "BBC"},
+		{Name: "The Guardian World", URL: "https://www.theguardian.com/world/rss", Publisher: "The Guardian"},
+		{Name: "NPR World", URL: "https://feeds.npr.org/1004/rss.xml", Publisher: "NPR"},
 	}},
 	{Name: "Technology", Feeds: []news.Feed{
-		{Name: "BBC Technology", URL: "https://feeds.bbci.co.uk/news/technology/rss.xml"},
-		{Name: "The Guardian Technology", URL: "https://www.theguardian.com/uk/technology/rss"},
+		{Name: "BBC Technology", URL: "https://feeds.bbci.co.uk/news/technology/rss.xml", Publisher: "BBC"},
+		{Name: "The Guardian Technology", URL: "https://www.theguardian.com/uk/technology/rss", Publisher: "The Guardian"},
 	}},
 	{Name: "Science", Feeds: []news.Feed{
-		{Name: "BBC Science", URL: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"},
-		{Name: "The Guardian Science", URL: "https://www.theguardian.com/science/rss"},
-		{Name: "New Scientist", URL: "https://www.newscientist.com/feed/home/"},
-		{Name: "NASA", URL: "https://www.nasa.gov/news-release/feed/"},
+		{Name: "BBC Science", URL: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", Publisher: "BBC"},
+		{Name: "The Guardian Science", URL: "https://www.theguardian.com/science/rss", Publisher: "The Guardian"},
+		{Name: "New Scientist", URL: "https://www.newscientist.com/feed/home/", Publisher: "New Scientist"},
+		{Name: "NASA", URL: "https://www.nasa.gov/news-release/feed/", Publisher: "NASA"},
 	}},
 	{Name: "Sport", Feeds: []news.Feed{
-		{Name: "BBC Sport", URL: "https://feeds.bbci.co.uk/sport/rss.xml"},
-		{Name: "The Guardian Sport", URL: "https://www.theguardian.com/uk/sport/rss"},
+		{Name: "BBC Sport", URL: "https://feeds.bbci.co.uk/sport/rss.xml", Publisher: "BBC"},
+		{Name: "The Guardian Sport", URL: "https://www.theguardian.com/uk/sport/rss", Publisher: "The Guardian"},
 	}},
 	{Name: "Business", Feeds: []news.Feed{
-		{Name: "BBC Business", URL: "https://feeds.bbci.co.uk/news/business/rss.xml"},
-		{Name: "The Guardian Business", URL: "https://www.theguardian.com/uk/business/rss"},
-		{Name: "NPR Business", URL: "https://feeds.npr.org/1006/rss.xml"},
+		{Name: "BBC Business", URL: "https://feeds.bbci.co.uk/news/business/rss.xml", Publisher: "BBC"},
+		{Name: "The Guardian Business", URL: "https://www.theguardian.com/uk/business/rss", Publisher: "The Guardian"},
+		{Name: "NPR Business", URL: "https://feeds.npr.org/1006/rss.xml", Publisher: "NPR"},
 	}},
 }
 

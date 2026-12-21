@@ -8,7 +8,7 @@ import (
 
 func TestCheckFeedsHoldsTheLeastAndTheMost(t *testing.T) {
 	t.Parallel()
-	one := []Feed{{"A", "https://example.com/a"}}
+	one := []Feed{{Name: "A", URL: "https://example.com/a"}}
 	if err := CheckFeeds(one, 1); err != nil {
 		t.Errorf("one feed with a least of one: %v", err)
 	}
@@ -26,14 +26,14 @@ func TestCheckFeedsHoldsTheLeastAndTheMost(t *testing.T) {
 
 func TestCheckFeedsNamesWhatIsWrong(t *testing.T) {
 	t.Parallel()
-	good := Feed{"A", "https://example.com/a"}
+	good := Feed{Name: "A", URL: "https://example.com/a"}
 	cases := []struct {
 		feeds []Feed
 		says  string
 	}{
-		{[]Feed{{" ", good.URL}}, "no name"},
-		{[]Feed{{strings.Repeat("x", MaxFeedNameLength+1), good.URL}}, "longer than"},
-		{[]Feed{{"A", "http://example.com/a"}}, "https address"},
+		{[]Feed{{Name: " ", URL: good.URL}}, "no name"},
+		{[]Feed{{Name: strings.Repeat("x", MaxFeedNameLength+1), URL: good.URL}}, "longer than"},
+		{[]Feed{{Name: "A", URL: "http://example.com/a"}}, "https address"},
 		{[]Feed{good, good}, "used twice"},
 	}
 	for _, c := range cases {
@@ -74,5 +74,15 @@ func TestIsWebLink(t *testing.T) {
 		if got := IsWebLink(link); got != want {
 			t.Errorf("IsWebLink(%q) = %v, want %v", link, got, want)
 		}
+	}
+}
+
+// A choice is saved by name and address; the publisher is not saved, so it
+// never tells two choices apart.
+func TestAFeedIsTheSameChoiceByNameAndAddress(t *testing.T) {
+	t.Parallel()
+	saved := Feed{Name: "A", URL: "https://example.com/a"}
+	if !(Feed{Name: "A", URL: saved.URL, Publisher: "P"}).Same(saved) || (Feed{Name: "B", URL: saved.URL}).Same(saved) || (Feed{Name: "A", URL: "https://example.com/b"}).Same(saved) {
+		t.Fatal("Same does not follow name and address")
 	}
 }

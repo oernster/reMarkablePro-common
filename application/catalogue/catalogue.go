@@ -43,7 +43,7 @@ func FeedNames(feeds []news.Feed) []string {
 // there.
 func FeedIndex(feeds []news.Feed, inUse news.Feed) int {
 	for i, f := range feeds {
-		if f == inUse {
+		if f.Same(inUse) {
 			return i
 		}
 	}

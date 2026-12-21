@@ -20,7 +20,7 @@ domain may not import this module's infrastructure.
 Module path `remarkablepro-common`.
 
 ```
-domain/news               Feed and its checks, Headline, NewestFirst(By), IsWebLink
+domain/news               Feed (with its publisher), Same and its checks, Headline, NewestFirst(By), IsWebLink
 domain/freshness          when data has grown stale: StaleAfterCycles, Stale
 domain/text               FitWords, WrapWords
 domain/surface            the two layouts, Landscape and Portrait
@@ -29,9 +29,12 @@ application/stamp         how dates and times are written; the update line, Upda
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment
-infrastructure/feeds      the RSS parser (Fetch), News, the built-in Catalogue
+infrastructure/feeds      the RSS parser (Fetch; FetchChannel with the feed's title, each item's Media RSS
+                          pictures and full HTML), Headline, News, the built-in Catalogue with publishers
 infrastructure/article    story.Source: a story's paragraphs and pictures from its page
-infrastructure/picture    story.Pictures: a picture fetched and decoded, its size capped
+infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded within Limits, the
+                          Standard ones or an app's own
+infrastructure/atomic     a file written whole or not at all
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
 ui/theme                  black, white and red
