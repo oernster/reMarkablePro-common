@@ -13,7 +13,7 @@ import (
 	"remarkablepro-common/domain/news"
 )
 
-// london reads every instant in a zone with daylight saving, as an owner's
+// london reads every instant in a zone with daylight saving, as a user's
 // tablet would.
 func london(t *testing.T) Local {
 	t.Helper()
@@ -100,7 +100,7 @@ func TestComposeShowsTheArticle(t *testing.T) {
 	}
 }
 
-// A live blog's update is headed by its time in the owner's zone; July is
+// A live blog's update is headed by its time in the user's zone; July is
 // British Summer Time, so a time left in UTC would read an hour early.
 func TestAnUpdateIsHeadedByItsLocalTime(t *testing.T) {
 	t.Parallel()

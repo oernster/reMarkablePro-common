@@ -83,7 +83,7 @@ one measured on the tablet (2026-12-21).
 
 | Decision | Chosen | Over | Because |
 |---|---|---|---|
-| Sharing | a sibling module reached by `replace` | a published, versioned module; copying the code into each app | two apps by one owner change together; a version per change would be ceremony with no reader |
+| Sharing | a sibling module reached by `replace` | a published, versioned module; copying the code into each app | two apps by one author change together; a version per change would be ceremony with no reader |
 | Rasteriser | `golang.org/x/image` pinned at the version the dashboard's golden images were drawn with | the newest | a newer version can move pixels; the goldens hold the drawing still |
 | The guards | one package, `archtest`, called by every structural test | a copy per repository | a rule held in two places drifts; this way a guard proved here holds everywhere |
 | Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |

@@ -26,7 +26,7 @@ const (
 	reasonRotation        = 0
 	// In AppLoad's default quick mode the Paper Pro showed pure green as
 	// grey while red, yellow and blue came through; in the content mode
-	// green showed (measured by the owner, 2026-12-21).
+	// green showed (seen on the tablet, 2026-12-21).
 	msgSetRefreshMode = 5
 	refreshContent    = 3
 

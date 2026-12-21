@@ -56,7 +56,7 @@ ellipsis and wrapping.
 `application/story` composes a story from a fake source that fails, finds no
 text or is never asked because the link is not https, each falling back to
 the summary with its reason. A live blog update's heading reads its time
-in the owner's zone (a July time, so UTC left unconverted reads an hour
+in the user's zone (a July time, so UTC left unconverted reads an hour
 early, which was seen to fail). With pictures, each lands in its place; one
 that fails, panics or has an address that is not https keeps its caption
 alone and joins the error; no more than `MaxPictures` are fetched. `application/catalogue` puts "My feeds" first

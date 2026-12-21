@@ -6,13 +6,13 @@ package catalogue
 import "remarkablepro-common/domain/news"
 
 // Wording of the feed choice: the title over the categories and the category
-// holding the owner's own feeds.
+// holding the user's own feeds.
 const (
 	Title    = "Choose a news feed"
 	OwnFeeds = "My feeds"
 )
 
-// Categories are the categories to choose from: the owner's own feeds first
+// Categories are the categories to choose from: the user's own feeds first
 // when there are any, then the catalogue. The catalogue is not changed.
 func Categories(own []news.Feed, catalogue []news.Category) []news.Category {
 	if len(own) == 0 {

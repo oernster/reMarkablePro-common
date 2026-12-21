@@ -3,7 +3,7 @@ package feeds
 import "remarkablepro-common/domain/news"
 
 // Entry is one feed as a settings file lists it, under the "feeds" key: the
-// shape every app reading the owner's own feeds shares.
+// shape every app reading the user's own feeds shares.
 type Entry struct {
 	Name string `json:"name"`
 	URL  string `json:"url"`

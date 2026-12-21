@@ -17,7 +17,7 @@ var sampleCatalogue = []news.Category{
 	{Name: "Sport", Feeds: []news.Feed{{Name: "Sample Sport", URL: "https://example.com/sport"}}},
 }
 
-func TestCategoriesPutTheOwnersFeedsFirst(t *testing.T) {
+func TestCategoriesPutTheUsersFeedsFirst(t *testing.T) {
 	t.Parallel()
 	if got := CategoryNames(Categories(nil, sampleCatalogue)); !slices.Equal(got, []string{"Science", "Sport"}) {
 		t.Errorf("no own feeds gave %v", got)

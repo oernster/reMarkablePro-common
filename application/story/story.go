@@ -38,7 +38,7 @@ type Pictures interface {
 	Picture(ctx context.Context, link string) (image.Image, error)
 }
 
-// Local converts an instant to the time zone the owner reads in. The app
+// Local converts an instant to the time zone the user reads in. The app
 // passes its own conversion, so the zone changes in one place only.
 type Local func(time.Time) time.Time
 
@@ -117,7 +117,7 @@ func hasText(parts []Part) bool {
 }
 
 // blocks turns parts into the page's blocks, fetching up to MaxPictures
-// pictures at once. An update's heading reads its time in the owner's zone,
+// pictures at once. An update's heading reads its time in the user's zone,
 // then its title. A picture whose address is not a web link keeps its
 // caption alone, as does one whose fetch fails or panics; each failure joins
 // the error.

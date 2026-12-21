@@ -1,6 +1,6 @@
 // Package jsonkey rewrites top-level keys of a JSON settings file, keeping
-// every other key as written, so an app saving what the owner chose on the
-// tablet never loses what the owner wrote by hand.
+// every other key as written, so an app saving what the user chose on the
+// tablet never loses what the user wrote by hand.
 package jsonkey
 
 import (

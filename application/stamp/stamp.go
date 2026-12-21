@@ -22,7 +22,7 @@ const (
 )
 
 // Updated is the update line for data last fetched at at, its time in the
-// owner's zone through local; NotUpdated when at is zero.
+// user's zone through local; NotUpdated when at is zero.
 func Updated(local func(time.Time) time.Time, at time.Time) string {
 	if at.IsZero() {
 		return NotUpdated

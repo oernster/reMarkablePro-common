@@ -61,5 +61,5 @@ var Catalogue = []news.Category{
 }
 
 // DefaultFeed is the feed in use when the settings file names none and lists
-// none of the owner's own: the catalogue's first.
+// none of the user's own: the catalogue's first.
 var DefaultFeed = Catalogue[0].Feeds[0]

@@ -8,7 +8,7 @@ import (
 
 // Feed is one news feed: a name to choose it by and its RSS address.
 // Publisher names who writes its stories, for credits; empty when not known
-// (a feed the owner added), so the feed's own title stands in.
+// (a feed the user added), so the feed's own title stands in.
 type Feed struct {
 	Name      string
 	URL       string

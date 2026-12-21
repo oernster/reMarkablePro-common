@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func TestTheUpdateLineReadsInTheOwnersZone(t *testing.T) {
+func TestTheUpdateLineReadsInTheUsersZone(t *testing.T) {
 	t.Parallel()
 	zone, err := time.LoadLocation("Europe/London")
 	if err != nil {
