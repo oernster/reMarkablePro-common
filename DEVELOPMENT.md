@@ -14,7 +14,8 @@ that run needs the network.
 
 Each app's `go.mod` points at `../reMarkablePro-common`; each app's
 scripts clone this module there the first time they run (their
-`common.ps1`), so building an app needs no clone of this by hand.
+`common.ps1`; `common.sh` on Linux and macOS), so building an app
+needs no clone of this by hand.
 [SETUP.md](SETUP.md) takes a stock tablet to a running app. To work on this
 module on its own, clone it beside the apps:
 
@@ -39,9 +40,17 @@ change here reaches them all at their next build:
 ..\Inkquirer\test.ps1
 ```
 
+On Linux and macOS:
+
+```sh
+./test.sh && ../InkBoard/test.sh && ../Inkquirer/test.sh
+```
+
 A change to `gate.ps1` reaches every repository's gate at once; so does a
 change to `build-app.ps1` or `deploy-app.ps1` reach every app's build and
-deploy, which each app's DEVELOPMENT.md describes step by step.
+deploy, which each app's DEVELOPMENT.md describes step by step. Each has a
+`.sh` twin (`gate.sh`, `build-app.sh`, `deploy-app.sh`) for Linux and
+macOS: a change to one is made to its twin in the same commit.
 
 A change to anything the dashboard draws must leave its golden images
 byte-identical unless the change is meant to be seen; the dashboard's

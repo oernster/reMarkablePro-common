@@ -52,6 +52,10 @@ file the apps do not point it at.
 .\test.ps1
 ```
 
+```sh
+./test.sh
+```
+
 ## Documents
 
 - [SETUP.md](SETUP.md): from a stock tablet to a running app: developer

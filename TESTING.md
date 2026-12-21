@@ -13,6 +13,8 @@ temporary folder).
 .\test.ps1
 ```
 
+On Linux and macOS, `./test.sh` runs the same gate through `gate.sh`.
+
 `test.ps1` runs `gate.ps1`, the gate every reMarkablePro repository runs
 from its own `test.ps1`, naming the folders to format, the packages held at
 the floor and a name for its coverage file. It runs these in order,

@@ -87,7 +87,7 @@ one measured on the tablet (2026-12-21).
 | Rasteriser | `golang.org/x/image` pinned at the version the dashboard's golden images were drawn with | the newest | a newer version can move pixels; the goldens hold the drawing still |
 | The guards | one package, `archtest`, called by every structural test | a copy per repository | a rule held in two places drifts; this way a guard proved here holds everywhere |
 | Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |
-| Build and deploy | `build-app.ps1` and `deploy-app.ps1` here, each app's `build.ps1` and `deploy.ps1` a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
+| Build and deploy | `build-app.ps1` and `deploy-app.ps1` here (with `.sh` twins for Linux and macOS), each app's `build.ps1` and `deploy.ps1` (and `.sh` twins) a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 
