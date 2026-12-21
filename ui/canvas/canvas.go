@@ -19,13 +19,37 @@ import (
 	"remarkablepro-common/ui/theme"
 )
 
-// DejaVu Sans 2.37; licence in fonts/LICENSE-DejaVu.txt.
+// DejaVu Sans and DejaVu Serif 2.37; licence in fonts/LICENSE-DejaVu.txt.
 var (
 	//go:embed fonts/DejaVuSans.ttf
 	regularTTF []byte
 	//go:embed fonts/DejaVuSans-Bold.ttf
 	boldTTF []byte
+	//go:embed fonts/DejaVuSerif-Bold.ttf
+	serifBoldTTF []byte
+	//go:embed fonts/DejaVuSerif-Italic.ttf
+	serifItalicTTF []byte
 )
+
+// Style is a typeface and weight: the sans the dashboard is set in and the
+// serif a newspaper's masthead and headlines are.
+type Style int
+
+// The styles, in the order of the embedded fonts.
+const (
+	Sans Style = iota
+	SansBold
+	SerifBold
+	SerifItalic
+)
+
+// styleOf is the sans style for the older bold-or-not choice.
+func styleOf(isBold bool) Style {
+	if isBold {
+		return SansBold
+	}
+	return Sans
+}
 
 const (
 	// kappa places cubic control points so four curves approximate a circle.
@@ -37,39 +61,36 @@ const (
 )
 
 type faceKey struct {
-	size int
-	bold bool
+	size  int
+	style Style
 }
 
 // Fonts holds the parsed embedded fonts and the faces made from them.
 type Fonts struct {
-	regular, bold *opentype.Font
-	faces         map[faceKey]font.Face
+	fonts []*opentype.Font
+	faces map[faceKey]font.Face
 }
 
 // NewFonts parses the embedded fonts. A failure is a build defect, since the
 // font files are part of the binary.
 func NewFonts() (*Fonts, error) {
-	regular, err := opentype.Parse(regularTTF)
-	if err != nil {
-		return nil, fmt.Errorf("embedded regular font: %w", err)
+	f := &Fonts{faces: map[faceKey]font.Face{}}
+	for _, ttf := range [][]byte{regularTTF, boldTTF, serifBoldTTF, serifItalicTTF} {
+		parsed, err := opentype.Parse(ttf)
+		if err != nil {
+			return nil, fmt.Errorf("embedded font %d: %w", len(f.fonts), err)
+		}
+		f.fonts = append(f.fonts, parsed)
 	}
-	bold, err := opentype.Parse(boldTTF)
-	if err != nil {
-		return nil, fmt.Errorf("embedded bold font: %w", err)
-	}
-	return &Fonts{regular: regular, bold: bold, faces: map[faceKey]font.Face{}}, nil
+	return f, nil
 }
 
-func (f *Fonts) face(size int, isBold bool) font.Face {
-	key := faceKey{size, isBold}
+func (f *Fonts) face(size int, style Style) font.Face {
+	key := faceKey{size, style}
 	if fc, ok := f.faces[key]; ok {
 		return fc
 	}
-	src := f.regular
-	if isBold {
-		src = f.bold
-	}
+	src := f.fonts[style]
 	// NewFace fails only for a non-positive size or DPI; both are constants
 	// of this package, so a failure here is a programming defect.
 	fc, err := opentype.NewFace(src, &opentype.FaceOptions{Size: float64(size), DPI: fontDPI, Hinting: font.HintingFull})
@@ -250,20 +271,36 @@ func (c Canvas) Panel(r image.Rectangle, rad, width float64, fill, edge color.Co
 	})
 }
 
-// TextWidth measures a string at a size in pixels.
+// TextWidth measures a string at a size in pixels, in sans.
 func (c Canvas) TextWidth(s string, size int, isBold bool) int {
-	return font.MeasureString(c.fonts.face(size, isBold), s).Ceil()
+	return c.StyledWidth(s, size, styleOf(isBold))
 }
 
-// Fits reports whether s fits a width at a size.
+// StyledWidth measures a string at a size in pixels, in a style.
+func (c Canvas) StyledWidth(s string, size int, st Style) int {
+	return font.MeasureString(c.fonts.face(size, st), s).Ceil()
+}
+
+// Fits reports whether s fits a width at a size, in sans.
 func (c Canvas) Fits(width, size int, isBold bool) func(string) bool {
-	return func(s string) bool { return c.TextWidth(s, size, isBold) <= width }
+	return c.StyledFits(width, size, styleOf(isBold))
 }
 
-// Text draws s with its baseline at y, anchored at x; it returns the x where
-// the text ends.
+// StyledFits reports whether s fits a width at a size, in a style.
+func (c Canvas) StyledFits(width, size int, st Style) func(string) bool {
+	return func(s string) bool { return c.StyledWidth(s, size, st) <= width }
+}
+
+// Text draws s in sans with its baseline at y, anchored at x; it returns the
+// x where the text ends.
 func (c Canvas) Text(s string, x, y, size int, isBold bool, col color.Color, a Anchor) int {
-	f := c.fonts.face(size, isBold)
+	return c.StyledText(s, x, y, size, styleOf(isBold), col, a)
+}
+
+// StyledText draws s in a style with its baseline at y, anchored at x; it
+// returns the x where the text ends.
+func (c Canvas) StyledText(s string, x, y, size int, st Style, col color.Color, a Anchor) int {
+	f := c.fonts.face(size, st)
 	w := font.MeasureString(f, s).Ceil()
 	switch a {
 	case Middle:

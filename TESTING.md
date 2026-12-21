@@ -38,7 +38,8 @@ passed.
 | domain | 100% | pure rules; nothing stops a test reaching every line |
 | application | 100% | every port has a hand-written fake |
 | infrastructure | none | the Linux socket and shared memory cannot run here |
-| ui | none | `screens` is tested on its geometry and its loops; `canvas` and the screen painter are proved by the dashboard's golden images, not here |
+| ui | none | `screens` is tested on its geometry and its loops; `canvas` and the screen painter are proved by the apps' golden images, not here |
+| testkit | none | test helpers; `Golden` is tested on a changed frame and on a golden that cannot be read or written, the fake screen through the apps' loop tests |
 
 ## What the tests prove
 
@@ -76,7 +77,8 @@ item's own link were each seen to fail.
 feeds, reads a description holding HTML (a Guardian sample) as its text
 alone, which was seen to fail with the description left as written. It
 reads a channel's title and each item's pictures as Media RSS names them
-(sizes, a thumbnail, a video told apart from a picture) and its full HTML. It also
+(sizes, a thumbnail, a video told apart from a picture) and its full HTML;
+a feed list written as settings entries reads back as written. It also
 holds the catalogue to what the screens can show (every address
 https, no name twice, no more categories or feeds than a screen holds).
 `infrastructure/article` reads sample pages built to the markup measured on
@@ -125,7 +127,8 @@ screen: the menu answers the button tapped and ignores other taps; a choice
 screen ends on a choice, Back, the timeout, the window closing or the run
 ending; a story pages within its pages, draws again on a turn, lets a
 refresh run meanwhile and ends on Back, the timeout, a close or a cancel. A
-refresh tick shared with the timeout was seen to hang the story test.
+refresh tick shared with the timeout was seen to hang the story test. A tap
+within `MenuMargin` of the menu control is on it; one further out is not.
 
 Its story layout tests, in both layouts, keep every picture whole on one
 page, inside the body, centred, in its own shape and filling either the
@@ -141,6 +144,10 @@ requires it to fail (the domain reading the clock is planted twice: called,
 then taken as a value, which the guard once let through), plus the allowed cases (a test file reaching another
 layer, a colour inside the theme). `tests/structural` then runs them over
 this module.
+
+`testkit.Golden` passes a pixel within the rounding and fails on a pixel
+changed beyond it, a frame of another size, a missing golden and a golden
+it cannot read or write.
 
 ## What the tests never do
 

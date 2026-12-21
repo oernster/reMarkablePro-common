@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
 
+	"remarkablepro-common/domain/news"
 	"remarkablepro-common/testkit"
 )
 
@@ -128,5 +130,15 @@ func TestAChannelGivesItsTitleAndEachItemsPictures(t *testing.T) {
 	}
 	if !strings.Contains(it.Encoded, "n.jpg") {
 		t.Fatalf("encoded %q", it.Encoded)
+	}
+}
+
+// A settings file's feeds read back as the feeds written, in order.
+func TestAListedFeedReadsBackAsWritten(t *testing.T) {
+	t.Parallel()
+	want := []news.Feed{{Name: "One", URL: "https://example.com/1"}, {Name: "Two", URL: "https://example.com/2"}}
+	entries := []Entry{EntryOf(want[0]), EntryOf(want[1])}
+	if got := Listed(entries); !reflect.DeepEqual(got, want) {
+		t.Errorf("read back %+v", got)
 	}
 }

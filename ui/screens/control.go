@@ -7,6 +7,13 @@ import (
 	"remarkablepro-common/ui/theme"
 )
 
+// MenuMargin widens the menu control's tap target beyond its drawing, since a
+// finger is wider than the bars.
+const MenuMargin = 24
+
+// MenuHit reports whether a tap at p is on the menu control drawn in r.
+func MenuHit(r image.Rectangle, p image.Point) bool { return p.In(r.Inset(-MenuMargin)) }
+
 // The menu control's drawing: three bars, centred in its rectangle.
 const (
 	menuBars    = 3

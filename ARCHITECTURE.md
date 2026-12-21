@@ -30,7 +30,8 @@ application/story         Source and Pictures (the ports), Part, Block, View, Wa
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment
 infrastructure/feeds      the RSS parser (Fetch; FetchChannel with the feed's title, each item's Media RSS
-                          pictures and full HTML), Headline, News, the built-in Catalogue with publishers
+                          pictures and full HTML), Headline, News, the built-in Catalogue with publishers;
+                          Entry and Listed, a feed as a settings file's "feeds" key lists it
 infrastructure/article    story.Source: a story's paragraphs and pictures from its page
 infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded within Limits, the
                           Standard ones or an app's own
@@ -38,10 +39,12 @@ infrastructure/atomic     a file written whole or not at all
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
 ui/theme                  black, white and red
-ui/canvas                 drawing: shapes, panels, text; the embedded fonts
+ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif
+                          (bold, italic), the fonts embedded
 ui/screens                the shared screens: geometry, painting, the loops
 archtest                  the structural guards, for this module and the apps
-testkit                   a test HTTP server recording what it was asked
+testkit                   a test HTTP server recording what it was asked; Golden, a frame checked
+                          against its golden image (-update redraws it); Screen, a fake screen
 tests/structural          runs the guards over this tree
 ```
 
@@ -52,7 +55,7 @@ tests/structural          runs the guards over this tree
 | `Geometry`, `For` | where the menu buttons, choice buttons and story areas sit in a layout, for a menu of any number of buttons |
 | `Painter` | draws the menu, a choice screen and a story page from labels the app gives, so each app keeps its own wording |
 | story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past two moving the page under it down |
-| `MenuControl` | the three bars of the corner menu button |
+| `MenuControl`, `MenuHit` | the three bars of the corner menu button; a tap within `MenuMargin` of them is on it |
 | `Session` | runs the menu, a choice screen and a story page on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
 
 An app draws through its own painter, which satisfies `Drawer`: its menu
@@ -75,7 +78,9 @@ one measured on the tablet (2026-12-21).
 | Sharing | a sibling module reached by `replace` | a published, versioned module; copying the code into each app | two apps by one owner change together; a version per change would be ceremony with no reader |
 | Rasteriser | `golang.org/x/image` pinned at the version the dashboard's golden images were drawn with | the newest | a newer version can move pixels; the goldens hold the drawing still |
 | The guards | one package, `archtest`, called by every structural test | a copy per repository | a rule held in two places drifts; this way a guard proved here holds everywhere |
-| Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper will say its own |
+| Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |
+| Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
+| Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 
 ---
 
