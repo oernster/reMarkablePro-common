@@ -74,3 +74,27 @@ func TestAFileThatCannotBeUsedIsAnErrorAndLeftAlone(t *testing.T) {
 		t.Error("a value JSON cannot hold was written")
 	}
 }
+
+// TestSeveralKeysAreSetTogetherAndTheRestKept sets two keys in one write; a
+// value that cannot be encoded leaves the file as it was.
+func TestSeveralKeysAreSetTogetherAndTheRestKept(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if err := os.WriteFile(path, []byte(`{"kept": 1, "placeName": "Old"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetAll(path, map[string]any{"placeName": "Sample Town", "latitude": 1.5}); err != nil {
+		t.Fatal(err)
+	}
+	got := read(t, path)
+	if got["kept"] != 1.0 || got["placeName"] != "Sample Town" || got["latitude"] != 1.5 {
+		t.Errorf("file holds %v", got)
+	}
+	before, _ := os.ReadFile(path)
+	if err := SetAll(path, map[string]any{"placeName": "Next", "bad": make(chan int)}); err == nil {
+		t.Error("a value that cannot be encoded was written")
+	}
+	if after, _ := os.ReadFile(path); string(after) != string(before) {
+		t.Errorf("the file changed to %s", after)
+	}
+}

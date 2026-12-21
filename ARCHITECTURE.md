@@ -36,7 +36,8 @@ infrastructure/article    story.Source: a story's paragraphs and pictures from i
 infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded within Limits, the
                           Standard ones or an app's own
 infrastructure/atomic     a file written whole or not at all
-infrastructure/jsonkey    one top-level key of a JSON settings file rewritten, the rest kept (Set)
+infrastructure/jsonkey    top-level keys of a JSON settings file rewritten in one write, the rest kept (Set, SetAll)
+infrastructure/webjson    a web service asked for JSON: body capped, status checked, a 404 told apart (Get)
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)

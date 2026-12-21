@@ -116,7 +116,11 @@ a side over `MaxSide`, before any pixel is set aside; an app's own smaller
 limits refuse what the standard ones let by; `Bytes` gives the picture
 as sent. `infrastructure/atomic` writes into a new folder, replaces a file
 whole leaving no temporary file behind and fails beneath a file.
-`infrastructure/jsonkey` sets one key keeping the others, makes a missing
+`infrastructure/webjson` decodes an answer and sends the header given; it
+tells a 404, another status and an answer that is not JSON apart, each
+naming the service, as is an address nothing answers.
+`infrastructure/jsonkey` sets one key or several in one write keeping the
+others (a value that cannot be encoded leaves the file as it was), makes a missing
 file folder and all; it refuses a file that is not a JSON object, a
 folder or a value JSON cannot hold, naming the file and leaving it as it
 was. `infrastructure/qtfb` proves, for each
