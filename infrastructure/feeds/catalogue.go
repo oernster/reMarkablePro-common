@@ -9,6 +9,9 @@ import "remarkablepro-common/domain/news"
 var Catalogue = []news.Category{
 	{Name: "Top stories", Feeds: []news.Feed{
 		{Name: "BBC News", URL: BBCTopStoriesURL, Publisher: "BBC"},
+		{Name: "The Guardian", URL: "https://www.theguardian.com/uk/rss", Publisher: "The Guardian"},
+		{Name: "The Independent", URL: "https://www.independent.co.uk/rss", Publisher: "The Independent"},
+		{Name: "NPR News", URL: "https://feeds.npr.org/1001/rss.xml", Publisher: "NPR"},
 	}},
 	{Name: "UK", Feeds: []news.Feed{
 		{Name: "BBC News UK", URL: "https://feeds.bbci.co.uk/news/uk/rss.xml", Publisher: "BBC"},
@@ -19,10 +22,13 @@ var Catalogue = []news.Category{
 		{Name: "BBC News World", URL: "https://feeds.bbci.co.uk/news/world/rss.xml", Publisher: "BBC"},
 		{Name: "The Guardian World", URL: "https://www.theguardian.com/world/rss", Publisher: "The Guardian"},
 		{Name: "NPR World", URL: "https://feeds.npr.org/1004/rss.xml", Publisher: "NPR"},
+		{Name: "The Independent World", URL: "https://www.independent.co.uk/news/world/rss", Publisher: "The Independent"},
 	}},
 	{Name: "Technology", Feeds: []news.Feed{
 		{Name: "BBC Technology", URL: "https://feeds.bbci.co.uk/news/technology/rss.xml", Publisher: "BBC"},
 		{Name: "The Guardian Technology", URL: "https://www.theguardian.com/uk/technology/rss", Publisher: "The Guardian"},
+		{Name: "The Independent Technology", URL: "https://www.independent.co.uk/tech/rss", Publisher: "The Independent"},
+		{Name: "NPR Technology", URL: "https://feeds.npr.org/1019/rss.xml", Publisher: "NPR"},
 	}},
 	{Name: "Science", Feeds: []news.Feed{
 		{Name: "BBC Science", URL: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", Publisher: "BBC"},
@@ -33,11 +39,13 @@ var Catalogue = []news.Category{
 	{Name: "Sport", Feeds: []news.Feed{
 		{Name: "BBC Sport", URL: "https://feeds.bbci.co.uk/sport/rss.xml", Publisher: "BBC"},
 		{Name: "The Guardian Sport", URL: "https://www.theguardian.com/uk/sport/rss", Publisher: "The Guardian"},
+		{Name: "The Independent Sport", URL: "https://www.independent.co.uk/sport/rss", Publisher: "The Independent"},
 	}},
 	{Name: "Business", Feeds: []news.Feed{
 		{Name: "BBC Business", URL: "https://feeds.bbci.co.uk/news/business/rss.xml", Publisher: "BBC"},
 		{Name: "The Guardian Business", URL: "https://www.theguardian.com/uk/business/rss", Publisher: "The Guardian"},
 		{Name: "NPR Business", URL: "https://feeds.npr.org/1006/rss.xml", Publisher: "NPR"},
+		{Name: "The Independent Business", URL: "https://www.independent.co.uk/news/business/rss", Publisher: "The Independent"},
 	}},
 }
 

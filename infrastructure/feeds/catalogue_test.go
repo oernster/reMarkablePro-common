@@ -28,3 +28,21 @@ func TestCatalogueFitsTheScreensAndEveryFeedIsUsable(t *testing.T) {
 		t.Errorf("the default feed is %+v", DefaultFeed)
 	}
 }
+
+// The newspaper's sources screen lists each publisher once, then My feeds, on
+// one list screen; a publisher past it could not be turned on or off.
+func TestThePublishersAndMyFeedsFitOneListScreen(t *testing.T) {
+	t.Parallel()
+	publishers := map[string]bool{}
+	for _, c := range Catalogue {
+		for _, f := range c.Feeds {
+			if f.Publisher == "" {
+				t.Errorf("feed %q names no publisher", f.Name)
+			}
+			publishers[f.Publisher] = true
+		}
+	}
+	if len(publishers)+ownCategory > news.MaxChoices {
+		t.Fatalf("%d publishers and My feeds do not fit a list of %d", len(publishers), news.MaxChoices)
+	}
+}

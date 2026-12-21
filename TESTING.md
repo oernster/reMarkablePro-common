@@ -80,7 +80,9 @@ reads a channel's title and each item's pictures as Media RSS names them
 (sizes, a thumbnail, a video told apart from a picture) and its full HTML;
 a feed list written as settings entries reads back as written. It also
 holds the catalogue to what the screens can show (every address
-https, no name twice, no more categories or feeds than a screen holds).
+https, no name twice, no more categories or feeds than a screen holds;
+every feed names its publisher, the publishers with "My feeds" no more than
+one list screen holds, as the newspaper's sources screen lists them).
 `infrastructure/article` reads sample pages built to the markup measured on
 each site's real pages (sample text, never a copied story). For each, the
 rule and every exclusion it makes were taken out in turn and the test seen
