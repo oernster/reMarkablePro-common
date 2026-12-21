@@ -26,6 +26,8 @@ const (
 	Author       = "by Oliver Ernster"
 	Copyright    = "© Oliver Ernster 2026"
 	CreditsTitle = "Built with open source:"
+	// versionWord starts the line naming the build's version.
+	versionWord = "Version"
 	// closeWord starts the menu button that closes the app.
 	closeWord = "Close"
 )
@@ -56,13 +58,15 @@ const (
 )
 
 // About is what an app's About screen shows besides the shared wording: the
-// app's name, the line under it (empty for none) and its logo, which is nil
-// when it could not be read. Mark is the logo trimmed to its solid part, for
+// app's name, the line under it (empty for none), its version from its
+// VERSION file (empty for none) and its logo, which is nil when it could not
+// be read. Mark is the logo trimmed to its solid part, for
 // a banner, where the logo's empty margin would make it look smaller than
 // the text beside it; nil with the logo.
 type About struct {
 	Title    string
 	Subtitle string
+	Version  string
 	Logo     image.Image
 	Mark     image.Image
 }
@@ -106,14 +110,30 @@ type Info struct {
 	Licence story.View
 }
 
-// NewInfo is an app's Info from the files built into it: its AppLoad
-// manifest, its logo and its licence with the address it is published at,
-// with subtitle under the app's name on About. Whatever cannot be read is
-// left out, with the error.
-func NewInfo(manifest, logo []byte, subtitle, licence, address string) (Info, error) {
-	a, err := NewAbout(manifest, logo)
-	a.Subtitle = subtitle
-	return Info{About: a, Licence: LicenceView(licence, address)}, err
+// Files are what an app builds into itself for its About and Licence
+// screens: its AppLoad manifest, its logo, the line About shows under its
+// name (empty for none), its VERSION file's text, its licence and the
+// address the licence is published at.
+type Files struct {
+	Manifest, Logo                      []byte
+	Subtitle, Version, Licence, Address string
+}
+
+// NewInfo is an app's Info from its files, the version trimmed of the
+// VERSION file's line end. Whatever cannot be read is left out, with the
+// error.
+func NewInfo(f Files) (Info, error) {
+	a, err := NewAbout(f.Manifest, f.Logo)
+	a.Subtitle, a.Version = f.Subtitle, strings.TrimSpace(f.Version)
+	return Info{About: a, Licence: LicenceView(f.Licence, f.Address)}, err
+}
+
+// VersionLine is how About names version: "Version 1.0.0"; empty for none.
+func VersionLine(version string) string {
+	if version == "" {
+		return ""
+	}
+	return versionWord + " " + version
 }
 
 // aboutLine is one line of the About screen's text; gap puts aboutGap above
@@ -129,12 +149,17 @@ type aboutLine struct {
 // it the last line is cut with an ellipsis.
 const aboutMaxLines = 2
 
-// aboutLines are the About screen's lines at width, with a gap before the
-// credits. A credit takes one line where it fits, else its project and its
-// terms take a line each; any piece still too wide wraps.
-func aboutLines(c canvas.Canvas, width int) []aboutLine {
-	pieces := []aboutLine{{text: Author, px: aboutPx}, {text: Copyright, px: aboutPx},
-		{text: CreditsTitle, px: aboutCreditPx, bold: true, gap: true}}
+// aboutLines are the About screen's lines at width: the version, when there
+// is one, then the author and the copyright, with a gap before the credits.
+// A credit takes one line where it fits, else its project and its terms
+// take a line each; any piece still too wide wraps.
+func aboutLines(c canvas.Canvas, width int, version string) []aboutLine {
+	var pieces []aboutLine
+	if line := VersionLine(version); line != "" {
+		pieces = append(pieces, aboutLine{text: line, px: aboutPx})
+	}
+	pieces = append(pieces, aboutLine{text: Author, px: aboutPx}, aboutLine{text: Copyright, px: aboutPx},
+		aboutLine{text: CreditsTitle, px: aboutCreditPx, bold: true, gap: true})
 	fits := c.Fits(width, aboutCreditPx, false)
 	for _, credit := range Credits {
 		if whole := credit.Project + creditJoin + credit.Terms; fits(whole) {
@@ -154,8 +179,8 @@ func aboutLines(c canvas.Canvas, width int) []aboutLine {
 	return out
 }
 
-// About draws the About screen: the app's name, its logo, the shared wording
-// under it and Back.
+// About draws the About screen: the app's name, its logo, its version and the
+// shared wording under it, then Back.
 func (p *Painter) About(a About) *image.RGBA {
 	c := p.frame()
 	c.Text(a.Title, p.g.Width/2, ChoiceTitleY, ChoiceTitlePx, true, theme.Black, canvas.Middle)
@@ -165,7 +190,7 @@ func (p *Painter) About(a About) *image.RGBA {
 	if a.Logo != nil {
 		c.Picture(a.Logo, p.g.AboutLogo)
 	}
-	lines := aboutLines(c, p.g.StoryBody.Dx())
+	lines := aboutLines(c, p.g.StoryBody.Dx(), a.Version)
 	for i, y := range p.g.aboutBaselines(lines) {
 		l := lines[i]
 		c.Text(l.text, p.g.Width/2, y, l.px, l.bold, theme.Black, canvas.Middle)

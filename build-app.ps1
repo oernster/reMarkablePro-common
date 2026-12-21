@@ -1,6 +1,6 @@
 # Builds a reMarkablePro app's AppLoad folder in <Root>\build\<Name>, as each
 # app's build.ps1 asks: the repository's gate first (nothing is built if it
-# fails), then the linux/arm64 binary with VERSION stamped in, the icon its
+# fails), then the linux/arm64 binary (which embeds VERSION itself), the icon its
 # cmd/genicon scales from the app's logo and its manifest with the version
 # added.
 #
@@ -24,7 +24,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 Write-Host "== building $Name $version for linux/arm64"
 $env:GOOS = 'linux'; $env:GOARCH = 'arm64'; $env:CGO_ENABLED = '0'
 try {
-    go build -trimpath -ldflags "-s -w -X main.version=$version" -o (Join-Path $out $Name) "./cmd/$Name"
+    go build -trimpath -ldflags "-s -w" -o (Join-Path $out $Name) "./cmd/$Name"
     if ($LASTEXITCODE -ne 0) { throw 'go build failed' }
 } finally {
     Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED

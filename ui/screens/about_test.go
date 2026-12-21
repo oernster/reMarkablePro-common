@@ -109,9 +109,28 @@ func TestAboutOrLicenceLeftAloneOrClosedLeavesTheMenu(t *testing.T) {
 
 func TestNewInfoReadsEveryFile(t *testing.T) {
 	t.Parallel()
-	info, err := NewInfo([]byte(`{"name":"Sample App"}`), logo(t, theme.Red), "Sub", "TITLE\n\nText.", "https://example.com/l")
-	if err != nil || info.About.Title != "Sample App" || info.About.Subtitle != "Sub" || info.Licence.Title != "TITLE" || info.Licence.Published != "https://example.com/l" {
+	info, err := NewInfo(Files{Manifest: []byte(`{"name":"Sample App"}`), Logo: logo(t, theme.Red), Subtitle: "Sub",
+		Version: "1.2.3\r\n", Licence: "TITLE\n\nText.", Address: "https://example.com/l"})
+	if err != nil || info.About.Title != "Sample App" || info.About.Subtitle != "Sub" || info.About.Version != "1.2.3" || info.Licence.Title != "TITLE" || info.Licence.Published != "https://example.com/l" {
 		t.Fatalf("got %+v, %v", info, err)
+	}
+}
+
+// TestAboutNamesTheVersionFirst holds the version as About's first line under
+// the logo, before the author; it is left out when there is none.
+func TestAboutNamesTheVersionFirst(t *testing.T) {
+	t.Parallel()
+	fonts, err := canvas.NewFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := For(surface.Landscape, 2)
+	c := canvas.NewWhite(fonts, g.Width, g.Height)
+	if lines := aboutLines(c, g.StoryBody.Dx(), "1.0.0"); lines[0].text != "Version 1.0.0" || lines[1].text != Author {
+		t.Errorf("with a version: %q then %q", lines[0].text, lines[1].text)
+	}
+	if lines := aboutLines(c, g.StoryBody.Dx(), ""); lines[0].text != Author {
+		t.Errorf("with none: %q first", lines[0].text)
 	}
 }
 
@@ -174,10 +193,12 @@ func TestAboutDrawsTheLogoAndKeepsItsTextAboveBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A version wider than any likely one, so the fit holds with room.
+	pic.Version = "10.10.10"
 	for _, l := range []surface.Layout{surface.Landscape, surface.Portrait} {
 		g := For(l, 2)
 		c := canvas.NewWhite(fonts, g.Width, g.Height)
-		lines := aboutLines(c, g.StoryBody.Dx())
+		lines := aboutLines(c, g.StoryBody.Dx(), pic.Version)
 		for _, line := range lines {
 			if strings.HasSuffix(line.text, text.Ellipsis) || c.TextWidth(line.text, line.px, line.bold) > g.StoryBody.Dx() {
 				t.Errorf("layout %v: %q is cut or too wide", l, line.text)
