@@ -276,6 +276,14 @@ func (c Canvas) TextWidth(s string, size int, isBold bool) int {
 	return c.StyledWidth(s, size, styleOf(isBold))
 }
 
+// TextHeight is how far a line of sans at a size reaches above and below
+// its baseline, from the font's own metrics: what a box must hold for any
+// word to sit inside it.
+func (c Canvas) TextHeight(size int, isBold bool) (ascent, descent int) {
+	m := c.fonts.face(size, styleOf(isBold)).Metrics()
+	return m.Ascent.Ceil(), m.Descent.Ceil()
+}
+
 // StyledWidth measures a string at a size in pixels, in a style.
 func (c Canvas) StyledWidth(s string, size int, st Style) int {
 	return font.MeasureString(c.fonts.face(size, st), s).Ceil()
