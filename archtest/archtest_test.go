@@ -1,0 +1,77 @@
+package archtest
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// app stands for any app's own module in the planted trees.
+const app = "someapp/"
+
+// plant writes one file into an otherwise empty tree.
+func plant(t *testing.T, rel, content string) string {
+	t.Helper()
+	dir := t.TempDir()
+	p := filepath.Join(dir, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func TestEveryGuardBitesOnAPlantedViolation(t *testing.T) {
+	t.Parallel()
+	plants := []struct {
+		guard, rel, content string
+	}{
+		{"boundaries", "internal/domain/x.go", "package domain\nimport _ \"" + app + "internal/application\"\n"},
+		{"boundaries", "internal/application/x.go", "package application\nimport _ \"" + app + "internal/infrastructure/qtfb\"\n"},
+		{"boundaries", "internal/ui/x.go", "package ui\nimport _ \"" + app + "internal/infrastructure/feeds\"\n"},
+		{"boundaries", "internal/domain/x.go", "package domain\nimport _ \"os\"\n"},
+		{"boundaries", "internal/domain/x.go", "package domain\nimport \"time\"\nvar t = time.Now()\n"},
+		{"boundaries", "internal/domain/x.go", "package domain\nimport _ \"" + Common + "application/story\"\n"},
+		{"boundaries", "internal/ui/x.go", "package ui\nimport _ \"" + Common + "infrastructure/qtfb\"\n"},
+		{"boundaries", "domain/news/x.go", "package news\nimport _ \"" + Common + "application/logging\"\n"},
+		{"boundaries", "infrastructure/feeds/x.go", "package feeds\nimport _ \"" + Common + "testkit\"\n"},
+		{"colour home", "internal/ui/paint/x.go", "package paint\nimport \"image/color\"\nvar c = color.RGBA{1, 2, 3, 4}\n"},
+		{"no user data", "README.md", "Lives at AB1 " + "2XY.\n"},
+		{"no user data", "cmd/x.go", "package main\n// mail someone@" + "mailhost.net\n"},
+		{"line counts", "cmd/x.go", "package main\n" + strings.Repeat("\n", MaxLines)},
+		{"line counts", "cmd/x.go", "package main\n" + strings.Repeat("\n", MaxLines-DangerBand/2)},
+	}
+	guards := Guards(app)
+	for _, p := range plants {
+		if got := guards[p.guard](plant(t, p.rel, p.content)); len(got) == 0 {
+			t.Errorf("%s did not catch %s:\n%s", p.guard, p.rel, p.content)
+		}
+	}
+}
+
+func TestTheGuardsAllowWhatTheRulePermits(t *testing.T) {
+	t.Parallel()
+	fine := []struct {
+		rel, content string
+	}{
+		{"internal/domain/x.go", "package domain\nimport _ \"" + Common + "domain/news\"\n"},
+		{"internal/application/x.go", "package application\nimport _ \"" + Common + "application/story\"\n"},
+		{"internal/ui/x.go", "package ui\nimport _ \"" + Common + "domain/surface\"\n"},
+		{"cmd/x.go", "package main\nimport _ \"" + Common + "infrastructure/qtfb\"\n"},
+		{"infrastructure/feeds/x_test.go", "package feeds\nimport _ \"" + Common + "testkit\"\n"},
+		{"ui/theme/x.go", "package theme\nimport \"image/color\"\nvar c = color.RGBA{1, 2, 3, 4}\n"},
+		{"README.md", "Mail someone@" + "example.com, Sample Town.\n"},
+	}
+	guards := Guards(app)
+	for _, f := range fine {
+		dir := plant(t, f.rel, f.content)
+		for name, guard := range guards {
+			if got := guard(dir); len(got) != 0 {
+				t.Errorf("%s refused %s: %v", name, f.rel, got)
+			}
+		}
+	}
+}

@@ -1,0 +1,63 @@
+# Development
+
+## Tools
+
+| Tool | What for | Where |
+|---|---|---|
+| Go (the version in `go.mod`) | building and testing | https://go.dev/dl/ |
+| Git | getting the source | https://git-scm.com/ |
+
+`staticcheck` is fetched by the gate through `go run` the first time, so
+that run needs the network.
+
+## Getting the source
+
+Clone this module beside the apps that use it, in the same folder: each app's
+`go.mod` points at `../reMarkablePro-common`.
+
+```powershell
+git clone https://github.com/oernster/reMarkablePro-common.git
+```
+
+## Changing it
+
+Run this module's gate, then the gate of every app that uses it, since a
+change here reaches them all at their next build:
+
+```powershell
+.\test.ps1
+```
+
+```powershell
+..\reMarkablePro-dashboard\test.ps1
+```
+
+A change to anything the dashboard draws must leave its golden images
+byte-identical unless the change is meant to be seen; the dashboard's
+TESTING.md says how to rewrite them after a deliberate change.
+
+## Dependencies
+
+`golang.org/x/image` stays at the version in `go.mod` until the apps' golden
+images are rewritten with it: `go mod tidy` may propose a newer one, which can
+move pixels. Put it back with:
+
+```powershell
+go get golang.org/x/image@v0.43.0
+```
+
+## Versioning
+
+There is no `VERSION` file and no release: the apps build against the clone
+beside them; each app's own `VERSION` names what ships.
+
+## Standing rules
+
+- Nothing one app alone needs belongs here.
+- Each app keeps its own wording: the shared screens take their labels.
+- Every colour lives in `ui/theme`; every new guard gets a planted violation
+  in `archtest/archtest_test.go`.
+
+---
+
+[ARCHITECTURE.md](ARCHITECTURE.md) · [TESTING.md](TESTING.md)

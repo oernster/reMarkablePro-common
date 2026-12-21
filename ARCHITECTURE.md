@@ -1,0 +1,75 @@
+# Architecture
+
+## 1. Invariants
+
+| # | Invariant | Enforced by |
+|---|---|---|
+| I-1 | Dependencies point inwards: `ui → application → domain ← infrastructure` | `tests/structural/structural_test.go`, running `archtest` (boundaries) |
+| I-2 | The domain imports no I/O, concurrency or randomness package and never reads the wall clock | the same guard |
+| I-3 | One home per colour: `ui/theme` | `archtest` (colour home) |
+| I-4 | No user-specific data: no postcode, no email address | `archtest` (no user data) |
+| I-5 | No Go file over 400 lines; none in the 381 to 399 band | `archtest` (line counts) |
+| I-6 | Every guard can fail | `archtest/archtest_test.go` plants a violation for each and requires a failure |
+
+The apps run the same guards over their own trees, naming their own module,
+so the layer rule holds across an app and this module together: an app's
+domain may not import this module's infrastructure.
+
+## 2. Packages
+
+Module path `remarkablepro-common`.
+
+```
+domain/news               Feed and its checks, Headline, NewestFirst, IsWebLink
+domain/text               FitWords, WrapWords, PageLines
+domain/surface            the two layouts, Landscape and Portrait
+application/logging       the Logger port
+application/stamp         how dates and times are written
+application/story         Source (the port), View, Waiting, Compose
+application/catalogue     the category screens: "My feeds" first, names, the one in use
+infrastructure/feeds      the RSS parser (Fetch), News, the built-in Catalogue
+infrastructure/article    story.Source: a story's paragraphs from its page
+infrastructure/qtfb       the AppLoad qtfb screen client
+infrastructure/runtime    the clock, the capped log, KeepStderr
+ui/theme                  black, white and red
+ui/canvas                 drawing: shapes, panels, text; the embedded fonts
+ui/screens                the shared screens: geometry, painting, the loops
+archtest                  the structural guards, for this module and the apps
+testkit                   a test HTTP server recording what it was asked
+tests/structural          runs the guards over this tree
+```
+
+### 2.1 The shared screens (`ui/screens`)
+
+| Part | Does |
+|---|---|
+| `Geometry`, `For` | where the menu buttons, choice buttons and story areas sit in a layout, for a menu of any number of buttons |
+| `Painter` | draws the menu, a choice screen and a story page from labels the app gives, so each app keeps its own wording |
+| `MenuControl` | the three bars of the corner menu button |
+| `Session` | runs the menu, a choice screen and a story page on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
+
+An app draws through its own painter, which satisfies `Drawer`: its menu
+labels, its story's Back label, its own geometry beside the shared one
+(`Shared`). The loop never knows which app it serves.
+
+### 2.2 Following the tablet's turn
+
+AppLoad keeps one surface for the life of a connection and reports a
+rotation code on connecting and on every turn. `qtfb.Screen` records the
+code, answers the layout it means through `Layout()` and signals on
+`Turns()`; `qtfb.Pack` turns each frame against the code so the picture is
+upright; `qtfb.ToFrame` turns taps back the same way. The mapping is the
+one measured on the tablet (2026-12-21).
+
+## 3. Decisions
+
+| Decision | Chosen | Over | Because |
+|---|---|---|---|
+| Sharing | a sibling module reached by `replace` | a published, versioned module; copying the code into each app | two apps by one owner change together; a version per change would be ceremony with no reader |
+| Rasteriser | `golang.org/x/image` pinned at the version the dashboard's golden images were drawn with | the newest | a newer version can move pixels; the goldens hold the drawing still |
+| The guards | one package, `archtest`, called by every structural test | a copy per repository | a rule held in two places drifts; this way a guard proved here holds everywhere |
+| Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper will say its own |
+
+---
+
+[TESTING.md](TESTING.md) · [DEVELOPMENT.md](DEVELOPMENT.md)

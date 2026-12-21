@@ -1,0 +1,77 @@
+package feeds
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"strings"
+	"testing"
+
+	"remarkablepro-common/testkit"
+)
+
+// A synthetic document with the structure observed in the live BBC feed on
+// 2026-12-21; no real headline text is stored here.
+const bbcDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:media="http://search.yahoo.com/mrss/" version="2.0"><channel><title><![CDATA[BBC News]]></title>
+<item><title><![CDATA[First sample headline]]></title><description><![CDATA[First description.]]></description>
+<link>https://example.com/a</link><guid isPermaLink="false">https://example.com/a#1</guid>
+<pubDate>Sun, 20 Dec 2026 22:19:15 GMT</pubDate><media:thumbnail width="240" height="135" url="https://example.com/a.jpg"/></item>
+<item><title><![CDATA[  ]]></title><description>untitled items are skipped</description></item>
+<item><title>Second sample headline</title><description>Second.</description><pubDate>not a date</pubDate></item>
+</channel></rss>`
+
+func TestNewsHeadlines(t *testing.T) {
+	t.Parallel()
+	srv, _ := testkit.Serve(t, http.StatusOK, bbcDoc)
+	hs, err := NewNews(srv.Client()).Headlines(context.Background(), srv.URL)
+	if err != nil {
+		t.Fatalf("Headlines: %v", err)
+	}
+	if len(hs) != 2 || hs[0].Title != "First sample headline" || hs[0].Description != "First description." || hs[0].Link != "https://example.com/a" {
+		t.Fatalf("headlines %+v", hs)
+	}
+	if got := hs[0].Published.Format("2006-01-02 15:04:05"); got != "2026-12-20 22:19:15" {
+		t.Errorf("published %s", got)
+	}
+	if !hs[1].Published.IsZero() {
+		t.Errorf("unreadable date must be zero, got %v", hs[1].Published)
+	}
+}
+
+func TestFetchKeepsEveryItemInOrder(t *testing.T) {
+	t.Parallel()
+	srv, asked := testkit.Serve(t, http.StatusOK, bbcDoc)
+	items, err := Fetch(context.Background(), srv.Client(), srv.URL+"/feed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 3 || items[2].Title != "Second sample headline" || asked.Path != "/feed" {
+		t.Fatalf("items %+v asked %q", items, asked.Path)
+	}
+}
+
+func TestParseDateAcceptsNumericZone(t *testing.T) {
+	t.Parallel()
+	if got := parseDate("Mon, 21 Dec 2026 10:00:00 +0100").Format("15:04"); got != "09:00" {
+		t.Errorf("got %s", got)
+	}
+}
+
+func TestFeedFailures(t *testing.T) {
+	t.Parallel()
+	notFound, _ := testkit.Serve(t, http.StatusNotFound, "")
+	if _, err := NewNews(notFound.Client()).Headlines(context.Background(), notFound.URL); err == nil || !strings.Contains(err.Error(), "404") {
+		t.Errorf("404 err = %v", err)
+	}
+	html, _ := testkit.Serve(t, http.StatusOK, "<html><body>not a feed</body></html>")
+	if _, err := NewNews(html.Client()).Headlines(context.Background(), html.URL); !errors.Is(err, ErrMalformed) {
+		t.Errorf("html err = %v", err)
+	}
+	if _, err := NewNews(http.DefaultClient).Headlines(context.Background(), "http://127.0.0.1:1"); err == nil {
+		t.Error("unreachable server not reported")
+	}
+	if _, err := NewNews(http.DefaultClient).Headlines(context.Background(), "::bad"); err == nil {
+		t.Error("bad URL not reported")
+	}
+}

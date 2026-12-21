@@ -1,2 +1,62 @@
 # reMarkablePro-common
-Common code for the reMarkable Paper Pro
+
+The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
+(`reMarkablePro-dashboard`) and the newspaper (`Inkquirer`). One copy of the
+news feeds, the story reader, the screen client and the shared screens, so the
+apps cannot drift apart.
+
+## Who it is for
+
+Someone building or changing one of those apps from source.
+
+## Who it is not for
+
+Anyone looking for an app to install: this is a library with no program of its
+own. It is not published as a versioned Go module either; each app reaches it
+as a sibling clone through a `replace` directive.
+
+## What it holds
+
+- **News:** feeds, headlines in newest-first order, the built-in feed
+  catalogue (UK and international) and its category screens' wording.
+- **Stories:** a story's text read from its page, falling back to the feed's
+  summary with the reason.
+- **Text:** fitting a line at a word with an ellipsis, wrapping and paging.
+- **The screen:** the client for AppLoad's qtfb window, following the
+  tablet's turn through AppLoad's rotation code.
+- **Drawing:** a canvas on `golang.org/x/image` with DejaVu Sans embedded.
+- **Shared screens:** the corner menu, the choice screens and the story pages,
+  with the loops that run them and their geometry in both layouts.
+- **The guards:** the structural checks every app runs over its own tree.
+
+## What it does not do
+
+It holds nothing one app alone needs: the dashboard's weather, warnings and
+battery stay in the dashboard. It has no settings of its own and reads no
+file the apps do not point it at.
+
+## Stack
+
+| Part | What |
+|---|---|
+| Language | Go, no CGO |
+| Drawing | `golang.org/x/image`, DejaVu Sans |
+| Story pages | `golang.org/x/net/html` |
+| Screen | `golang.org/x/sys` (Linux socket and shared memory) |
+
+## Test
+
+```powershell
+.\test.ps1
+```
+
+## Documents
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): layers, packages, invariants
+- [TESTING.md](TESTING.md): the gate and what each suite proves
+- [DEVELOPMENT.md](DEVELOPMENT.md): working on it beside the apps
+
+## Licence
+
+GPL-3.0; see [LICENSE](LICENSE). DejaVu Sans carries its own licence,
+`ui/canvas/fonts/LICENSE-DejaVu.txt`.
