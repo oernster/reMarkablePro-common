@@ -52,6 +52,22 @@ const wordpressPage = `<html><body><article>
 <div class="article__footer"><section class="author-cards"><div class="author-card__bio"><p>A writer who covers samples,&hellip;</p></div></section></div>
 </article></body></html>`
 
+// storytextPage has the shape measured on NPR pages, with sample text and
+// example.com addresses in place of a real story.
+const storytextPage = `<html><body><article class="story">
+<div class="story-meta"><div class="byline-container--block"><p class="byline__name--block">By</p><div class="byline"><div class="byline__photo"><img src="/face.jpg"></div><p class="byline__name">A Reporter</p></div></div></div>
+<div class="storytext storylocation linkLocation">
+<div class="bucketwrap image large"><div class="imagewrap"><picture><source srcset="https://example.com/pic/400.webp 400w" type="image/webp"><img class="img" src="https://example.com/pic/1100.webp"></picture></div>
+<div class="credit-caption"><div class="caption-wrap"><div class="caption"><p>A sample caption. <b class="credit">Someone/AP</b><b class="hide-caption"><b>hide caption</b></b></p></div><button class="toggle-caption"><b>toggle caption</b></button></div><span class="credit">Someone/AP</span></div></div>
+<p>First paragraph.</p>
+<div class="bucketwrap internallink insettwocolumn"><div class="bucket img"><a class="imagewrap"><img src="/other.webp"></a><p>Another story</p></div></div>
+<aside class="ad-wrap backstage"><p>Sponsor Message</p></aside>
+<h3 class="edTag">A subheading</h3>
+<p>Second paragraph.</p></div>
+<div class="transcript storytext"><p></p><p>HOST: A question?</p><p class="disclaimer">Copyright sample. All rights reserved.</p></div>
+<div class="anti-fraud-message"><p>A funding notice.</p></div>
+</article></body></html>`
+
 // page is where the sample pages are said to live, for relative addresses.
 var page, _ = url.Parse("https://example.com/news/story")
 
@@ -89,6 +105,35 @@ func TestPartsFollowTheWordPressBlocks(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("parts\n%q\nwant\n%q", got, want)
+	}
+}
+
+func TestPartsFollowTheStorytext(t *testing.T) {
+	t.Parallel()
+	got, err := Parts(strings.NewReader(storytextPage), page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []story.Part{
+		{Picture: "https://example.com/pic/1100.webp", Caption: "A sample caption. Someone/AP"},
+		{Text: "First paragraph."},
+		{Text: "A subheading"},
+		{Text: "Second paragraph."},
+		{Text: "HOST: A question?"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("parts\n%q\nwant\n%q", got, want)
+	}
+}
+
+// The measured NPR pages put every block straight under storytext; a
+// wrapper with no mark of its own is looked into rather than dropped.
+func TestStorytextLooksIntoAWrapper(t *testing.T) {
+	t.Parallel()
+	doc := `<article><div class="storytext"><div><p>Wrapped.</p></div></div></article>`
+	got, err := Parts(strings.NewReader(doc), page)
+	if err != nil || !reflect.DeepEqual(got, []story.Part{{Text: "Wrapped."}}) {
+		t.Fatalf("parts %q, %v", got, err)
 	}
 }
 

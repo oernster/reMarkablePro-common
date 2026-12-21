@@ -1,6 +1,7 @@
 // Package picture fetches a picture over HTTP and decodes it. It reads JPEG
-// and PNG, the two formats every picture measured on BBC article pages came
-// in (2026-12-21).
+// and PNG, the two formats every picture measured on BBC and New Scientist
+// article pages came in, plus WebP, the only format NPR's pages offer
+// (measured 2026-12-21).
 package picture
 
 import (
@@ -13,6 +14,8 @@ import (
 	_ "image/png"  // registers the PNG decoder
 	"io"
 	"net/http"
+
+	_ "golang.org/x/image/webp" // registers the WebP decoder
 )
 
 // Limits on what a picture may ask for, checked before it is decoded. The
@@ -57,7 +60,7 @@ func (f Fetcher) Picture(ctx context.Context, link string) (image.Image, error) 
 	return Decode(body)
 }
 
-// Decode reads a JPEG or PNG, refusing one whose stated size has a side
+// Decode reads a JPEG, PNG or WebP, refusing one whose stated size has a side
 // over MaxSide before any pixel is set aside for it.
 func Decode(body []byte) (image.Image, error) {
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(body))

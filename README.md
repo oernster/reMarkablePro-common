@@ -42,7 +42,7 @@ file the apps do not point it at.
 |---|---|
 | Language | Go, no CGO |
 | Drawing | `golang.org/x/image`, DejaVu Sans |
-| Story pages | `golang.org/x/net/html`; pictures decoded by the standard library (JPEG, PNG) and scaled by `golang.org/x/image/draw` |
+| Story pages | `golang.org/x/net/html`; pictures decoded by the standard library (JPEG, PNG) and `golang.org/x/image/webp` (WebP), then scaled by `golang.org/x/image/draw` |
 | Screen | `golang.org/x/sys` (Linux socket and shared memory) |
 
 ## Test

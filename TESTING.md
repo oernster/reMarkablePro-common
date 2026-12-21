@@ -63,13 +63,18 @@ on BBC article pages, a page built with the WordPress blocks measured on New
 Scientist pages (keeping its paragraphs, heading and picture while leaving
 out the section label, advert, read-more box, chart embed, journal reference
 and author card; with that rule taken out of the list the test was seen to
-fail, as it was with a caption's text and credit run together), a page of
-plain paragraphs and pages with no article
+fail, as it was with a caption's text and credit run together), a page with
+the storytext shape measured on NPR pages (keeping its picture with its
+caption and credit, paragraphs, heading and transcript while leaving out the
+byline, the links to other stories, the sponsor message, the hidden caption
+button's label, the transcript's disclaimer and the funding notice; the rule itself and
+each of those exclusions were taken out in turn and the test seen to fail), a page of plain paragraphs and pages with no article
 (sample text, never a copied story), including each picture's widest srcset
 address, its caption without the screen-reader text, an address read against
 the page's own and a picture with no usable address left out; with the image
 block's rule taken away the test was seen to fail. `infrastructure/picture`
-decodes JPEG and PNG and refuses a body over `MaxBytes` or a picture stating
+decodes JPEG, PNG and WebP (the one-pixel lossless WebP browsers' feature
+checks use, since Go has no WebP encoder) and refuses a body over `MaxBytes` or a picture stating
 a side over `MaxSide`, before any pixel is set aside. `infrastructure/qtfb` proves, for each
 of AppLoad's four rotation codes, where the frame's corners land, that taps
 map back to the frame pixel, that a frame of the wrong shape or an unknown

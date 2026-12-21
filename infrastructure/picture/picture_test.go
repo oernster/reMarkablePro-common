@@ -3,6 +3,7 @@ package picture
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/binary"
 	"errors"
 	"hash/crc32"
@@ -50,7 +51,11 @@ func stating(t *testing.T, w, h uint32) []byte {
 	return b
 }
 
-func TestDecodeReadsJPEGAndPNG(t *testing.T) {
+// onePixelWebP is the one-pixel lossless WebP that browsers' feature checks
+// decode; Go has no WebP encoder to make one with.
+const onePixelWebP = "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=="
+
+func TestDecodeReadsJPEGPNGAndWebP(t *testing.T) {
 	t.Parallel()
 	var j bytes.Buffer
 	if err := jpeg.Encode(&j, sample(), nil); err != nil {
@@ -61,6 +66,13 @@ func TestDecodeReadsJPEGAndPNG(t *testing.T) {
 		if err != nil || img.Bounds().Dx() != 4 || img.Bounds().Dy() != 3 {
 			t.Errorf("%s gave %v, %v", name, img, err)
 		}
+	}
+	webp, err := base64.StdEncoding.DecodeString(onePixelWebP)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if img, err := Decode(webp); err != nil || img.Bounds().Dx() != 1 || img.Bounds().Dy() != 1 {
+		t.Errorf("webp gave %v, %v", img, err)
 	}
 }
 

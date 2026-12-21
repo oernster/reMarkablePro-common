@@ -1,6 +1,6 @@
 // Package article reads a news story's text and pictures from its web page.
 //
-// Three rules, tried in order, all inside the page's <article> element:
+// Four rules, tried in order, all inside the page's <article> element:
 //
 //  1. Blocks marked data-block="text" give their paragraphs, blocks marked
 //     data-block="subheadline" give their heading and blocks marked
@@ -13,14 +13,21 @@
 //     (2026-12-21): the story's body sits in exactly these blocks while the
 //     section label, adverts, links to other stories, the journal reference
 //     and the author's card sit outside them.
-//  3. Failing both, every <p> in the <article> outside a figure, aside or
-//     nav, plus the picture of each figure that holds one. This general rule
-//     has not been measured against any particular site.
+//  3. Inside each element of class storytext: every <p> but a disclaimer,
+//     every heading of class edTag and the picture of every image bucket,
+//     its caption read from its element of class caption; other buckets
+//     (links to other stories) and asides (sponsor messages) are left out.
+//     Measured on NPR pages (2026-12-21): the story and any transcript sit
+//     in storytext while the byline and the funding notice sit outside it
+//     and a transcript closes with its copyright and accuracy disclaimers.
+//  4. Failing all three, every <p> in the <article> outside a figure, aside
+//     or nav, plus the picture of each figure that holds one. This general
+//     rule has not been measured against any particular site.
 //
 // A picture is the widest entry of its <img>'s srcset, else its src, with
-// the text of its <figcaption>. Text marked visually-hidden (written for
-// screen readers, such as the BBC's "Image caption, ") is left out
-// everywhere. A page with neither rule's text gives no parts, which the
+// the text of its caption. Text marked visually-hidden (written for screen
+// readers, such as the BBC's "Image caption, ") or hide-caption (NPR's
+// "hide caption" button label) is left out everywhere. A page with neither rule's text gives no parts, which the
 // application shows as "no article text".
 package article
 
@@ -54,8 +61,17 @@ const (
 	wpParagraph = "wp-block-paragraph"
 	wpHeading   = "wp-block-heading"
 	wpImage     = "wp-block-image"
+	// The NPR classes of rule 3.
+	storyText  = "storytext"
+	bucket     = "bucketwrap"
+	bucketPic  = "image"
+	heading    = "edTag"
+	disclaimer = "disclaimer"
+	nprCaption = "caption"
 	// hiddenClass marks text shown to screen readers only.
 	hiddenClass = "visually-hidden"
+	// hiddenLabel marks a caption button's label, which NPR hides.
+	hiddenLabel = "hide-caption"
 	// widthMark ends a srcset width, as in "pic.jpg 976w".
 	widthMark = "w"
 )
@@ -83,7 +99,7 @@ func (r Reader) Article(ctx context.Context, link string) ([]story.Part, error) 
 	return Parts(io.LimitReader(resp.Body, MaxBody), resp.Request.URL)
 }
 
-// Parts reads a page's story by the three rules above; base is the page's own
+// Parts reads a page's story by the four rules above; base is the page's own
 // address, against which a picture's address is read.
 func Parts(page io.Reader, base *url.URL) ([]story.Part, error) {
 	doc, err := html.Parse(page)
@@ -94,7 +110,7 @@ func Parts(page io.Reader, base *url.URL) ([]story.Part, error) {
 	if art == nil {
 		return nil, nil
 	}
-	for _, rule := range []func(*html.Node, *url.URL) []story.Part{marked, wordpress} {
+	for _, rule := range []func(*html.Node, *url.URL) []story.Part{marked, wordpress, storytext} {
 		if parts := rule(art, base); hasText(parts) {
 			return parts, nil
 		}
@@ -124,7 +140,7 @@ func marked(art *html.Node, base *url.URL) []story.Part {
 			out = appendText(out, n)
 			return false
 		case blockImage:
-			out = appendPicture(out, n, base)
+			out = appendPicture(out, n, base, isFigcaption)
 			return false
 		}
 		return true
@@ -140,7 +156,7 @@ func wordpress(art *html.Node, base *url.URL) []story.Part {
 		case hasClass(n, wpParagraph), hasClass(n, wpHeading):
 			out = appendText(out, n)
 		case hasClass(n, wpImage):
-			out = appendPicture(out, n, base)
+			out = appendPicture(out, n, base, isFigcaption)
 		default:
 			return true
 		}
@@ -149,13 +165,39 @@ func wordpress(art *html.Node, base *url.URL) []story.Part {
 	return out
 }
 
-// plain applies rule 3.
+// storytext applies rule 3.
+func storytext(art *html.Node, base *url.URL) []story.Part {
+	var out []story.Part
+	walk(art, func(n *html.Node) bool {
+		if !hasClass(n, storyText) {
+			return true
+		}
+		walk(n, func(c *html.Node) bool {
+			switch {
+			case hasClass(c, bucket):
+				if hasClass(c, bucketPic) {
+					out = appendPicture(out, c, base, func(k *html.Node) bool { return hasClass(k, nprCaption) })
+				}
+			case c.DataAtom == atom.Aside, hasClass(c, disclaimer):
+			case c.DataAtom == atom.P, hasClass(c, heading):
+				out = appendText(out, c)
+			default:
+				return true
+			}
+			return false
+		})
+		return false
+	})
+	return out
+}
+
+// plain applies rule 4.
 func plain(art *html.Node, base *url.URL) []story.Part {
 	var out []story.Part
 	walk(art, func(n *html.Node) bool {
 		switch n.DataAtom {
 		case atom.Figure:
-			out = appendPicture(out, n, base)
+			out = appendPicture(out, n, base, isFigcaption)
 			return false
 		case atom.Aside, atom.Nav:
 			return false
@@ -226,7 +268,7 @@ func textOf(n *html.Node) string {
 			b.WriteString(c.Data)
 		case c.DataAtom == atom.Br:
 			b.WriteByte(' ')
-		case hasClass(c, hiddenClass):
+		case hasClass(c, hiddenClass), hasClass(c, hiddenLabel):
 			return
 		}
 		block := c.DataAtom == atom.Div || c.DataAtom == atom.P
@@ -244,9 +286,12 @@ func textOf(n *html.Node) string {
 	return strings.Join(strings.Fields(b.String()), " ")
 }
 
-// appendPicture adds the picture n holds, with its caption, as a part. An n
-// with no <img> adds nothing; nor does one whose address cannot be read.
-func appendPicture(out []story.Part, n *html.Node, base *url.URL) []story.Part {
+func isFigcaption(n *html.Node) bool { return n.DataAtom == atom.Figcaption }
+
+// appendPicture adds the picture n holds, with the text of the first element
+// isCaption picks out, as a part. An n with no <img> adds nothing; nor does
+// one whose address cannot be read.
+func appendPicture(out []story.Part, n *html.Node, base *url.URL, isCaption func(*html.Node) bool) []story.Part {
 	img := find(n, func(c *html.Node) bool { return c.DataAtom == atom.Img })
 	if img == nil {
 		return out
@@ -260,7 +305,7 @@ func appendPicture(out []story.Part, n *html.Node, base *url.URL) []story.Part {
 		return out
 	}
 	part := story.Part{Picture: base.ResolveReference(ref).String()}
-	if caption := find(n, func(c *html.Node) bool { return c.DataAtom == atom.Figcaption }); caption != nil {
+	if caption := find(n, isCaption); caption != nil {
 		part.Caption = textOf(caption)
 	}
 	return append(out, part)
