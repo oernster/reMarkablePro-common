@@ -1,7 +1,8 @@
 # Builds a reMarkablePro app's AppLoad folder in <Root>\build\<Name>, as each
 # app's build.ps1 asks: the repository's gate first (nothing is built if it
 # fails), then the linux/arm64 binary with VERSION stamped in, the icon its
-# cmd/genicon draws and its manifest with the version added.
+# cmd/genicon scales from the app's logo and its manifest with the version
+# added.
 #
 #   -Root     the app's repository
 #   -Name     the app's folder, its binary and its cmd/<Name> package

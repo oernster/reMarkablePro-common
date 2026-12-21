@@ -32,7 +32,7 @@ change here reaches them all at their next build:
 ```
 
 ```powershell
-..\reMarkablePro-dashboard\test.ps1
+..\InkBoard\test.ps1
 ```
 
 ```powershell

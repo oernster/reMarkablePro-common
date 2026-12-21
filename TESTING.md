@@ -162,7 +162,9 @@ this module.
 
 `infrastructure/genicon` writes a drawing as a PNG at its size and answers
 a failing exit code with a message for a wrong command line, a drawing that
-fails, a folder that is not there and a picture PNG cannot hold.
+fails, a folder that is not there and a picture PNG cannot hold. `FromLogo`
+scales a logo down to the icon's side with its transparent corners kept and
+refuses a logo smaller than the icon or one that is not a PNG.
 
 `testkit.Golden` passes a pixel within the rounding and fails on a pixel
 changed beyond it, a frame of another size, a missing golden and a golden

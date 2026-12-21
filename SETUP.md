@@ -2,7 +2,7 @@
 
 This guide covers everything from a stock tablet to a running app, for both
 reMarkablePro apps: the colour dashboard
-([reMarkablePro-dashboard](https://github.com/oernster/reMarkablePro-dashboard))
+([InkBoard](https://github.com/oernster/InkBoard))
 and the newspaper ([Inkquirer](https://github.com/oernster/Inkquirer)). Steps 1 to 5 prepare the tablet
 and happen once. Steps 6 and 7 are per app. Every command is PowerShell on
 the computer you build on.
@@ -152,11 +152,11 @@ app was cloned from. A copy already there is used as it is; update it with
 **The dashboard:**
 
 ```powershell
-git clone https://github.com/oernster/reMarkablePro-dashboard.git
+git clone https://github.com/oernster/InkBoard.git
 ```
 
 ```powershell
-Set-Location reMarkablePro-dashboard
+Set-Location InkBoard
 ```
 
 ```powershell
@@ -168,7 +168,7 @@ Set-Location reMarkablePro-dashboard
 ```
 
 It needs a settings file with your place in it; see the dashboard's
-[DEVELOPMENT.md](https://github.com/oernster/reMarkablePro-dashboard/blob/main/DEVELOPMENT.md).
+[DEVELOPMENT.md](https://github.com/oernster/InkBoard/blob/main/DEVELOPMENT.md).
 
 **The newspaper:**
 

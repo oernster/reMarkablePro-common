@@ -1,8 +1,10 @@
 package genicon
 
 import (
+	"bytes"
 	"errors"
 	"image"
+	"image/color"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -57,5 +59,49 @@ func TestAFailureIsAnExitCodeAndAMessage(t *testing.T) {
 		if code := Run(c.args, c.draw, &errOut); code != c.code || errOut.Len() == 0 {
 			t.Errorf("%s: exit %d, message %q", name, code, errOut.String())
 		}
+	}
+}
+
+// pngOf is a PNG of side n, transparent but for an opaque red middle.
+func pngOf(t *testing.T, n int) []byte {
+	t.Helper()
+	img := image.NewNRGBA(image.Rect(0, 0, n, n))
+	for y := n / 4; y < n*3/4; y++ {
+		for x := n / 4; x < n*3/4; x++ {
+			img.SetNRGBA(x, y, color.NRGBA{R: 0xff, A: 0xff})
+		}
+	}
+	var b bytes.Buffer
+	if err := png.Encode(&b, img); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func TestFromLogoScalesTheLogoDownKeepingItsTransparency(t *testing.T) {
+	t.Parallel()
+	const size = 64
+	img, err := FromLogo(pngOf(t, size*4), size)()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b := img.Bounds(); b.Dx() != size || b.Dy() != size {
+		t.Fatalf("icon is %v, want %d square", b, size)
+	}
+	if _, _, _, a := img.At(0, 0).RGBA(); a != 0 {
+		t.Errorf("corner alpha %d, want transparent", a)
+	}
+	if r, _, _, a := img.At(size/2, size/2).RGBA(); r != 0xffff || a != 0xffff {
+		t.Errorf("middle %d,%d, want opaque red", r, a)
+	}
+}
+
+func TestFromLogoRefusesASmallLogoOrNotAPNG(t *testing.T) {
+	t.Parallel()
+	if _, err := FromLogo(pngOf(t, 32), 64)(); err == nil {
+		t.Error("a logo smaller than the icon was scaled up")
+	}
+	if _, err := FromLogo([]byte("not a png"), 64)(); err == nil {
+		t.Error("no error for a logo that is not a PNG")
 	}
 }

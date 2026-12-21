@@ -39,7 +39,7 @@ infrastructure/atomic     a file written whole or not at all
 infrastructure/jsonkey    one top-level key of a JSON settings file rewritten, the rest kept (Set)
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
-infrastructure/genicon    writes an app's launcher icon (Run), drawn by the app's painter
+infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
 ui/theme                  black, white and red
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif
                           (bold, italic), the fonts embedded

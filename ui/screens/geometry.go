@@ -73,13 +73,15 @@ const (
 	menuButtonGap = 60
 )
 
-// The About screen: the app's name where a choice screen's title goes, the
-// logo's square under it, the text under that and Back at the foot, the size
-// of a story page's Back.
+// The About screen: the app's name where a choice screen's title goes, its
+// subtitle on AboutSubtitleY, the logo's square under that, the text under
+// the logo and Back at the foot, the size of a story page's Back.
 const (
-	aboutLogoTop       = 200
-	aboutLogoLandscape = 560
-	aboutLogoPortrait  = 860
+	AboutSubtitleY     = ChoiceTitleY + aboutSubtitleStep
+	aboutSubtitleStep  = 70
+	aboutLogoTop       = 240
+	aboutLogoLandscape = 520
+	aboutLogoPortrait  = 820
 )
 
 // A choice screen: a title, then the grid filled row by row, then Back

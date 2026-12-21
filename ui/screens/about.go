@@ -54,10 +54,12 @@ const (
 )
 
 // About is what an app's About screen shows besides the shared wording: the
-// app's name and its logo, which is nil when it could not be read.
+// app's name, the line under it (empty for none) and its logo, which is nil
+// when it could not be read.
 type About struct {
-	Title string
-	Logo  image.Image
+	Title    string
+	Subtitle string
+	Logo     image.Image
 }
 
 // NewAbout is the About of an app from its files: its AppLoad manifest (which
@@ -85,10 +87,12 @@ type Info struct {
 }
 
 // NewInfo is an app's Info from the files built into it: its AppLoad
-// manifest, its logo and its licence with the address it is published at.
-// Whatever cannot be read is left out, with the error.
-func NewInfo(manifest, logo []byte, licence, address string) (Info, error) {
+// manifest, its logo and its licence with the address it is published at,
+// with subtitle under the app's name on About. Whatever cannot be read is
+// left out, with the error.
+func NewInfo(manifest, logo []byte, subtitle, licence, address string) (Info, error) {
 	a, err := NewAbout(manifest, logo)
+	a.Subtitle = subtitle
 	return Info{About: a, Licence: LicenceView(licence, address)}, err
 }
 
@@ -135,6 +139,9 @@ func aboutLines(c canvas.Canvas, width int) []aboutLine {
 func (p *Painter) About(a About) *image.RGBA {
 	c := p.frame()
 	c.Text(a.Title, p.g.Width/2, ChoiceTitleY, ChoiceTitlePx, true, theme.Black, canvas.Middle)
+	if a.Subtitle != "" {
+		c.Text(a.Subtitle, p.g.Width/2, AboutSubtitleY, aboutPx, false, theme.Black, canvas.Middle)
+	}
 	if a.Logo != nil {
 		c.Picture(a.Logo, p.g.AboutLogo)
 	}

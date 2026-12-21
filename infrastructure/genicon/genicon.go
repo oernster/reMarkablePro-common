@@ -1,19 +1,39 @@
-// Package genicon writes an app's AppLoad launcher icon. Each app's
-// cmd/genicon hands Run the drawing, so the icon is drawn by the app's own
-// painter (at screens.IconSize) and never drifts from it; build-app.ps1 runs
-// it.
+// Package genicon writes an app's AppLoad launcher icon: its logo,
+// assets/app-icon.png, scaled to screens.IconSize (FromLogo). Each app's
+// cmd/genicon hands Run the drawing; build-app.ps1 runs it.
 package genicon
 
 import (
+	"bytes"
 	"fmt"
 	"image"
 	"image/png"
 	"io"
 	"os"
+
+	"golang.org/x/image/draw"
 )
 
 // Draw draws the icon.
 type Draw func() (image.Image, error)
+
+// FromLogo draws the icon as the PNG logo scaled to a square of side size,
+// its transparency kept. Scaling a logo up would blur it, so a logo
+// smaller than the icon is refused.
+func FromLogo(logo []byte, size int) Draw {
+	return func() (image.Image, error) {
+		src, err := png.Decode(bytes.NewReader(logo))
+		if err != nil {
+			return nil, fmt.Errorf("the logo: %w", err)
+		}
+		if b := src.Bounds(); b.Dx() < size || b.Dy() < size {
+			return nil, fmt.Errorf("the logo is %dx%d, smaller than the %d px icon", b.Dx(), b.Dy(), size)
+		}
+		dst := image.NewNRGBA(image.Rect(0, 0, size, size))
+		draw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), draw.Src, nil)
+		return dst, nil
+	}
+}
 
 // Exit codes: a wrong command line and a failure to draw or write.
 const (

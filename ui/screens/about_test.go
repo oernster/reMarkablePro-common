@@ -109,8 +109,8 @@ func TestAboutOrLicenceLeftAloneOrClosedLeavesTheMenu(t *testing.T) {
 
 func TestNewInfoReadsEveryFile(t *testing.T) {
 	t.Parallel()
-	info, err := NewInfo([]byte(`{"name":"Sample App"}`), logo(t, theme.Red), "TITLE\n\nText.", "https://example.com/l")
-	if err != nil || info.About.Title != "Sample App" || info.Licence.Title != "TITLE" || info.Licence.Published != "https://example.com/l" {
+	info, err := NewInfo([]byte(`{"name":"Sample App"}`), logo(t, theme.Red), "Sub", "TITLE\n\nText.", "https://example.com/l")
+	if err != nil || info.About.Title != "Sample App" || info.About.Subtitle != "Sub" || info.Licence.Title != "TITLE" || info.Licence.Published != "https://example.com/l" {
 		t.Fatalf("got %+v, %v", info, err)
 	}
 }
@@ -217,5 +217,39 @@ func TestLicenceViewParagraphs(t *testing.T) {
 	}
 	if e := LicenceView(" \n", "a"); e.Title != "" || len(e.Body) != 0 || e.Published != "a" {
 		t.Errorf("an empty licence: %+v", e)
+	}
+}
+
+func TestAboutDrawsTheSubtitleBetweenTheNameAndTheLogo(t *testing.T) {
+	t.Parallel()
+	const subtitle = "Your world at a glance"
+	fonts, err := canvas.NewFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range []surface.Layout{surface.Landscape, surface.Portrait} {
+		g := For(l, 2)
+		c := canvas.NewWhite(fonts, g.Width, g.Height)
+		if w := c.TextWidth(subtitle, aboutPx, false); w > g.StoryBody.Dx() {
+			t.Errorf("layout %v: the subtitle is %d px, wider than %d", l, w, g.StoryBody.Dx())
+		}
+		band := image.Rect(g.StoryBody.Min.X, AboutSubtitleY-aboutPx/2, g.StoryBody.Max.X, g.AboutLogo.Min.Y)
+		inked := func(img *image.RGBA) bool {
+			for y := band.Min.Y; y < band.Max.Y; y++ {
+				for x := band.Min.X; x < band.Max.X; x++ {
+					if img.RGBAAt(x, y) == theme.Black {
+						return true
+					}
+				}
+			}
+			return false
+		}
+		p := NewPainter(g, fonts)
+		if !inked(p.About(About{Title: "App", Subtitle: subtitle})) {
+			t.Errorf("layout %v: no subtitle between the name and the logo", l)
+		}
+		if inked(p.About(About{Title: "App"})) {
+			t.Errorf("layout %v: ink between the name and the logo with no subtitle", l)
+		}
 	}
 }

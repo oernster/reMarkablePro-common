@@ -1,7 +1,7 @@
 # reMarkablePro-common
 
 The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
-(`reMarkablePro-dashboard`) and the newspaper (`Inkquirer`). One copy of the
+(`InkBoard`) and the newspaper (`Inkquirer`). One copy of the
 news feeds, the story reader, the screen client and the shared screens, so the
 apps cannot drift apart.
 
