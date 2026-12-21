@@ -36,7 +36,9 @@ change here reaches them all at their next build:
 ..\Inkquirer\test.ps1
 ```
 
-A change to `gate.ps1` reaches every repository's gate at once.
+A change to `gate.ps1` reaches every repository's gate at once; so does a
+change to `build-app.ps1` or `deploy-app.ps1` reach every app's build and
+deploy, which each app's DEVELOPMENT.md describes step by step.
 
 A change to anything the dashboard draws must leave its golden images
 byte-identical unless the change is meant to be seen; the dashboard's

@@ -145,6 +145,10 @@ then taken as a value, which the guard once let through), plus the allowed cases
 layer, a colour inside the theme). `tests/structural` then runs them over
 this module.
 
+`infrastructure/genicon` writes a drawing as a PNG at its size and answers
+a failing exit code with a message for a wrong command line, a drawing that
+fails, a folder that is not there and a picture PNG cannot hold.
+
 `testkit.Golden` passes a pixel within the rounding and fails on a pixel
 changed beyond it, a frame of another size, a missing golden and a golden
 it cannot read or write.

@@ -38,6 +38,7 @@ infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded 
 infrastructure/atomic     a file written whole or not at all
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
+infrastructure/genicon    writes an app's launcher icon (Run), drawn by the app's painter
 ui/theme                  black, white and red
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif
                           (bold, italic), the fonts embedded
@@ -56,6 +57,7 @@ tests/structural          runs the guards over this tree
 | `Painter` | draws the menu, a choice screen and a story page from labels the app gives, so each app keeps its own wording |
 | story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past two moving the page under it down |
 | `MenuControl`, `MenuHit` | the three bars of the corner menu button; a tap within `MenuMargin` of them is on it |
+| `IconSize` | the side of an app's AppLoad launcher icon, 512 px as AppLoad's own apps |
 | `Session` | runs the menu, a choice screen and a story page on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
 
 An app draws through its own painter, which satisfies `Drawer`: its menu
@@ -79,6 +81,7 @@ one measured on the tablet (2026-12-21).
 | Rasteriser | `golang.org/x/image` pinned at the version the dashboard's golden images were drawn with | the newest | a newer version can move pixels; the goldens hold the drawing still |
 | The guards | one package, `archtest`, called by every structural test | a copy per repository | a rule held in two places drifts; this way a guard proved here holds everywhere |
 | Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |
+| Build and deploy | `build-app.ps1` and `deploy-app.ps1` here, each app's `build.ps1` and `deploy.ps1` a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 

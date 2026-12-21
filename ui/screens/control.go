@@ -7,6 +7,10 @@ import (
 	"remarkablepro-common/ui/theme"
 )
 
+// IconSize is the side of an app's AppLoad launcher icon, matching the icons
+// AppLoad's own apps ship (512 by 512, measured on the tablet).
+const IconSize = 512
+
 // MenuMargin widens the menu control's tap target beyond its drawing, since a
 // finger is wider than the bars.
 const MenuMargin = 24
