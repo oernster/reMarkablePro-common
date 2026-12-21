@@ -112,7 +112,11 @@ checks use, since Go has no WebP encoder) and refuses a body over `MaxBytes` or 
 a side over `MaxSide`, before any pixel is set aside; an app's own smaller
 limits refuse what the standard ones let by; `Bytes` gives the picture
 as sent. `infrastructure/atomic` writes into a new folder, replaces a file
-whole leaving no temporary file behind and fails beneath a file. `infrastructure/qtfb` proves, for each
+whole leaving no temporary file behind and fails beneath a file.
+`infrastructure/jsonkey` sets one key keeping the others, makes a missing
+file folder and all; it refuses a file that is not a JSON object, a
+folder or a value JSON cannot hold, naming the file and leaving it as it
+was. `infrastructure/qtfb` proves, for each
 of AppLoad's four rotation codes, where the frame's corners land, that taps
 map back to the frame pixel, that a frame of the wrong shape or an unknown
 code is refused, the RGB565 packing and that an init reply asking for an
@@ -125,7 +129,10 @@ that the menu buttons, the story areas and the choice buttons sit inside the
 frame with none overlapping another. Its loop tests drive `Session` on a fake
 screen: the menu answers the button tapped and ignores other taps; a choice
 screen ends on a choice, Back, the timeout, the window closing or the run
-ending; a story pages within its pages, draws again on a turn, lets a
+ending, as does a toggle screen, which draws again on a turn; a toggle
+screen fills the box of a choice on, leaves one off empty and draws its
+note in red beneath Back only when there is one, inside the frame in both
+layouts; a story pages within its pages, draws again on a turn, lets a
 refresh run meanwhile and ends on Back, the timeout, a close or a cancel. A
 refresh tick shared with the timeout was seen to hang the story test. A tap
 within `MenuMargin` of the menu control is on it; one further out is not.

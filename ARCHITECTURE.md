@@ -36,6 +36,7 @@ infrastructure/article    story.Source: a story's paragraphs and pictures from i
 infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded within Limits, the
                           Standard ones or an app's own
 infrastructure/atomic     a file written whole or not at all
+infrastructure/jsonkey    one top-level key of a JSON settings file rewritten, the rest kept (Set)
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run), drawn by the app's painter
@@ -54,11 +55,12 @@ tests/structural          runs the guards over this tree
 | Part | Does |
 |---|---|
 | `Geometry`, `For` | where the menu buttons, choice buttons and story areas sit in a layout, for a menu of any number of buttons |
-| `Painter` | draws the menu, a choice screen and a story page from labels the app gives, so each app keeps its own wording |
+| `Painter` | draws the menu, a choice screen, a toggle screen and a story page from labels the app gives, so each app keeps its own wording |
+| `Toggler`, `Toggles` | a toggle screen: a choice screen whose choices are each on or off, a box filled with a tick when on, then Back and a note in red beneath; an app that shows one gives a `Toggler`, so the others need not draw it |
 | story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past two moving the page under it down |
 | `MenuControl`, `MenuHit` | the three bars of the corner menu button; a tap within `MenuMargin` of them is on it |
 | `IconSize` | the side of an app's AppLoad launcher icon, 512 px as AppLoad's own apps |
-| `Session` | runs the menu, a choice screen and a story page on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
+| `Session` | runs the menu, a choice screen, a toggle screen and a story page on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
 
 An app draws through its own painter, which satisfies `Drawer`: its menu
 labels, its story's Back label, its own geometry beside the shared one
