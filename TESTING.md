@@ -64,6 +64,17 @@ only when there are any and finds the feed in use on each screen, a
 choice read back from settings (which carries no publisher) included: with
 whole feeds compared again, that was seen to fail.
 
+### AppLoad comes back safely
+
+`autostart` runs `start.sh` in bash (on Windows the one Git brings) against
+stand-ins for `systemctl` and xovi's scripts: xovi started once; a crash
+putting the stock interface back; nothing started when xovi is running
+already, when the tablet's software is not the version it was installed for
+or after three starts that never finished, the restart after that trying
+again; a start cut short counted. The way back, the crash check, the limit
+and the version check were each taken out and seen to fail. `install.sh` and
+the restart itself are checked by hand on a tablet.
+
 ### The adapters read the real formats
 
 `infrastructure/markup` reads the text a reader sees (links kept in their

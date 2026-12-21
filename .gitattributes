@@ -1,2 +1,5 @@
 # Shell scripts keep LF line endings in every checkout, or bash cannot run them.
 *.sh text eol=lf
+
+# So does a unit file: the tablet's systemd reads it as it is copied.
+*.service text eol=lf

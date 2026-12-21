@@ -49,7 +49,8 @@ On Linux and macOS:
 A change to `gate.ps1` reaches every repository's gate at once; so does a
 change to `build-app.ps1` or `deploy-app.ps1` reach every app's build and
 deploy, which each app's DEVELOPMENT.md describes step by step. Each has a
-`.sh` twin (`gate.sh`, `build-app.sh`, `deploy-app.sh`) for Linux and
+`.sh` twin (`gate.sh`, `build-app.sh`, `deploy-app.sh`), as has
+`autostart.ps1` (`autostart.sh`), for Linux and
 macOS: a change to one is made to its twin in the same commit.
 
 A change to anything the dashboard draws must leave its golden images
@@ -68,7 +69,7 @@ go get golang.org/x/image@v0.43.0
 
 ## Versioning
 
-There is no `VERSION` file and no release: the apps build against the clone
+`VERSION` holds this module's version. The apps build against the clone
 beside them; each app's own `VERSION` names what ships.
 
 ## Standing rules

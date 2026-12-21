@@ -263,11 +263,42 @@ menu at the top left of My files: AppLoad is listed there.
 
 **After the tablet restarts**, xovi is not running and AppLoad is missing from
 the menu. Press the power button three times quickly to start it again.
-Restarting the tablet without doing so always returns it to stock.
+
+To have AppLoad come back by itself after every restart, get this repository
+and run its autostart once. On Windows:
+
+```powershell
+git clone https://github.com/oernster/reMarkablePro-common.git
+```
+
+```powershell
+.\reMarkablePro-common\autostart.ps1 -Tablet <tablet address>
+```
+
+On Linux and macOS:
+
+```sh
+git clone https://github.com/oernster/reMarkablePro-common.git
+./reMarkablePro-common/autostart.sh <tablet address>
+```
+
+It adds one small service to the tablet's system partition. The stock
+interface shows first, then restarts once with AppLoad about 10 seconds after
+the tablet opens its encrypted home folder (measured over two restarts of a
+Paper Pro with software 3.29.1.0). It needs no Wi-Fi. If
+the interface crashes in its first minute or two with xovi, the stock one is
+put back until the next restart. If the tablet goes down within
+about 20 seconds of AppLoad starting three times in a row, the next restart
+stays stock, then it tries again. The three presses work as before.
+
+To take it out, run it with `-Remove` on Windows; on Linux and macOS put
+`remove` after the address.
 
 **After a reMarkable software update**, check SSH and AppLoad still work
 before deploying. remagic's own guide says to run `remagic setup` again after
-an update; this guide has not measured what an update keeps.
+an update; this guide has not measured what an update keeps. Run the
+autostart again after that too: it starts xovi only on the software version it
+was installed for.
 
 ## 7. Get, build and deploy an app
 

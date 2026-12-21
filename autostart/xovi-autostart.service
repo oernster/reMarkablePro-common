@@ -1,0 +1,10 @@
+[Unit]
+Description=Start xovi once the home folder is open
+After=home.mount xochitl-home-ready.target
+
+[Service]
+Type=simple
+ExecStart=/home/root/xovi-autostart/start.sh
+
+[Install]
+WantedBy=home.mount
