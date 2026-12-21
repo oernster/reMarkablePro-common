@@ -57,11 +57,14 @@ const (
 
 // About is what an app's About screen shows besides the shared wording: the
 // app's name, the line under it (empty for none) and its logo, which is nil
-// when it could not be read.
+// when it could not be read. Mark is the logo trimmed to its solid part, for
+// a banner, where the logo's empty margin would make it look smaller than
+// the text beside it; nil with the logo.
 type About struct {
 	Title    string
 	Subtitle string
 	Logo     image.Image
+	Mark     image.Image
 }
 
 // NewAbout is the About of an app from its files: its AppLoad manifest (which
@@ -74,7 +77,7 @@ func NewAbout(manifest, logo []byte) (About, error) {
 	if logoErr != nil {
 		return a, fmt.Errorf("the logo: %w", logoErr)
 	}
-	a.Logo = img
+	a.Logo, a.Mark = img, Solid(img)
 	return a, err
 }
 

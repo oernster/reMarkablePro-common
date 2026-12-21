@@ -22,6 +22,14 @@ func (c Canvas) TextHeight(size int, isBold bool) (ascent, descent int) {
 	return c.v.back(m.Ascent.Ceil()), c.v.back(m.Descent.Ceil())
 }
 
+// StyledInk is how far s's own ink reaches above and below its baseline in
+// a style at a size: the letters as drawn, not the font's line metrics,
+// which leave room for accents and deeper descenders than s may have.
+func (c Canvas) StyledInk(s string, size int, st Style) (above, below int) {
+	b, _ := font.BoundString(c.fonts.face(c.v.size(size), st), s)
+	return c.v.back(-b.Min.Y.Floor()), c.v.back(b.Max.Y.Ceil())
+}
+
 // StyledWidth measures a string at a size in pixels, in a style.
 func (c Canvas) StyledWidth(s string, size int, st Style) int {
 	return c.v.back(font.MeasureString(c.fonts.face(c.v.size(size), st), s).Ceil())

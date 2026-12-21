@@ -131,7 +131,10 @@ absurd amount of shared memory is refused.
 
 ### The shared screens fit and answer
 
-`ui/screens` checks, in both layouts and for menus of two and three buttons,
+`ui/screens` checks that a banner logo's top and foot meet the title's and
+subtitle's ink within a pixel in sans and serif, that its width follows the
+logo's shape and that `Solid` keeps a solid block while leaving a faint stray
+pixel out. It checks, in both layouts and for menus of two and three buttons,
 that the menu buttons, the story areas and the choice buttons sit inside the
 frame with none overlapping another, for a full large grid, a full dense
 grid and a list longer than it, with a note beneath Back still inside the
