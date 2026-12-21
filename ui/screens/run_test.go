@@ -38,6 +38,7 @@ func drawn(s string) *image.RGBA { return &image.RGBA{Pix: []byte(s)} }
 
 func (fakeDrawer) Shared() Geometry                                { return For(surface.Landscape, 2) }
 func (fakeDrawer) Menu() *image.RGBA                               { return drawn("menu") }
+func (fakeDrawer) About(a About) *image.RGBA                       { return drawn("about:" + a.Title) }
 func (fakeDrawer) Choices(t string, _ []string, _ int) *image.RGBA { return drawn("choices:" + t) }
 func (fakeDrawer) Story(v story.View, page int) *image.RGBA {
 	return drawn(v.Title + ":" + string(rune('0'+page)))

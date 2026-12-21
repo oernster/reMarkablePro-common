@@ -1,0 +1,195 @@
+package screens
+
+import (
+	"bytes"
+	"context"
+	"image"
+	"image/color"
+	"image/png"
+	"strings"
+	"testing"
+	"time"
+
+	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/surface"
+	"remarkablepro-common/domain/text"
+	"remarkablepro-common/ui/canvas"
+	"remarkablepro-common/ui/theme"
+)
+
+func TestAboutAnswersBackAndIgnoresOtherTaps(t *testing.T) {
+	t.Parallel()
+	ses, s, _ := rig(1)
+	got := make(chan int)
+	go func() { got <- ses.About(context.Background(), About{Title: "App"}) }()
+	expect(t, s, "about:App")
+	s.taps <- image.Pt(0, 0)
+	s.turns <- struct{}{}
+	expect(t, s, "about:App")
+	s.taps <- centre(For(surface.Landscape, 2).AboutBack)
+	if c := <-got; c != Back {
+		t.Fatalf("answered %d, want Back", c)
+	}
+}
+
+func TestAboutTimesOutAndEndsWithTheWindow(t *testing.T) {
+	t.Parallel()
+	ses, s, tick := rig(1)
+	got := make(chan int)
+	go func() { got <- ses.About(context.Background(), About{}) }()
+	expect(t, s, "about:")
+	tick <- time.Time{}
+	if c := <-got; c != Timeout {
+		t.Fatalf("answered %d, want Timeout", c)
+	}
+	go func() { got <- ses.About(context.Background(), About{}) }()
+	expect(t, s, "about:")
+	close(s.closed)
+	if c := <-got; c != Gone {
+		t.Fatalf("answered %d, want Gone", c)
+	}
+}
+
+func TestInfoShowsTheScreenTheMenuChose(t *testing.T) {
+	t.Parallel()
+	ses, s, _ := rig(1)
+	info := Info{About: About{Title: "App"}, Licence: story.View{Title: "L"}}
+	type result struct {
+		gone bool
+		next <-chan time.Time
+	}
+	done := make(chan result)
+	due := make(chan time.Time)
+	go func() {
+		g, n := ses.Info(context.Background(), info, false, due, nil)
+		done <- result{g, n}
+	}()
+	expect(t, s, "about:App")
+	close(s.closed)
+	if r := <-done; !r.gone || r.next != due {
+		t.Fatalf("About after the window closed: %+v", r)
+	}
+	ses, s, _ = rig(1)
+	go func() {
+		g, n := ses.Info(context.Background(), info, true, due, nil)
+		done <- result{g, n}
+	}()
+	expect(t, s, "L:0")
+	s.taps <- centre(For(surface.Landscape, 2).StoryBack)
+	if r := <-done; r.gone || r.next != due {
+		t.Fatalf("Licence then Back: %+v", r)
+	}
+}
+
+func TestNewInfoReadsEveryFile(t *testing.T) {
+	t.Parallel()
+	info, err := NewInfo([]byte(`{"name":"Sample App"}`), logo(t, theme.Red), "TITLE\n\nText.", "https://example.com/l")
+	if err != nil || info.About.Title != "Sample App" || info.Licence.Title != "TITLE" || info.Licence.Published != "https://example.com/l" {
+		t.Fatalf("got %+v, %v", info, err)
+	}
+}
+
+func TestLicenceIsDrawnOnceThenReadLikeAStory(t *testing.T) {
+	t.Parallel()
+	ses, s, _ := rig(2)
+	done := make(chan bool)
+	go func() {
+		gone, _ := ses.Licence(context.Background(), story.View{Title: "L"}, nil, nil)
+		done <- gone
+	}()
+	expect(t, s, "L:0")
+	s.taps <- centre(For(surface.Landscape, 2).StoryNext)
+	expect(t, s, "L:1")
+	s.taps <- centre(For(surface.Landscape, 2).StoryBack)
+	if <-done {
+		t.Fatal("Back ended the run")
+	}
+	if len(s.shown) != 0 {
+		t.Fatalf("%d frames more than one per page", len(s.shown))
+	}
+}
+
+// logo is a PNG of one colour.
+func logo(t *testing.T, c color.Color) []byte {
+	t.Helper()
+	img := image.NewRGBA(image.Rect(0, 0, 8, 8))
+	r, g, b, a := c.RGBA()
+	for p := 0; p < len(img.Pix); p += 4 {
+		img.Pix[p], img.Pix[p+1], img.Pix[p+2], img.Pix[p+3] = uint8(r>>8), uint8(g>>8), uint8(b>>8), uint8(a>>8)
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+func TestNewAboutReadsTheNameAndTheLogo(t *testing.T) {
+	t.Parallel()
+	a, err := NewAbout([]byte(`{"id":"x","name":"Sample App"}`), logo(t, theme.Red))
+	if err != nil || a.Title != "Sample App" || a.Logo == nil {
+		t.Fatalf("got %+v, %v", a, err)
+	}
+	if a, err := NewAbout([]byte(`{`), logo(t, theme.Red)); err == nil || a.Logo == nil {
+		t.Fatalf("a broken manifest: %+v, %v", a, err)
+	}
+	if a, err := NewAbout([]byte(`{"name":"Sample App"}`), []byte("not a picture")); err == nil || a.Title != "Sample App" || a.Logo != nil {
+		t.Fatalf("a broken logo: %+v, %v", a, err)
+	}
+}
+
+func TestAboutDrawsTheLogoAndKeepsItsTextAboveBack(t *testing.T) {
+	t.Parallel()
+	fonts, err := canvas.NewFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pic, err := NewAbout([]byte(`{"name":"Sample App"}`), logo(t, theme.Red))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range []surface.Layout{surface.Landscape, surface.Portrait} {
+		g := For(l, 2)
+		c := canvas.NewWhite(fonts, g.Width, g.Height)
+		lines := aboutLines(c, g.StoryBody.Dx())
+		for _, line := range lines {
+			if strings.HasSuffix(line.text, text.Ellipsis) || c.TextWidth(line.text, line.px, line.bold) > g.StoryBody.Dx() {
+				t.Errorf("layout %v: %q is cut or too wide", l, line.text)
+			}
+		}
+		base := g.aboutBaselines(lines)
+		if last := base[len(base)-1]; last >= g.AboutBack.Min.Y {
+			t.Errorf("layout %v: the last line at %d reaches Back at %d", l, last, g.AboutBack.Min.Y)
+		}
+		img := NewPainter(g, fonts).About(pic)
+		mid := g.AboutLogo.Min.Add(g.AboutLogo.Size().Div(2))
+		if got := img.RGBAAt(mid.X, mid.Y); got != theme.Red {
+			t.Errorf("layout %v: the logo's middle is %v", l, got)
+		}
+		edge := image.Pt(g.AboutBack.Min.X+g.AboutBack.Dx()/2, g.AboutBack.Min.Y+1)
+		if got := img.RGBAAt(edge.X, edge.Y); got != theme.Black {
+			t.Errorf("layout %v: Back's edge is %v", l, got)
+		}
+		if blank := NewPainter(g, fonts).About(About{}); blank.RGBAAt(mid.X, mid.Y) != theme.White {
+			t.Errorf("layout %v: no logo still drew one", l)
+		}
+	}
+}
+
+func TestLicenceViewParagraphs(t *testing.T) {
+	t.Parallel()
+	v := LicenceView("  SAMPLE LICENCE\r\n Version 1\r\n\r\nFirst line\nwrapped.\n   \nSecond.\n", "https://example.com/l")
+	want := story.View{Title: "SAMPLE LICENCE Version 1", Published: "https://example.com/l",
+		Body: []story.Block{{Text: "First line wrapped."}, {Text: "Second."}}}
+	if v.Title != want.Title || v.Published != want.Published || len(v.Body) != len(want.Body) {
+		t.Fatalf("got %+v", v)
+	}
+	for i := range want.Body {
+		if v.Body[i].Text != want.Body[i].Text {
+			t.Errorf("paragraph %d %q, want %q", i, v.Body[i].Text, want.Body[i].Text)
+		}
+	}
+	if e := LicenceView(" \n", "a"); e.Title != "" || len(e.Body) != 0 || e.Published != "a" {
+		t.Errorf("an empty licence: %+v", e)
+	}
+}

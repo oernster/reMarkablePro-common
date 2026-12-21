@@ -27,6 +27,7 @@ type Screen interface {
 type Drawer interface {
 	Shared() Geometry
 	Menu() *image.RGBA
+	About(a About) *image.RGBA
 	Choices(title string, labels []string, marked int) *image.RGBA
 	Story(v story.View, page int) *image.RGBA
 	StoryPages(v story.View) int
@@ -84,6 +85,34 @@ func (s Session) Choose(ctx context.Context, title string, labels []string, mark
 	return i
 }
 
+// About shows an app's About screen and answers Back once Back is tapped,
+// else Timeout or Gone. A tap anywhere else is ignored.
+func (s Session) About(ctx context.Context, a About) int {
+	if i := s.buttons(ctx, func() *image.RGBA { return s.Drawer().About(a) },
+		func() []image.Rectangle { return []image.Rectangle{s.Drawer().Shared().AboutBack} }); i < 0 {
+		return i
+	}
+	return Back
+}
+
+// Info shows info's Licence when licence is true, else its About, as the
+// menu's About and Licence buttons ask; it answers whether the run is gone
+// and the refresh wait then due.
+func (s Session) Info(ctx context.Context, info Info, licence bool, next <-chan time.Time,
+	refresh func() <-chan time.Time) (bool, <-chan time.Time) {
+	if licence {
+		return s.Licence(ctx, info.Licence, next, refresh)
+	}
+	return s.About(ctx, info.About) == Gone, next
+}
+
+// Licence shows a licence page by page as Story shows a story, drawn once
+// since there is nothing more to fetch for it.
+func (s Session) Licence(ctx context.Context, v story.View, next <-chan time.Time,
+	refresh func() <-chan time.Time) (bool, <-chan time.Time) {
+	return s.read(ctx, v, nil, next, refresh)
+}
+
 // buttons shows a frame of buttons, drawn again on a turn; it answers the
 // index of the one tapped, else Timeout or Gone.
 func (s Session) buttons(ctx context.Context, frame func() *image.RGBA, rects func() []image.Rectangle) int {
@@ -126,6 +155,12 @@ func tapped(rects []image.Rectangle, p image.Point) int {
 // if the story now takes fewer.
 func (s Session) Story(ctx context.Context, waiting story.View, full func() story.View,
 	next <-chan time.Time, refresh func() <-chan time.Time) (bool, <-chan time.Time) {
+	return s.read(ctx, waiting, full, next, refresh)
+}
+
+// read is Story with full nil when the first view is the whole of it.
+func (s Session) read(ctx context.Context, waiting story.View, full func() story.View,
+	next <-chan time.Time, refresh func() <-chan time.Time) (bool, <-chan time.Time) {
 	v := waiting
 	page, pages := 0, 1
 	draw := func() {
@@ -137,8 +172,10 @@ func (s Session) Story(ctx context.Context, waiting story.View, full func() stor
 		})
 	}
 	draw()
-	v = full()
-	draw()
+	if full != nil {
+		v = full()
+		draw()
+	}
 	timeout := s.After(StoryTimeout)
 	for {
 		select {

@@ -51,6 +51,11 @@ func Open(key int32, size image.Point, log logging.Logger) (*Screen, error) {
 		unix.Close(fd)
 		return nil, err
 	}
+	if err := send(fd, encodeContentMode()); err != nil {
+		unix.Munmap(shm)
+		unix.Close(fd)
+		return nil, fmt.Errorf("qtfb refresh mode: %w", err)
+	}
 	s := &Screen{fd: fd, shm: shm, log: log, turn: TurnNone, size: size,
 		taps: make(chan image.Point, tapQueue), turns: make(chan struct{}, 1), closed: make(chan struct{})}
 	go s.read()
@@ -94,21 +99,17 @@ func send(fd int, m []byte) error {
 	}
 }
 
-// Show packs a frame into the surface against the current turn and sends
-// showMessages. A frame drawn before a turn arrived no longer fits and is
-// refused; the turn's own signal makes the caller draw again.
+// Show packs a frame into the surface against the current turn and asks for
+// one update of the whole surface. A frame drawn before a turn arrived no
+// longer fits and is refused; the turn's own signal makes the caller draw
+// again.
 func (s *Screen) Show(frame *image.RGBA) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := Pack(s.shm, frame, s.size, s.turn); err != nil {
 		return err
 	}
-	for _, m := range showMessages() {
-		if err := send(s.fd, m); err != nil {
-			return err
-		}
-	}
-	return nil
+	return send(s.fd, encodeUpdateAll())
 }
 
 // Layout is the layout frames must be drawn in now.

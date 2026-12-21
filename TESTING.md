@@ -131,7 +131,10 @@ absurd amount of shared memory is refused.
 that the menu buttons, the story areas and the choice buttons sit inside the
 frame with none overlapping another, for a full large grid, a full dense
 grid and a list longer than it, with a note beneath Back still inside the
-frame and dense labels at no less than the reading size. Its loop tests drive `Session` on a fake
+frame and dense labels at no less than the reading size. The About screen's
+text ends above its Back in both layouts with no line cut or too wide, its
+logo is drawn and a licence's text splits into paragraphs at every blank
+line. Its loop tests drive `Session` on a fake
 screen: the menu answers the button tapped and ignores other taps; a choice
 screen ends on a choice, Back, the timeout, the window closing or the run
 ending, as does a toggle screen, which draws again on a turn; a toggle

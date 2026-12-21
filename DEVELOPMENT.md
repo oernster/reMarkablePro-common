@@ -12,8 +12,11 @@ that run needs the network.
 
 ## Getting the source
 
-Clone this module beside the apps that use it, in the same folder: each app's
-`go.mod` points at `../reMarkablePro-common`.
+Each app's `go.mod` points at `../reMarkablePro-common`; each app's
+scripts clone this module there the first time they run (their
+`common.ps1`), so building an app needs no clone of this by hand.
+[SETUP.md](SETUP.md) takes a stock tablet to a running app. To work on this
+module on its own, clone it beside the apps:
 
 ```powershell
 git clone https://github.com/oernster/reMarkablePro-common.git

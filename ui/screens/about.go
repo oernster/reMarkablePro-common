@@ -1,0 +1,194 @@
+package screens
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"image"
+	_ "image/png" // the logo is a PNG
+	"strings"
+
+	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/text"
+	"remarkablepro-common/ui/canvas"
+	"remarkablepro-common/ui/theme"
+)
+
+// Wording of the menu buttons that open the About and Licence screens.
+const (
+	AboutLabel   = "About"
+	LicenceLabel = "Licence"
+)
+
+// What every app's About screen says under its logo: the author, the
+// copyright and the open source projects each build ships.
+const (
+	Author       = "by Oliver Ernster"
+	Copyright    = "© Oliver Ernster 2026"
+	CreditsTitle = "Built with open source:"
+)
+
+// Credit is one open source project a build ships and the terms it comes
+// under.
+type Credit struct{ Project, Terms string }
+
+// Credits are the open source projects every build ships, each with the
+// licence read from its own file: Go and the golang.org/x modules the shared
+// code links (the Go Authors' LICENSE files) and the fonts it embeds
+// (ui/canvas/fonts/LICENSE-DejaVu.txt). Only direct dependencies are named.
+var Credits = []Credit{
+	{"Go and golang.org/x image, net and sys", "BSD 3-Clause licence, the Go Authors"},
+	{"DejaVu fonts", "Bitstream Vera licence; DejaVu's changes are public domain"},
+}
+
+// creditJoin joins a credit's project to its terms on one line.
+const creditJoin = ": "
+
+// Text sizes on the About screen.
+const (
+	aboutPx       = 56
+	aboutCreditPx = 40
+	// aboutGap parts the logo from the text and the copyright from the
+	// credits.
+	aboutGap = 40
+)
+
+// About is what an app's About screen shows besides the shared wording: the
+// app's name and its logo, which is nil when it could not be read.
+type About struct {
+	Title string
+	Logo  image.Image
+}
+
+// NewAbout is the About of an app from its files: its AppLoad manifest (which
+// names it) and its logo. Whatever cannot be read is left out, with the error.
+func NewAbout(manifest, logo []byte) (About, error) {
+	var a About
+	var m struct{ Name string }
+	err := json.Unmarshal(manifest, &m)
+	if err != nil {
+		err = fmt.Errorf("the manifest: %w", err)
+	}
+	a.Title = m.Name
+	img, _, logoErr := image.Decode(bytes.NewReader(logo))
+	if logoErr != nil {
+		return a, fmt.Errorf("the logo: %w", logoErr)
+	}
+	a.Logo = img
+	return a, err
+}
+
+// Info is what an app's About and Licence screens show.
+type Info struct {
+	About   About
+	Licence story.View
+}
+
+// NewInfo is an app's Info from the files built into it: its AppLoad
+// manifest, its logo and its licence with the address it is published at.
+// Whatever cannot be read is left out, with the error.
+func NewInfo(manifest, logo []byte, licence, address string) (Info, error) {
+	a, err := NewAbout(manifest, logo)
+	return Info{About: a, Licence: LicenceView(licence, address)}, err
+}
+
+// aboutLine is one line of the About screen's text; gap puts aboutGap above
+// it.
+type aboutLine struct {
+	text string
+	px   int
+	bold bool
+	gap  bool
+}
+
+// aboutMaxLines is the most lines one piece of the About text wraps to; past
+// it the last line is cut with an ellipsis.
+const aboutMaxLines = 2
+
+// aboutLines are the About screen's lines at width, with a gap before the
+// credits. A credit takes one line where it fits, else its project and its
+// terms take a line each; any piece still too wide wraps.
+func aboutLines(c canvas.Canvas, width int) []aboutLine {
+	pieces := []aboutLine{{text: Author, px: aboutPx}, {text: Copyright, px: aboutPx},
+		{text: CreditsTitle, px: aboutCreditPx, bold: true, gap: true}}
+	fits := c.Fits(width, aboutCreditPx, false)
+	for _, credit := range Credits {
+		if whole := credit.Project + creditJoin + credit.Terms; fits(whole) {
+			pieces = append(pieces, aboutLine{text: whole, px: aboutCreditPx})
+			continue
+		}
+		pieces = append(pieces, aboutLine{text: credit.Project, px: aboutCreditPx}, aboutLine{text: credit.Terms, px: aboutCreditPx})
+	}
+	var out []aboutLine
+	for _, piece := range pieces {
+		for i, line := range text.WrapWords(piece.text, c.Fits(width, piece.px, piece.bold), aboutMaxLines) {
+			l := piece
+			l.text, l.gap = line, piece.gap && i == 0
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// About draws the About screen: the app's name, its logo, the shared wording
+// under it and Back.
+func (p *Painter) About(a About) *image.RGBA {
+	c := p.frame()
+	c.Text(a.Title, p.g.Width/2, ChoiceTitleY, ChoiceTitlePx, true, theme.Black, canvas.Middle)
+	if a.Logo != nil {
+		c.Picture(a.Logo, p.g.AboutLogo)
+	}
+	lines := aboutLines(c, p.g.StoryBody.Dx())
+	for i, y := range p.g.aboutBaselines(lines) {
+		l := lines[i]
+		c.Text(l.text, p.g.Width/2, y, l.px, l.bold, theme.Black, canvas.Middle)
+	}
+	storyButton(c, p.g.AboutBack, BackLabel)
+	return c.Img
+}
+
+// aboutBaselines are the baselines of the About screen's lines, under the
+// logo.
+func (g Geometry) aboutBaselines(lines []aboutLine) []int {
+	out := make([]int, len(lines))
+	y := g.AboutLogo.Max.Y + aboutGap
+	for i, l := range lines {
+		if l.gap {
+			y += aboutGap
+		}
+		y += lineH(float64(l.px))
+		out[i] = y
+	}
+	return out
+}
+
+// LicenceView is a licence's text as a page read like a story: its first
+// paragraph the title, the address it is published at under it and the rest
+// its paragraphs, each with its lines joined. A line of nothing but spaces
+// ends a paragraph as an empty one does.
+func LicenceView(licence, address string) story.View {
+	var paras, words []string
+	end := func() {
+		if len(words) > 0 {
+			paras = append(paras, strings.Join(words, " "))
+			words = nil
+		}
+	}
+	for _, line := range strings.Split(licence, "\n") {
+		f := strings.Fields(line)
+		if len(f) == 0 {
+			end()
+		}
+		words = append(words, f...)
+	}
+	end()
+	v := story.View{Published: address}
+	if len(paras) == 0 {
+		return v
+	}
+	v.Title = paras[0]
+	for _, p := range paras[1:] {
+		v.Body = append(v.Body, story.Block{Text: p})
+	}
+	return v
+}

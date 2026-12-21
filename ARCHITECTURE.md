@@ -60,7 +60,8 @@ tests/structural          runs the guards over this tree
 | story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past two moving the page under it down |
 | `MenuControl`, `MenuHit` | the three bars of the corner menu button; a tap within `MenuMargin` of them is on it |
 | `IconSize` | the side of an app's AppLoad launcher icon, 512 px as AppLoad's own apps |
-| `Session` | runs the menu, a choice screen, a toggle screen and a story page on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
+| `About`, `Info`, `NewInfo`, `LicenceView` | an app's About screen (its name from its AppLoad manifest, its logo, the author, the copyright and `Credits`, the open source projects every build ships, each with the licence read from its own file) and its licence read page by page like a story, with the address it is published at on the date line |
+| `Session` | runs the menu, a choice screen, a toggle screen, a story page, About and a licence (`Info`, drawn once, since nothing more is fetched for it) on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
 
 An app draws through its own painter, which satisfies `Drawer`: its menu
 labels, its story's Back label, its own geometry beside the shared one

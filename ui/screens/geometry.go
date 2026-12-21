@@ -38,6 +38,9 @@ type Geometry struct {
 	// and Next or beside them.
 	StoryBody, StoryBack, StoryPrev, StoryNext, StoryPageCount image.Rectangle
 
+	// The About screen's logo (a square under the app's name) and its Back.
+	AboutLogo, AboutBack image.Rectangle
+
 	// choice is the grid of a list of at most ChoiceSlots; dense the grid of
 	// a longer one.
 	choice, dense choiceGrid
@@ -68,6 +71,15 @@ const (
 	menuButtonW   = 1100
 	menuButtonH   = 200
 	menuButtonGap = 60
+)
+
+// The About screen: the app's name where a choice screen's title goes, the
+// logo's square under it, the text under that and Back at the foot, the size
+// of a story page's Back.
+const (
+	aboutLogoTop       = 200
+	aboutLogoLandscape = 560
+	aboutLogoPortrait  = 860
 )
 
 // A choice screen: a title, then the grid filled row by row, then Back
@@ -119,6 +131,7 @@ func landscape(menuButtons int) Geometry {
 	g.StoryNext = Rect(g.Width-storyMargin/2-storyTurnW, storyBarTop, storyTurnW, storyBarH)
 	g.StoryPrev = Rect(g.StoryNext.Min.X-storyGap-storyTurnW, storyBarTop, storyTurnW, storyBarH)
 	g.StoryPageCount = image.Rect(g.StoryBack.Max.X, storyBarTop, g.StoryPrev.Min.X, storyBarTop+storyBarH)
+	g.about(aboutLogoLandscape)
 	return g
 }
 
@@ -139,7 +152,14 @@ func portrait(menuButtons int) Geometry {
 	g.StoryNext = Rect(g.Width-storyMargin/2-storyTurnW, turnTop, storyTurnW, storyBarH)
 	g.StoryPageCount = image.Rect(g.StoryPrev.Max.X, turnTop, g.StoryNext.Min.X, turnTop+storyBarH)
 	g.StoryBody = image.Rect(storyMargin, storyBodyTop, g.Width-storyMargin, turnTop-storyGap)
+	g.about(aboutLogoPortrait)
 	return g
+}
+
+// about places the About screen's logo (side pixels square) and its Back.
+func (g *Geometry) about(side int) {
+	g.AboutLogo = Rect((g.Width-side)/2, aboutLogoTop, side, side)
+	g.AboutBack = Rect((g.Width-storyBackW)/2, g.Height-storyMargin/2-storyBarH, storyBackW, storyBarH)
 }
 
 // stack is n buttons of one size stacked in the middle of a frame, top to

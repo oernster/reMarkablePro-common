@@ -13,7 +13,8 @@ Someone building or changing one of those apps from source.
 
 Anyone looking for an app to install: this is a library with no program of its
 own. It is not published as a versioned Go module either; each app reaches it
-as a sibling clone through a `replace` directive.
+as a sibling clone through a `replace` directive, which the app's own
+scripts make the first time they run.
 
 ## What it holds
 
@@ -53,6 +54,8 @@ file the apps do not point it at.
 
 ## Documents
 
+- [SETUP.md](SETUP.md): from a stock tablet to a running app: developer
+  mode, SSH over USB and then Wi-Fi, keys, xovi and AppLoad, build and deploy
 - [ARCHITECTURE.md](ARCHITECTURE.md): layers, packages, invariants
 - [TESTING.md](TESTING.md): the gate and what each suite proves
 - [DEVELOPMENT.md](DEVELOPMENT.md): working on it beside the apps

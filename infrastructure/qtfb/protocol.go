@@ -24,12 +24,11 @@ const (
 	msgDeviceStateChanged = 7
 	msgDeviceStateInit    = 8
 	reasonRotation        = 0
-	// Without the content refresh mode and a full refresh, the Paper Pro
-	// showed pure green as grey while red, yellow and blue came through;
-	// with both, green showed (measured by the owner, 2026-12-21).
-	msgSetRefreshMode     = 5
-	msgRequestFullRefresh = 6
-	refreshContent        = 3
+	// In AppLoad's default quick mode the Paper Pro showed pure green as
+	// grey while red, yellow and blue came through; in the content mode
+	// green showed (measured by the owner, 2026-12-21).
+	msgSetRefreshMode = 5
+	refreshContent    = 3
 
 	updateAll    = 0
 	formatRGB565 = 3
@@ -81,16 +80,14 @@ func encodeUpdateAll() []byte {
 	return m
 }
 
-// showMessages is what a frame takes once packed: the content refresh mode,
-// an update of the whole surface, then a full refresh, so colours the quick
-// mode turns grey (pure green) reach the panel.
-func showMessages() [][]byte {
-	mode := make([]byte, clientMessage)
-	mode[0] = msgSetRefreshMode
-	binary.LittleEndian.PutUint32(mode[offRefreshMode:], refreshContent)
-	full := make([]byte, clientMessage)
-	full[0] = msgRequestFullRefresh
-	return [][]byte{mode, encodeUpdateAll(), full}
+// encodeContentMode asks AppLoad, once on opening, for the content refresh
+// mode, in which colours the quick mode turns grey (pure green) reach the
+// panel.
+func encodeContentMode() []byte {
+	m := make([]byte, clientMessage)
+	m[0] = msgSetRefreshMode
+	binary.LittleEndian.PutUint32(m[offRefreshMode:], refreshContent)
+	return m
 }
 
 func encodeTerminate() []byte {
