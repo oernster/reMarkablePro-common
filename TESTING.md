@@ -38,7 +38,7 @@ passed.
 | domain | 100% | pure rules; nothing stops a test reaching every line |
 | application | 100% | every port has a hand-written fake |
 | infrastructure | none | the Linux socket and shared memory cannot run here |
-| ui | none | `screens` is tested on its geometry and its loops; `canvas` checks that the text height it reports holds every glyph's ink; the drawing itself and the screen painter are proved by the apps' golden images |
+| ui | none | `screens` is tested on its geometry and its loops; `canvas` checks that the text height it reports holds every glyph's ink and that a canvas drawing `Within` a scale places shapes, pixels and text where the scale puts them; the drawing itself and the screen painter are proved by the apps' golden images |
 | testkit | none | test helpers; `Golden` is tested on a changed frame and on a golden that cannot be read or written, the fake screen through the apps' loop tests |
 
 ## What the tests prove

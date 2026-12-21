@@ -13,7 +13,6 @@ import (
 	xdraw "golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
-	"golang.org/x/image/math/fixed"
 	"golang.org/x/image/vector"
 
 	"remarkablepro-common/ui/theme"
@@ -114,6 +113,7 @@ const (
 type Canvas struct {
 	Img   *image.RGBA
 	fonts *Fonts
+	v     view
 }
 
 // New starts a transparent frame of width by height.
@@ -130,20 +130,25 @@ func NewWhite(f *Fonts, width, height int) Canvas {
 
 // Fill paints a rectangle in one colour.
 func (c Canvas) Fill(r image.Rectangle, col color.Color) {
-	draw.Draw(c.Img, r, image.NewUniform(col), image.Point{}, draw.Src)
+	draw.Draw(c.Img, c.v.rect(r), image.NewUniform(col), image.Point{}, draw.Src)
 }
 
 // Pen draws into a rasterizer that covers only a shape's bounding box; it
-// moves frame coordinates into the box.
+// places frame coordinates on the image through the canvas's view, then
+// moves them into the box.
 type Pen struct {
 	z      *vector.Rasterizer
 	ox, oy float64
+	v      view
 }
 
-func (p Pen) MoveTo(x, y float64) { p.z.MoveTo(float32(x-p.ox), float32(y-p.oy)) }
-func (p Pen) LineTo(x, y float64) { p.z.LineTo(float32(x-p.ox), float32(y-p.oy)) }
+func (p Pen) px(x float64) float32 { return float32(p.v.x(x) - p.ox) }
+func (p Pen) py(y float64) float32 { return float32(p.v.y(y) - p.oy) }
+
+func (p Pen) MoveTo(x, y float64) { p.z.MoveTo(p.px(x), p.py(y)) }
+func (p Pen) LineTo(x, y float64) { p.z.LineTo(p.px(x), p.py(y)) }
 func (p Pen) CubeTo(ax, ay, bx, by, x, y float64) {
-	p.z.CubeTo(float32(ax-p.ox), float32(ay-p.oy), float32(bx-p.ox), float32(by-p.oy), float32(x-p.ox), float32(y-p.oy))
+	p.z.CubeTo(p.px(ax), p.py(ay), p.px(bx), p.py(by), p.px(x), p.py(y))
 }
 
 // Close closes the current path.
@@ -153,12 +158,12 @@ func (p Pen) Close() { p.z.ClosePath() }
 // A rasterizer the size of the whole frame per shape cost 27 s for a test
 // run of four frames; one the size of the shape is what the work needs.
 func (c Canvas) Shape(col color.Color, box image.Rectangle, build func(p Pen)) {
-	box = box.Inset(-1).Intersect(c.Img.Bounds())
+	box = c.v.rect(box).Inset(-1).Intersect(c.Img.Bounds())
 	if box.Empty() {
 		return
 	}
 	z := vector.NewRasterizer(box.Dx(), box.Dy())
-	build(Pen{z: z, ox: float64(box.Min.X), oy: float64(box.Min.Y)})
+	build(Pen{z: z, ox: float64(box.Min.X), oy: float64(box.Min.Y), v: c.v})
 	z.Draw(c.Img, box, image.NewUniform(col), image.Point{})
 }
 
@@ -271,58 +276,8 @@ func (c Canvas) Panel(r image.Rectangle, rad, width float64, fill, edge color.Co
 	})
 }
 
-// TextWidth measures a string at a size in pixels, in sans.
-func (c Canvas) TextWidth(s string, size int, isBold bool) int {
-	return c.StyledWidth(s, size, styleOf(isBold))
-}
-
-// TextHeight is how far a line of sans at a size reaches above and below
-// its baseline, from the font's own metrics: what a box must hold for any
-// word to sit inside it.
-func (c Canvas) TextHeight(size int, isBold bool) (ascent, descent int) {
-	m := c.fonts.face(size, styleOf(isBold)).Metrics()
-	return m.Ascent.Ceil(), m.Descent.Ceil()
-}
-
-// StyledWidth measures a string at a size in pixels, in a style.
-func (c Canvas) StyledWidth(s string, size int, st Style) int {
-	return font.MeasureString(c.fonts.face(size, st), s).Ceil()
-}
-
-// Fits reports whether s fits a width at a size, in sans.
-func (c Canvas) Fits(width, size int, isBold bool) func(string) bool {
-	return c.StyledFits(width, size, styleOf(isBold))
-}
-
-// StyledFits reports whether s fits a width at a size, in a style.
-func (c Canvas) StyledFits(width, size int, st Style) func(string) bool {
-	return func(s string) bool { return c.StyledWidth(s, size, st) <= width }
-}
-
-// Text draws s in sans with its baseline at y, anchored at x; it returns the
-// x where the text ends.
-func (c Canvas) Text(s string, x, y, size int, isBold bool, col color.Color, a Anchor) int {
-	return c.StyledText(s, x, y, size, styleOf(isBold), col, a)
-}
-
-// StyledText draws s in a style with its baseline at y, anchored at x; it
-// returns the x where the text ends.
-func (c Canvas) StyledText(s string, x, y, size int, st Style, col color.Color, a Anchor) int {
-	f := c.fonts.face(size, st)
-	w := font.MeasureString(f, s).Ceil()
-	switch a {
-	case Middle:
-		x -= w / 2
-	case End:
-		x -= w
-	}
-	d := font.Drawer{Dst: c.Img, Src: image.NewUniform(col), Face: f, Dot: fixed.P(x, y)}
-	d.DrawString(s)
-	return x + w
-}
-
 // Picture draws img scaled into r; the caller gives r img's shape. Bilinear
 // scaling smooths a picture drawn larger than it came.
 func (c Canvas) Picture(img image.Image, r image.Rectangle) {
-	xdraw.BiLinear.Scale(c.Img, r, img, img.Bounds(), draw.Over, nil)
+	xdraw.BiLinear.Scale(c.Img, c.v.rect(r), img, img.Bounds(), draw.Over, nil)
 }

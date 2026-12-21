@@ -41,7 +41,8 @@ infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
 ui/theme                  black, white and red
-ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif
+ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
+                          Within draws a frame laid out for the whole image smaller, at a scale from an origin
                           (bold, italic), the fonts embedded
 ui/screens                the shared screens: geometry, painting, the loops
 archtest                  the structural guards, for this module and the apps
