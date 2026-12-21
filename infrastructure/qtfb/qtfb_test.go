@@ -156,6 +156,30 @@ func TestMessages(t *testing.T) {
 	}
 }
 
+// TestShowAsksForTheContentModeAndAFullRefresh holds the measured fix for
+// green turning grey: the content refresh mode, the update, a full refresh.
+func TestShowAsksForTheContentModeAndAFullRefresh(t *testing.T) {
+	t.Parallel()
+	got := showMessages()
+	if len(got) != 3 {
+		t.Fatalf("%d messages, want 3", len(got))
+	}
+	for i, m := range got {
+		if len(m) != clientMessage {
+			t.Errorf("message %d is %d bytes, want %d", i, len(m), clientMessage)
+		}
+	}
+	if got[0][0] != msgSetRefreshMode || binary.LittleEndian.Uint32(got[0][offRefreshMode:]) != refreshContent {
+		t.Errorf("first % x, want the content refresh mode", got[0])
+	}
+	if got[1][0] != msgUpdate || binary.LittleEndian.Uint32(got[1][offUpdateKind:]) != updateAll {
+		t.Errorf("second % x, want an update of the whole surface", got[1])
+	}
+	if got[2][0] != msgRequestFullRefresh {
+		t.Errorf("third % x, want a full refresh", got[2])
+	}
+}
+
 func reply(key int32, size uint64) []byte {
 	b := make([]byte, serverMessage)
 	binary.LittleEndian.PutUint32(b[offShmKey:], uint32(key))

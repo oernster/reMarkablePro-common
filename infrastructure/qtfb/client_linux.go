@@ -94,8 +94,8 @@ func send(fd int, m []byte) error {
 	}
 }
 
-// Show packs a frame into the surface against the current turn and asks for
-// a full refresh. A frame drawn before a turn arrived no longer fits and is
+// Show packs a frame into the surface against the current turn and sends
+// showMessages. A frame drawn before a turn arrived no longer fits and is
 // refused; the turn's own signal makes the caller draw again.
 func (s *Screen) Show(frame *image.RGBA) error {
 	s.mu.Lock()
@@ -103,7 +103,12 @@ func (s *Screen) Show(frame *image.RGBA) error {
 	if err := Pack(s.shm, frame, s.size, s.turn); err != nil {
 		return err
 	}
-	return send(s.fd, encodeUpdateAll())
+	for _, m := range showMessages() {
+		if err := send(s.fd, m); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Layout is the layout frames must be drawn in now.
