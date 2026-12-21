@@ -3,8 +3,8 @@
 This guide covers everything from a stock tablet to a running app, for both
 reMarkablePro apps: the colour dashboard
 ([InkBoard](https://github.com/oernster/InkBoard))
-and the newspaper ([Inkquirer](https://github.com/oernster/Inkquirer)). Steps 1 to 5 prepare the tablet
-and happen once. Steps 6 and 7 are per app. Commands run on the computer
+and the newspaper ([Inkquirer](https://github.com/oernster/Inkquirer)). Steps 1 to 6 prepare the tablet
+and happen once. Step 7 is per app. Commands run on the computer
 you build on: Windows (PowerShell), Linux or macOS (a terminal). Where the
 two differ, both are given; a command shown once works the same on all
 three.
@@ -189,18 +189,85 @@ plugged in.
 
 ## 6. Install xovi and AppLoad
 
-The apps run inside AppLoad 0.6.0, a xovi extension that lets programs draw
-in a window on the tablet. Install them by following their own instructions:
+The apps run inside [AppLoad](https://github.com/asivery/rm-appload) 0.6.0,
+an extension for [xovi](https://github.com/asivery/xovi) that lets programs
+draw in a window on the tablet. Both are community projects, not
+reMarkable's. They are installed with
+[remagic](https://github.com/maximerivest/remagic), a community installer,
+built from a fork of it: remagic's own release installs AppLoad 0.5.3, which
+is too old for reMarkable software 3.28 and 3.29, while the
+[x-n2o fork](https://github.com/x-n2o/remagic) picks the AppLoad version
+that suits the tablet's software. The commands below build the fork at one
+fixed commit, the one this guide was tested with, so a later change to the
+fork cannot change what you build.
 
-- [xovi](https://github.com/asivery/xovi), the extension framework;
-- [AppLoad](https://github.com/asivery/rm-appload), the app launcher, which
-  keeps its apps in `/home/root/xovi/exthome/appload/`, one folder each;
-- optionally [xovi-tripletap](https://github.com/rmitchellscott/xovi-tripletap),
-  which starts xovi with three presses of the power button, for example
-  after the tablet restarts.
+On Windows:
+
+```powershell
+git clone https://github.com/x-n2o/remagic.git
+```
+
+```powershell
+git -C remagic checkout a7dd2ab2f8c4af76cd3b840d3e858a5154eb3d86
+```
+
+```powershell
+Set-Location remagic\cli
+```
+
+```powershell
+go build -o remagic.exe .
+```
+
+```powershell
+.\remagic.exe -host <tablet address> setup
+```
+
+```powershell
+Set-Location ..\..
+```
+
+On Linux and macOS:
+
+```sh
+git clone https://github.com/x-n2o/remagic.git
+git -C remagic checkout a7dd2ab2f8c4af76cd3b840d3e858a5154eb3d86
+cd remagic/cli
+go build -o remagic .
+./remagic -host <tablet address> setup
+cd ../..
+```
+
+The last command returns to the folder you started in, ready for step 7.
+The fork asks for Go 1.26.4; with an older Go 1.26, Go fetches that version
+by itself during the build. Setup asks for the root password once, then:
+
+1. checks the tablet is a Paper Pro in developer mode and reads its software
+   version, which decides the AppLoad version;
+2. adds your SSH key to the tablet if it is not there already (it uses the
+   key from step 4; with none, it makes one with no passphrase);
+3. downloads xovi and AppLoad from their authors' releases and installs them
+   in `/home/root/xovi`, which AppLoad keeps its apps under, in
+   `/home/root/xovi/exthome/appload/`, one folder each;
+4. rebuilds the table of the tablet's interface resources that AppLoad hooks
+   into, which takes one to two minutes; the tablet's interface restarts
+   during it, so leave the tablet alone until setup finishes;
+5. installs [xovi-tripletap](https://github.com/rmitchellscott/xovi-tripletap),
+   which starts xovi again with three quick presses of the power button;
+6. installs a Store app inside AppLoad, which the reMarkablePro apps do not
+   need.
+
+If AppLoad stops the tablet's interface from starting, setup puts the stock
+interface back by itself. When it reports that setup is complete, open the
+menu at the top left of My files: AppLoad is listed there.
+
+**After the tablet restarts**, xovi is not running and AppLoad is missing from
+the menu. Press the power button three times quickly to start it again.
+Restarting the tablet without doing so always returns it to stock.
 
 **After a reMarkable software update**, check SSH and AppLoad still work
-before deploying: this guide has not measured what an update keeps.
+before deploying. remagic's own guide says to run `remagic setup` again after
+an update; this guide has not measured what an update keeps.
 
 ## 7. Get, build and deploy an app
 
