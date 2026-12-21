@@ -11,8 +11,8 @@ const ownCategory = 1
 
 func TestCatalogueFitsTheScreensAndEveryFeedIsUsable(t *testing.T) {
 	t.Parallel()
-	if len(Catalogue)+ownCategory > news.MaxChoices {
-		t.Fatalf("%d categories and My feeds do not fit a list of %d", len(Catalogue), news.MaxChoices)
+	if len(Catalogue)+ownCategory > news.MaxDenseChoices {
+		t.Fatalf("%d categories and My feeds do not fit a list of %d", len(Catalogue), news.MaxDenseChoices)
 	}
 	names := map[string]bool{}
 	for _, c := range Catalogue {

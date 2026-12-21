@@ -36,10 +36,16 @@ var Catalogue = []news.Category{
 		{Name: "Wired", URL: "https://www.wired.com/feed/rss", Publisher: "Wired"},
 	}},
 	{Name: "Science", Feeds: []news.Feed{
-		{Name: "BBC Science", URL: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", Publisher: "BBC"},
 		{Name: "The Guardian Science", URL: "https://www.theguardian.com/science/rss", Publisher: "The Guardian"},
 		{Name: "New Scientist", URL: "https://www.newscientist.com/feed/home/", Publisher: "New Scientist"},
 		{Name: "NASA", URL: "https://www.nasa.gov/news-release/feed/", Publisher: "NASA"},
+	}},
+	// The BBC's feed mixes science with environment, weather and disaster
+	// news (measured 2026-12-21), so it sits here rather than in Science.
+	{Name: "Environment", Feeds: []news.Feed{
+		{Name: "BBC Science and Environment", URL: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", Publisher: "BBC"},
+		{Name: "The Guardian Environment", URL: "https://www.theguardian.com/environment/rss", Publisher: "The Guardian"},
+		{Name: "NPR Climate", URL: "https://feeds.npr.org/1167/rss.xml", Publisher: "NPR"},
 	}},
 	{Name: "Sport", Feeds: []news.Feed{
 		{Name: "BBC Sport", URL: "https://feeds.bbci.co.uk/sport/rss.xml", Publisher: "BBC"},
