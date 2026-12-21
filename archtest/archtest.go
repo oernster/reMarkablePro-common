@@ -84,7 +84,7 @@ func goFiles(dir string) (map[string]string, error) {
 // no randomness.
 var forbiddenInDomain = []string{"os", "io", "net", "net/http", "log", "math/rand", "sync", "path", "path/filepath", "syscall"}
 
-var wallClock = regexp.MustCompile(`time\.(Now|Since|Until|Sleep|After|Tick)\(`)
+var wallClock = regexp.MustCompile(`\btime\.(Now|Since|Until|Sleep|After|Tick)\b`)
 
 // Boundaries returns a guard holding the dependency rule over imports of the
 // given module prefixes, plus the domain's purity. An import of something in

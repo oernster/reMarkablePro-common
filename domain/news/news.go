@@ -1,6 +1,6 @@
 // Package news holds what every reMarkable Paper Pro news app shares about
-// news: headlines, feeds and their catalogue categories, and which links can
-// be fetched. It imports the standard library only and never reads the clock,
+// news: headlines, feeds and their catalogue categories; also which links
+// can be fetched. It imports the standard library only and never reads the clock,
 // files or the network.
 package news
 
@@ -22,8 +22,15 @@ type Headline struct {
 // NewestFirst returns the headlines sorted newest first, at most limit of
 // them; the input is not changed.
 func NewestFirst(items []Headline, limit int) []Headline {
-	out := append([]Headline(nil), items...)
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Published.After(out[j].Published) })
+	return NewestFirstBy(items, func(h Headline) time.Time { return h.Published }, limit)
+}
+
+// NewestFirstBy returns items sorted newest first by the time at gives each,
+// items with the same time keeping their order, at most limit of them; the
+// input is not changed.
+func NewestFirstBy[T any](items []T, at func(T) time.Time, limit int) []T {
+	out := append([]T(nil), items...)
+	sort.SliceStable(out, func(i, j int) bool { return at(out[i]).After(at(out[j])) })
 	if len(out) > limit {
 		out = out[:limit]
 	}

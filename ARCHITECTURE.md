@@ -20,11 +20,12 @@ domain may not import this module's infrastructure.
 Module path `remarkablepro-common`.
 
 ```
-domain/news               Feed and its checks, Headline, NewestFirst, IsWebLink
+domain/news               Feed and its checks, Headline, NewestFirst(By), IsWebLink
+domain/freshness          when data has grown stale: StaleAfterCycles, Stale
 domain/text               FitWords, WrapWords
 domain/surface            the two layouts, Landscape and Portrait
 application/logging       the Logger port
-application/stamp         how dates and times are written
+application/stamp         how dates and times are written; the update line, Updated
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment

@@ -34,6 +34,7 @@ func TestEveryGuardBitesOnAPlantedViolation(t *testing.T) {
 		{"boundaries", "internal/ui/x.go", "package ui\nimport _ \"" + app + "internal/infrastructure/feeds\"\n"},
 		{"boundaries", "internal/domain/x.go", "package domain\nimport _ \"os\"\n"},
 		{"boundaries", "internal/domain/x.go", "package domain\nimport \"time\"\nvar t = time.Now()\n"},
+		{"boundaries", "internal/domain/x.go", "package domain\nimport \"time\"\nvar clock = time.Now\n"},
 		{"boundaries", "internal/domain/x.go", "package domain\nimport _ \"" + Common + "application/story\"\n"},
 		{"boundaries", "internal/ui/x.go", "package ui\nimport _ \"" + Common + "infrastructure/qtfb\"\n"},
 		{"boundaries", "domain/news/x.go", "package news\nimport _ \"" + Common + "application/logging\"\n"},

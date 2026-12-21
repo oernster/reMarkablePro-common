@@ -13,9 +13,13 @@ temporary folder).
 .\test.ps1
 ```
 
-It runs these in order, stopping at the first failure:
+`test.ps1` runs `gate.ps1`, the gate every reMarkablePro repository runs
+from its own `test.ps1`, naming the folders to format, the packages held at
+the floor and a name for its coverage file. It runs these in order,
+stopping at the first failure:
 
-1. `gofmt -l .`: nothing may be listed.
+1. `gofmt -l` over the folders named (here the whole module): nothing may
+   be listed.
 2. `go vet ./...` on this machine.
 3. `go vet ./...` for `linux/arm64`, the tablet, so the Linux-only qtfb
    client and `KeepStderr` are checked too.
@@ -126,7 +130,8 @@ ellipsis (with the old two-line limit put back, this was seen to fail).
 ### The guards bite
 
 `archtest` runs every guard over a tree holding a planted violation and
-requires it to fail, plus the allowed cases (a test file reaching another
+requires it to fail (the domain reading the clock is planted twice: called,
+then taken as a value, which the guard once let through), plus the allowed cases (a test file reaching another
 layer, a colour inside the theme). `tests/structural` then runs them over
 this module.
 

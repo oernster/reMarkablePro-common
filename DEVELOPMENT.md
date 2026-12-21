@@ -32,6 +32,12 @@ change here reaches them all at their next build:
 ..\reMarkablePro-dashboard\test.ps1
 ```
 
+```powershell
+..\Inkquirer\test.ps1
+```
+
+A change to `gate.ps1` reaches every repository's gate at once.
+
 A change to anything the dashboard draws must leave its golden images
 byte-identical unless the change is meant to be seen; the dashboard's
 TESTING.md says how to rewrite them after a deliberate change.
