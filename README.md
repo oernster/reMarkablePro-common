@@ -19,9 +19,10 @@ as a sibling clone through a `replace` directive.
 
 - **News:** feeds, headlines in newest-first order, the built-in feed
   catalogue (UK and international) and its category screens' wording.
-- **Stories:** a story's text read from its page, falling back to the feed's
-  summary with the reason.
-- **Text:** fitting a line at a word with an ellipsis, wrapping and paging.
+- **Stories:** a story's text and pictures read from its page, each picture
+  with its caption in its place, falling back to the feed's summary with the
+  reason.
+- **Text:** fitting a line at a word with an ellipsis and wrapping.
 - **The screen:** the client for AppLoad's qtfb window, following the
   tablet's turn through AppLoad's rotation code.
 - **Drawing:** a canvas on `golang.org/x/image` with DejaVu Sans embedded.
@@ -41,7 +42,7 @@ file the apps do not point it at.
 |---|---|
 | Language | Go, no CGO |
 | Drawing | `golang.org/x/image`, DejaVu Sans |
-| Story pages | `golang.org/x/net/html` |
+| Story pages | `golang.org/x/net/html`; pictures decoded by the standard library (JPEG, PNG) and scaled by `golang.org/x/image/draw` |
 | Screen | `golang.org/x/sys` (Linux socket and shared memory) |
 
 ## Test

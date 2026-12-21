@@ -21,14 +21,15 @@ Module path `remarkablepro-common`.
 
 ```
 domain/news               Feed and its checks, Headline, NewestFirst, IsWebLink
-domain/text               FitWords, WrapWords, PageLines
+domain/text               FitWords, WrapWords
 domain/surface            the two layouts, Landscape and Portrait
 application/logging       the Logger port
 application/stamp         how dates and times are written
-application/story         Source (the port), View, Waiting, Compose
+application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/feeds      the RSS parser (Fetch), News, the built-in Catalogue
-infrastructure/article    story.Source: a story's paragraphs from its page
+infrastructure/article    story.Source: a story's paragraphs and pictures from its page
+infrastructure/picture    story.Pictures: a picture fetched and decoded, its size capped
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
 ui/theme                  black, white and red
@@ -45,6 +46,7 @@ tests/structural          runs the guards over this tree
 |---|---|
 | `Geometry`, `For` | where the menu buttons, choice buttons and story areas sit in a layout, for a menu of any number of buttons |
 | `Painter` | draws the menu, a choice screen and a story page from labels the app gives, so each app keeps its own wording |
+| story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past two moving the page under it down |
 | `MenuControl` | the three bars of the corner menu button |
 | `Session` | runs the menu, a choice screen and a story page on a `Screen`: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
 

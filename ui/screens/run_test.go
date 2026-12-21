@@ -42,7 +42,7 @@ func (fakeDrawer) Choices(t string, _ []string, _ int) *image.RGBA { return draw
 func (fakeDrawer) Story(v story.View, page int) *image.RGBA {
 	return drawn(v.Title + ":" + string(rune('0'+page)))
 }
-func (d fakeDrawer) StoryPages(story.View) [][]string { return make([][]string, d.pages) }
+func (d fakeDrawer) StoryPages(story.View) int { return d.pages }
 
 type discard struct{}
 

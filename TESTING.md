@@ -42,13 +42,15 @@ passed.
 
 `domain/news` checks a feed's name and address, newest-first ordering and
 which links are web links; `domain/text` checks cutting at a word with an
-ellipsis, wrapping and paging.
+ellipsis and wrapping.
 
 ### The use cases hold under failure
 
 `application/story` composes a story from a fake source that fails, finds no
 text or is never asked because the link is not https, each falling back to
-the summary with its reason. `application/catalogue` puts "My feeds" first
+the summary with its reason. With pictures, each lands in its place; one
+that fails, panics or has an address that is not https keeps its caption
+alone and joins the error; no more than `MaxPictures` are fetched. `application/catalogue` puts "My feeds" first
 only when there are any and finds the feed in use on each screen.
 
 ### The adapters read the real formats
@@ -57,8 +59,18 @@ only when there are any and finds the feed in use on each screen.
 feeds and holds the catalogue to what the screens can show (every address
 https, no name twice, no more categories or feeds than a screen holds).
 `infrastructure/article` reads pages built with the block structure measured
-on BBC article pages, a page of plain paragraphs and pages with no article
-(sample text, never a copied story). `infrastructure/qtfb` proves, for each
+on BBC article pages, a page built with the WordPress blocks measured on New
+Scientist pages (keeping its paragraphs, heading and picture while leaving
+out the section label, advert, read-more box, chart embed, journal reference
+and author card; with that rule taken out of the list the test was seen to
+fail, as it was with a caption's text and credit run together), a page of
+plain paragraphs and pages with no article
+(sample text, never a copied story), including each picture's widest srcset
+address, its caption without the screen-reader text, an address read against
+the page's own and a picture with no usable address left out; with the image
+block's rule taken away the test was seen to fail. `infrastructure/picture`
+decodes JPEG and PNG and refuses a body over `MaxBytes` or a picture stating
+a side over `MaxSide`, before any pixel is set aside. `infrastructure/qtfb` proves, for each
 of AppLoad's four rotation codes, where the frame's corners land, that taps
 map back to the frame pixel, that a frame of the wrong shape or an unknown
 code is refused, the RGB565 packing and that an init reply asking for an
@@ -74,6 +86,13 @@ screen ends on a choice, Back, the timeout, the window closing or the run
 ending; a story pages within its pages, draws again on a turn, lets a
 refresh run meanwhile and ends on Back, the timeout, a close or a cancel. A
 refresh tick shared with the timeout was seen to hang the story test.
+
+Its story layout tests, in both layouts, keep every picture whole on one
+page, inside the body, centred, in its own shape and filling either the
+width or its room; a caption is cut to its lines; a picture that could not
+be had leaves its caption; a headline needing three lines is drawn whole
+and moves the body down, while a huge one stops at four lines with an
+ellipsis (with the old two-line limit put back, this was seen to fail).
 
 ### The guards bite
 

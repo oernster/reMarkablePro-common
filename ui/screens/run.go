@@ -29,7 +29,7 @@ type Drawer interface {
 	Menu() *image.RGBA
 	Choices(title string, labels []string, marked int) *image.RGBA
 	Story(v story.View, page int) *image.RGBA
-	StoryPages(v story.View) [][]string
+	StoryPages(v story.View) int
 }
 
 // MenuTimeout closes a menu or choice screen left open, so a tablet on a
@@ -131,7 +131,7 @@ func (s Session) Story(ctx context.Context, waiting story.View, full func() stor
 	draw := func() {
 		s.Guard(func() {
 			d := s.Drawer()
-			pages = len(d.StoryPages(v))
+			pages = d.StoryPages(v)
 			page = max(0, min(page, pages-1))
 			s.Show(d.Story(v, page))
 		})

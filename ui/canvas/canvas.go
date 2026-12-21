@@ -10,6 +10,7 @@ import (
 	"image/draw"
 	"math"
 
+	xdraw "golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
@@ -273,4 +274,10 @@ func (c Canvas) Text(s string, x, y, size int, isBold bool, col color.Color, a A
 	d := font.Drawer{Dst: c.Img, Src: image.NewUniform(col), Face: f, Dot: fixed.P(x, y)}
 	d.DrawString(s)
 	return x + w
+}
+
+// Picture draws img scaled into r; the caller gives r img's shape. Bilinear
+// scaling smooths a picture drawn larger than it came.
+func (c Canvas) Picture(img image.Image, r image.Rectangle) {
+	xdraw.BiLinear.Scale(c.Img, r, img, img.Bounds(), draw.Over, nil)
 }

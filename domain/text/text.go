@@ -1,7 +1,7 @@
 // Package text fits words into the space a screen gives them: cutting a line
-// short with an ellipsis, wrapping into lines and splitting a story into
-// pages. Every rule takes a fits function, so it knows nothing of fonts or
-// pixels. It imports the standard library only.
+// short with an ellipsis and wrapping text into lines. Every rule takes a fits
+// function, so it knows nothing of fonts or pixels. It imports the standard
+// library only.
 package text
 
 import "strings"
@@ -46,38 +46,4 @@ func WrapWords(text string, fits func(string) bool, maxLines int) []string {
 		words = words[n:]
 	}
 	return lines
-}
-
-// PageLines wraps a story's paragraphs into lines that fit and splits them
-// into pages of at most perPage lines. One empty line separates two
-// paragraphs, never at the top of a page. There is always at least one page;
-// a perPage below one counts as one.
-func PageLines(paragraphs []string, fits func(string) bool, perPage int) [][]string {
-	perPage = max(perPage, 1)
-	var lines []string
-	for _, p := range paragraphs {
-		words := strings.Fields(p)
-		if len(words) == 0 {
-			continue
-		}
-		if len(lines) > 0 {
-			lines = append(lines, "")
-		}
-		// Every line holds at least one word, so the word count is enough
-		// lines for the whole paragraph.
-		lines = append(lines, WrapWords(p, fits, len(words))...)
-	}
-	pages := [][]string{{}}
-	for _, line := range lines {
-		last := len(pages) - 1
-		if len(pages[last]) == perPage {
-			pages = append(pages, []string{})
-			last++
-		}
-		if line == "" && len(pages[last]) == 0 {
-			continue
-		}
-		pages[last] = append(pages[last], line)
-	}
-	return pages
 }

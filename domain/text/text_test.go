@@ -1,7 +1,6 @@
 package text
 
 import (
-	"reflect"
 	"strings"
 	"testing"
 )
@@ -48,39 +47,5 @@ func TestWrapWordsFillsLinesThenEllipsises(t *testing.T) {
 		if got := strings.Join(WrapWords(c.text, fitsChars(9), c.lines), "|"); got != c.want {
 			t.Errorf("WrapWords(%q, %d) = %q, want %q", c.text, c.lines, got, c.want)
 		}
-	}
-}
-
-func TestPageLinesWrapsSeparatesAndSplits(t *testing.T) {
-	t.Parallel()
-	paragraphs := []string{"one two three four", "  ", "five six", "seven"}
-	got := PageLines(paragraphs, fitsChars(9), 3)
-	want := [][]string{
-		{"one two", "three", "four"},
-		// The separator would open this page, so it is dropped.
-		{"five six", "", "seven"},
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("pages = %q, want %q", got, want)
-	}
-}
-
-func TestPageLinesKeepsAWordTooLongForALine(t *testing.T) {
-	t.Parallel()
-	got := PageLines([]string{"enormous a"}, fitsChars(3), 5)
-	want := [][]string{{"enormous", "a"}}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("pages = %q, want %q", got, want)
-	}
-}
-
-func TestPageLinesAlwaysGivesOnePage(t *testing.T) {
-	t.Parallel()
-	if got := PageLines(nil, fitsChars(9), 3); !reflect.DeepEqual(got, [][]string{{}}) {
-		t.Fatalf("no paragraphs gave %q, want one empty page", got)
-	}
-	got := PageLines([]string{"a b"}, fitsChars(1), 0)
-	if want := [][]string{{"a"}, {"b"}}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("perPage 0 gave %q, want %q", got, want)
 	}
 }
