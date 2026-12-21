@@ -100,6 +100,26 @@ func TestComposeShowsTheArticle(t *testing.T) {
 	}
 }
 
+// A live blog's update is headed by its time in the owner's zone; July is
+// British Summer Time, so a time left in UTC would read an hour early.
+func TestAnUpdateIsHeadedByItsLocalTime(t *testing.T) {
+	t.Parallel()
+	summer := time.Date(2026, 7, 1, 8, 5, 0, 0, time.UTC)
+	v, _, err := compose(t, []Part{
+		{Text: "A titled update", Posted: summer},
+		{Text: "Its words."},
+		{Posted: summer.Add(time.Hour)},
+		{Text: "Untitled words."},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Block{{Text: "09:05 · A titled update"}, {Text: "Its words."}, {Text: "10:05"}, {Text: "Untitled words."}}
+	if !reflect.DeepEqual(v.Body, want) {
+		t.Fatalf("body %+v, want %+v", v.Body, want)
+	}
+}
+
 func TestComposeFetchesEachPictureInItsPlace(t *testing.T) {
 	t.Parallel()
 	ok, other := "https://example.com/a.png", "https://example.com/bb.png"

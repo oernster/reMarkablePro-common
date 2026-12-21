@@ -27,6 +27,7 @@ application/logging       the Logger port
 application/stamp         how dates and times are written
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/catalogue     the category screens: "My feeds" first, names, the one in use
+infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment
 infrastructure/feeds      the RSS parser (Fetch), News, the built-in Catalogue
 infrastructure/article    story.Source: a story's paragraphs and pictures from its page
 infrastructure/picture    story.Pictures: a picture fetched and decoded, its size capped

@@ -39,6 +39,27 @@ func TestNewsHeadlines(t *testing.T) {
 	}
 }
 
+// A synthetic item with the description shape observed in the Guardian's
+// feeds on 2026-12-21: paragraphs, a list of links and a closing link to the
+// item itself.
+const guardianDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><item><title>A sample live blog</title>
+<link>https://example.com/live</link>
+<description>&lt;p&gt;The summary.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="https://example.com/other"&gt;Another story&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt; &lt;a href="https://example.com/live"&gt;Continue reading...&lt;/a&gt;</description>
+</item></channel></rss>`
+
+func TestADescriptionIsReadAsHTML(t *testing.T) {
+	t.Parallel()
+	srv, _ := testkit.Serve(t, http.StatusOK, guardianDoc)
+	hs, err := NewNews(srv.Client()).Headlines(context.Background(), srv.URL)
+	if err != nil {
+		t.Fatalf("Headlines: %v", err)
+	}
+	if want := "The summary. Another story"; len(hs) != 1 || hs[0].Description != want {
+		t.Fatalf("headlines %+v, want the description %q", hs, want)
+	}
+}
+
 func TestFetchKeepsEveryItemInOrder(t *testing.T) {
 	t.Parallel()
 	srv, asked := testkit.Serve(t, http.StatusOK, bbcDoc)

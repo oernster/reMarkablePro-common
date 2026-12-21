@@ -48,31 +48,55 @@ ellipsis and wrapping.
 
 `application/story` composes a story from a fake source that fails, finds no
 text or is never asked because the link is not https, each falling back to
-the summary with its reason. With pictures, each lands in its place; one
+the summary with its reason. A live blog update's heading reads its time
+in the owner's zone (a July time, so UTC left unconverted reads an hour
+early, which was seen to fail). With pictures, each lands in its place; one
 that fails, panics or has an address that is not https keeps its caption
 alone and joins the error; no more than `MaxPictures` are fetched. `application/catalogue` puts "My feeds" first
 only when there are any and finds the feed in use on each screen.
 
 ### The adapters read the real formats
 
+`infrastructure/markup` reads the text a reader sees (links kept in their
+sentence; a line break, a div, a paragraph or a list item read as a space;
+screen-reader text, a hidden button label, icon text, scripts and styles
+left out) and reads a feed description in each shape measured: the
+Guardian's paragraphs and lists ending in a link to the item itself (left
+out), the Independent's paragraphs, NASA's character references and plain
+text. Leaving the icon text in, running list items together and keeping the
+item's own link were each seen to fail.
+
 `infrastructure/feeds` parses documents with the structure of the live BBC
-feeds and holds the catalogue to what the screens can show (every address
+feeds, reads a description holding HTML (a Guardian sample) as its text
+alone, which was seen to fail with the description left as written. It also
+holds the catalogue to what the screens can show (every address
 https, no name twice, no more categories or feeds than a screen holds).
-`infrastructure/article` reads pages built with the block structure measured
-on BBC article pages, a page built with the WordPress blocks measured on New
-Scientist pages (keeping its paragraphs, heading and picture while leaving
-out the section label, advert, read-more box, chart embed, journal reference
-and author card; with that rule taken out of the list the test was seen to
-fail, as it was with a caption's text and credit run together), a page with
-the storytext shape measured on NPR pages (keeping its picture with its
-caption and credit, paragraphs, heading and transcript while leaving out the
-byline, the links to other stories, the sponsor message, the hidden caption
-button's label, the transcript's disclaimer and the funding notice; the rule itself and
-each of those exclusions were taken out in turn and the test seen to fail), a page of plain paragraphs and pages with no article
-(sample text, never a copied story), including each picture's widest srcset
-address, its caption without the screen-reader text, an address read against
-the page's own and a picture with no usable address left out; with the image
-block's rule taken away the test was seen to fail. `infrastructure/picture`
+`infrastructure/article` reads sample pages built to the markup measured on
+each site's real pages (sample text, never a copied story). For each, the
+rule and every exclusion it makes were taken out in turn and the test seen
+to fail.
+
+- **BBC:** the marked blocks, each picture's widest srcset address, its
+  caption without the screen-reader text, an address read against the
+  page's own and a picture with no usable address left out.
+- **New Scientist (WordPress):** paragraphs, heading and picture; the
+  section label, advert, read-more box, chart embed, journal reference and
+  author card left out; a caption's text and credit kept apart by a space.
+- **NPR:** the picture with its caption and credit, paragraphs, heading and
+  transcript; the byline, links to other stories, sponsor message, the
+  hidden caption button's label, the transcript's disclaimer and the
+  funding notice left out.
+- **Guardian articles:** the lead picture, the summary under the headline
+  and the body; the summary's link list, a quote icon's title and the
+  thumbnails of cards linking to other stories left out.
+- **Guardian live blogs:** every update once, newest first, each headed by
+  its title and the time its datetime gives; the pinned copy of the opening
+  update left out; an update with no title, no header or a time that cannot
+  be read still shown.
+- **Anything else:** a page of plain paragraphs and figures; pages with no
+  article give nothing; a page that cannot be read is an error.
+
+`infrastructure/picture`
 decodes JPEG, PNG and WebP (the one-pixel lossless WebP browsers' feature
 checks use, since Go has no WebP encoder) and refuses a body over `MaxBytes` or a picture stating
 a side over `MaxSide`, before any pixel is set aside. `infrastructure/qtfb` proves, for each

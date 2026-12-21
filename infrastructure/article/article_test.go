@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 	"testing/iotest"
+	"time"
 
 	"remarkablepro-common/application/story"
 )
@@ -68,6 +69,31 @@ const storytextPage = `<html><body><article class="story">
 <div class="anti-fraud-message"><p>A funding notice.</p></div>
 </article></body></html>`
 
+// guardianPage has the shape measured on Guardian article pages, with sample
+// text and example.com addresses in place of a real story.
+const guardianPage = `<html><body><article>
+<div data-gu-name="media"><figure><picture><img src="https://example.com/pic/lead.jpg"></picture><figcaption>A lead caption</figcaption></figure></div>
+<div data-gu-name="standfirst"><div><p>The summary under the headline.</p><ul><li><p><a href="/live">Sample live: latest updates</a></p></li></ul></div></div>
+<div data-gu-name="body"><p>First paragraph.</p>
+<blockquote><p><svg><title>double quotation mark</title><path d="M0 0"></path></svg>A quoted line.</p></blockquote>
+<figure><gu-island><div><aside><div><img src="https://example.com/pic/related.jpg"></div><p>Another story</p></aside></div></gu-island></figure>
+<figure><gu-island><div data-component="rich-link"><a><img src="https://example.com/pic/card.jpg"><div>Another story</div></a></div></gu-island></figure>
+<p>Second paragraph.</p></div>
+</article></body></html>`
+
+// livePage has the live blog shape measured on Guardian pages: a pinned copy
+// of the opening update first, then the updates newest first, each its own
+// <article> with its time and any title in its header.
+const livePage = `<html><body><main>
+<article class="block"><header><span>02.22 EST</span><h2>Introduction: a sample day</h2></header><p>Good morning.</p></article>
+<article class="block"><header><a><time datetime="2026-12-21T10:13:10.000Z">10m ago</time><span>05.13 EST</span></a><h2>A titled update</h2><div><img src="/face.jpg"><span>A Reporter</span></div></header>
+<p>Its first paragraph.</p><figure><img src="https://example.com/pic/update.jpg"><figcaption>An update caption</figcaption></figure></article>
+<article class="block"><header><time datetime="2026-12-21T09:29:12.000Z">52m ago</time></header><p>An untitled update.</p></article>
+<article class="block"><header><time datetime="not a time">later</time></header><p>A time that cannot be read.</p></article>
+<article class="block"><p>No header at all.</p></article>
+<article class="block"><header><time datetime="2026-12-21T07:22:00.000Z">3h ago</time><span>02.22 EST</span><h2>Introduction: a sample day</h2></header><p>Good morning.</p></article>
+</main></body></html>`
+
 // page is where the sample pages are said to live, for relative addresses.
 var page, _ = url.Parse("https://example.com/news/story")
 
@@ -123,6 +149,54 @@ func TestPartsFollowTheStorytext(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("parts\n%q\nwant\n%q", got, want)
+	}
+}
+
+func TestGuardianPagesLeaveOutIconsLinksAndOtherStoriesPictures(t *testing.T) {
+	t.Parallel()
+	got, err := Parts(strings.NewReader(guardianPage), page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []story.Part{
+		{Picture: "https://example.com/pic/lead.jpg", Caption: "A lead caption"},
+		{Text: "The summary under the headline."},
+		{Text: "First paragraph."},
+		{Text: "A quoted line."},
+		{Text: "Second paragraph."},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("parts\n%q\nwant\n%q", got, want)
+	}
+}
+
+func TestALiveBlogGivesEveryUpdateOnceWithItsTime(t *testing.T) {
+	t.Parallel()
+	got, err := Parts(strings.NewReader(livePage), page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(s string) time.Time {
+		t.Helper()
+		v, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	want := []story.Part{
+		{Text: "A titled update", Posted: at("2026-12-21T10:13:10Z")},
+		{Text: "Its first paragraph."},
+		{Picture: "https://example.com/pic/update.jpg", Caption: "An update caption"},
+		{Posted: at("2026-12-21T09:29:12Z")},
+		{Text: "An untitled update."},
+		{Text: "A time that cannot be read."},
+		{Text: "No header at all."},
+		{Text: "Introduction: a sample day", Posted: at("2026-12-21T07:22:00Z")},
+		{Text: "Good morning."},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("parts\n%+v\nwant\n%+v", got, want)
 	}
 }
 

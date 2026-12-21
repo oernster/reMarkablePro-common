@@ -1,6 +1,7 @@
 // Package article reads a news story's text and pictures from its web page.
 //
-// Four rules, tried in order, all inside the page's <article> element:
+// Four rules, tried in order, inside the page's <article> element (a page
+// with several, a live blog, is read an update at a time, as live.go says):
 //
 //  1. Blocks marked data-block="text" give their paragraphs, blocks marked
 //     data-block="subheadline" give their heading and blocks marked
@@ -21,13 +22,19 @@
 //     in storytext while the byline and the funding notice sit outside it
 //     and a transcript closes with its copyright and accuracy disclaimers.
 //  4. Failing all three, every <p> in the <article> outside a figure, aside
-//     or nav, plus the picture of each figure that holds one. This general
-//     rule has not been measured against any particular site.
+//     or nav, plus the picture of each figure that holds one; inside the
+//     summary under the headline (data-gu-name="standfirst", measured on
+//     Guardian pages), a list of links is left out. Beyond that, this
+//     general rule has not been measured against any particular site.
 //
 // A picture is the widest entry of its <img>'s srcset, else its src, with
-// the text of its caption. Text marked visually-hidden (written for screen
-// readers, such as the BBC's "Image caption, ") or hide-caption (NPR's
-// "hide caption" button label) is left out everywhere. A page with neither rule's text gives no parts, which the
+// the text of its caption; an <img> inside an <aside> or a card linking to
+// another story (data-component="rich-link", measured on Guardian pages) is
+// that story's thumbnail, never this one's picture. Text marked
+// visually-hidden (written for screen readers, such as the BBC's "Image
+// caption, ") or hide-caption (NPR's "hide caption" button label) is left
+// out everywhere, as is the text of an <svg> (an icon's title, such as the
+// Guardian's "double quotation mark"). A page with neither rule's text gives no parts, which the
 // application shows as "no article text".
 package article
 
@@ -45,6 +52,7 @@ import (
 	"golang.org/x/net/html/atom"
 
 	"remarkablepro-common/application/story"
+	"remarkablepro-common/infrastructure/markup"
 )
 
 // MaxBody caps a page before it is parsed; a measured BBC article page was
@@ -68,10 +76,11 @@ const (
 	heading    = "edTag"
 	disclaimer = "disclaimer"
 	nprCaption = "caption"
-	// hiddenClass marks text shown to screen readers only.
-	hiddenClass = "visually-hidden"
-	// hiddenLabel marks a caption button's label, which NPR hides.
-	hiddenLabel = "hide-caption"
+	// The Guardian marks of rule 4 and of pictures.
+	guName     = "data-gu-name"
+	standfirst = "standfirst"
+	component  = "data-component"
+	richLink   = "rich-link"
 	// widthMark ends a srcset width, as in "pic.jpg 976w".
 	widthMark = "w"
 )
@@ -106,16 +115,24 @@ func Parts(page io.Reader, base *url.URL) ([]story.Part, error) {
 	if err != nil {
 		return nil, err
 	}
-	art := find(doc, func(n *html.Node) bool { return n.DataAtom == atom.Article })
-	if art == nil {
+	switch arts := tops(doc); len(arts) {
+	case 0:
 		return nil, nil
+	case 1:
+		return body(arts[0], base), nil
+	default:
+		return live(arts, base), nil
 	}
+}
+
+// body reads one <article> by the first of the four rules that finds text.
+func body(art *html.Node, base *url.URL) []story.Part {
 	for _, rule := range []func(*html.Node, *url.URL) []story.Part{marked, wordpress, storytext} {
 		if parts := rule(art, base); hasText(parts) {
-			return parts, nil
+			return parts
 		}
 	}
-	return plain(art, base), nil
+	return plain(art, base)
 }
 
 func hasText(parts []story.Part) bool {
@@ -125,10 +142,10 @@ func hasText(parts []story.Part) bool {
 // marked applies rule 1.
 func marked(art *html.Node, base *url.URL) []story.Part {
 	var out []story.Part
-	walk(art, func(n *html.Node) bool {
-		switch attr(n, blockAttr) {
+	markup.Walk(art, func(n *html.Node) bool {
+		switch markup.Attr(n, blockAttr) {
 		case blockText:
-			walk(n, func(p *html.Node) bool {
+			markup.Walk(n, func(p *html.Node) bool {
 				if p.DataAtom == atom.P {
 					out = appendText(out, p)
 					return false
@@ -151,11 +168,11 @@ func marked(art *html.Node, base *url.URL) []story.Part {
 // wordpress applies rule 2.
 func wordpress(art *html.Node, base *url.URL) []story.Part {
 	var out []story.Part
-	walk(art, func(n *html.Node) bool {
+	markup.Walk(art, func(n *html.Node) bool {
 		switch {
-		case hasClass(n, wpParagraph), hasClass(n, wpHeading):
+		case markup.HasClass(n, wpParagraph), markup.HasClass(n, wpHeading):
 			out = appendText(out, n)
-		case hasClass(n, wpImage):
+		case markup.HasClass(n, wpImage):
 			out = appendPicture(out, n, base, isFigcaption)
 		default:
 			return true
@@ -168,18 +185,18 @@ func wordpress(art *html.Node, base *url.URL) []story.Part {
 // storytext applies rule 3.
 func storytext(art *html.Node, base *url.URL) []story.Part {
 	var out []story.Part
-	walk(art, func(n *html.Node) bool {
-		if !hasClass(n, storyText) {
+	markup.Walk(art, func(n *html.Node) bool {
+		if !markup.HasClass(n, storyText) {
 			return true
 		}
-		walk(n, func(c *html.Node) bool {
+		markup.Walk(n, func(c *html.Node) bool {
 			switch {
-			case hasClass(c, bucket):
-				if hasClass(c, bucketPic) {
-					out = appendPicture(out, c, base, func(k *html.Node) bool { return hasClass(k, nprCaption) })
+			case markup.HasClass(c, bucket):
+				if markup.HasClass(c, bucketPic) {
+					out = appendPicture(out, c, base, func(k *html.Node) bool { return markup.HasClass(k, nprCaption) })
 				}
-			case c.DataAtom == atom.Aside, hasClass(c, disclaimer):
-			case c.DataAtom == atom.P, hasClass(c, heading):
+			case c.DataAtom == atom.Aside, markup.HasClass(c, disclaimer):
+			case c.DataAtom == atom.P, markup.HasClass(c, heading):
 				out = appendText(out, c)
 			default:
 				return true
@@ -194,96 +211,38 @@ func storytext(art *html.Node, base *url.URL) []story.Part {
 // plain applies rule 4.
 func plain(art *html.Node, base *url.URL) []story.Part {
 	var out []story.Part
-	walk(art, func(n *html.Node) bool {
-		switch n.DataAtom {
-		case atom.Figure:
+	markup.Walk(art, func(n *html.Node) bool {
+		switch {
+		case n.DataAtom == atom.Figure:
 			out = appendPicture(out, n, base, isFigcaption)
-			return false
-		case atom.Aside, atom.Nav:
-			return false
-		case atom.P:
+		case n.DataAtom == atom.Aside, n.DataAtom == atom.Nav:
+		case markup.Attr(n, guName) == standfirst:
+			markup.Walk(n, func(c *html.Node) bool {
+				switch c.DataAtom {
+				case atom.Ul, atom.Ol:
+				case atom.P:
+					out = appendText(out, c)
+				default:
+					return true
+				}
+				return false
+			})
+		case n.DataAtom == atom.P:
 			out = appendText(out, n)
-			return false
+		default:
+			return true
 		}
-		return true
+		return false
 	})
 	return out
-}
-
-// walk visits n's descendants in document order; visit returns false to
-// skip a node's children.
-func walk(n *html.Node, visit func(*html.Node) bool) {
-	for c := n.FirstChild; c != nil; c = c.NextSibling {
-		if c.Type == html.ElementNode && !visit(c) {
-			continue
-		}
-		walk(c, visit)
-	}
-}
-
-func find(n *html.Node, match func(*html.Node) bool) *html.Node {
-	var found *html.Node
-	walk(n, func(c *html.Node) bool {
-		if found == nil && match(c) {
-			found = c
-		}
-		return found == nil
-	})
-	return found
-}
-
-func attr(n *html.Node, key string) string {
-	for _, a := range n.Attr {
-		if a.Key == key {
-			return a.Val
-		}
-	}
-	return ""
-}
-
-// hasClass reports whether name is one of n's classes.
-func hasClass(n *html.Node, name string) bool {
-	return slices.Contains(strings.Fields(attr(n, "class")), name)
 }
 
 // appendText adds n's text as a part; an element with no text adds nothing.
 func appendText(out []story.Part, n *html.Node) []story.Part {
-	if text := textOf(n); text != "" {
+	if text := markup.Text(n); text != "" {
 		return append(out, story.Part{Text: text})
 	}
 	return out
-}
-
-// textOf is n's visible text with its white space collapsed. Text runs join
-// as the page wrote them, so a link inside a sentence keeps its punctuation;
-// a line break counts as a space, as does the edge of a <div> or <p> (a
-// caption's text and its credit sit in two); text for screen readers only is
-// left out.
-func textOf(n *html.Node) string {
-	var b strings.Builder
-	var collect func(*html.Node)
-	collect = func(c *html.Node) {
-		switch {
-		case c.Type == html.TextNode:
-			b.WriteString(c.Data)
-		case c.DataAtom == atom.Br:
-			b.WriteByte(' ')
-		case hasClass(c, hiddenClass), hasClass(c, hiddenLabel):
-			return
-		}
-		block := c.DataAtom == atom.Div || c.DataAtom == atom.P
-		if block {
-			b.WriteByte(' ')
-		}
-		for k := c.FirstChild; k != nil; k = k.NextSibling {
-			collect(k)
-		}
-		if block {
-			b.WriteByte(' ')
-		}
-	}
-	collect(n)
-	return strings.Join(strings.Fields(b.String()), " ")
 }
 
 func isFigcaption(n *html.Node) bool { return n.DataAtom == atom.Figcaption }
@@ -292,23 +251,40 @@ func isFigcaption(n *html.Node) bool { return n.DataAtom == atom.Figcaption }
 // isCaption picks out, as a part. An n with no <img> adds nothing; nor does
 // one whose address cannot be read.
 func appendPicture(out []story.Part, n *html.Node, base *url.URL, isCaption func(*html.Node) bool) []story.Part {
-	img := find(n, func(c *html.Node) bool { return c.DataAtom == atom.Img })
+	img := ownImage(n)
 	if img == nil {
 		return out
 	}
-	address := widest(attr(img, "srcset"))
+	address := widest(markup.Attr(img, "srcset"))
 	if address == "" {
-		address = strings.TrimSpace(attr(img, "src"))
+		address = strings.TrimSpace(markup.Attr(img, "src"))
 	}
 	ref, err := url.Parse(address)
 	if address == "" || err != nil {
 		return out
 	}
 	part := story.Part{Picture: base.ResolveReference(ref).String()}
-	if caption := find(n, isCaption); caption != nil {
-		part.Caption = textOf(caption)
+	if caption := markup.Find(n, isCaption); caption != nil {
+		part.Caption = markup.Text(caption)
 	}
 	return append(out, part)
+}
+
+// ownImage is the first <img> under n outside any <aside> or card linking
+// to another story; nil when there is none.
+func ownImage(n *html.Node) *html.Node {
+	var img *html.Node
+	markup.Walk(n, func(c *html.Node) bool {
+		switch {
+		case img != nil, c.DataAtom == atom.Aside, markup.Attr(c, component) == richLink:
+			return false
+		case c.DataAtom == atom.Img:
+			img = c
+			return false
+		}
+		return true
+	})
+	return img
 }
 
 // widest is the address of a srcset's widest entry; the first entry when

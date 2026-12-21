@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"remarkablepro-common/domain/news"
+	"remarkablepro-common/infrastructure/markup"
 )
 
 // BBCTopStoriesURL is the feed a new install starts on.
@@ -66,7 +67,9 @@ type News struct{ client *http.Client }
 func NewNews(client *http.Client) News { return News{client: client} }
 
 // Headlines returns every item of the feed at url with a title; an
-// unreadable date is left zero.
+// unreadable date is left zero. A description is read as HTML, since the
+// Guardian's and the Independent's are (measured 2026-12-21); it is kept as
+// its text alone.
 func (n News) Headlines(ctx context.Context, url string) ([]news.Headline, error) {
 	items, err := Fetch(ctx, n.client, url)
 	if err != nil {
@@ -78,9 +81,10 @@ func (n News) Headlines(ctx context.Context, url string) ([]news.Headline, error
 		if title == "" {
 			continue
 		}
+		link := strings.TrimSpace(it.Link)
 		out = append(out, news.Headline{
-			Title: title, Description: strings.TrimSpace(it.Description), Published: parseDate(it.PubDate),
-			Link: strings.TrimSpace(it.Link),
+			Title: title, Description: markup.Fragment(it.Description, link), Published: parseDate(it.PubDate),
+			Link: link,
 		})
 	}
 	return out, nil

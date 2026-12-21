@@ -17,11 +17,14 @@ import (
 
 // Part is one piece of a story's body as its web page gives it, in order:
 // a paragraph or subheading (Text), else a picture (Picture, its web address)
-// with its caption, which may be empty.
+// with its caption, which may be empty. Posted is set only on the heading of
+// a live blog's update: the moment it was posted, its Text the update's
+// title (empty when it has none).
 type Part struct {
 	Text    string
 	Picture string
 	Caption string
+	Posted  time.Time
 }
 
 // Source reads a story's body from its web page, in order; a page with no
@@ -56,6 +59,9 @@ type View struct {
 	Body      []Block
 	Note      string
 }
+
+// postedMark parts an update's time from its title: "10:13 · Title".
+const postedMark = " · "
 
 // MaxPictures is the most pictures one story fetches; the rest are left out.
 // The BBC pages measured held one or two (2026-12-21); the cap stops a page
@@ -94,7 +100,7 @@ func Compose(ctx context.Context, src Source, pics Pictures, local Local, h news
 		return summary(local, h, NoFullText+reasonNoText), nil
 	}
 	v := summary(local, h, "")
-	v.Body, err = blocks(ctx, pics, parts)
+	v.Body, err = blocks(ctx, pics, local, parts)
 	if err != nil {
 		err = fmt.Errorf("story %s: %w", h.Link, err)
 	}
@@ -111,10 +117,11 @@ func hasText(parts []Part) bool {
 }
 
 // blocks turns parts into the page's blocks, fetching up to MaxPictures
-// pictures at once. A picture whose address is not a web link keeps its
+// pictures at once. An update's heading reads its time in the owner's zone,
+// then its title. A picture whose address is not a web link keeps its
 // caption alone, as does one whose fetch fails or panics; each failure joins
 // the error.
-func blocks(ctx context.Context, pics Pictures, parts []Part) ([]Block, error) {
+func blocks(ctx context.Context, pics Pictures, local Local, parts []Part) ([]Block, error) {
 	// The capacity is fixed up front so appending never moves the blocks a
 	// fetch is writing into.
 	out := make([]Block, 0, len(parts))
@@ -123,7 +130,7 @@ func blocks(ctx context.Context, pics Pictures, parts []Part) ([]Block, error) {
 	pictures := 0
 	for _, part := range parts {
 		if part.Picture == "" {
-			out = append(out, Block{Text: part.Text})
+			out = append(out, Block{Text: headed(local, part)})
 			continue
 		}
 		if pictures == MaxPictures {
@@ -153,6 +160,18 @@ func blocks(ctx context.Context, pics Pictures, parts []Part) ([]Block, error) {
 	}
 	wg.Wait()
 	return out, errors.Join(errs...)
+}
+
+// headed is a part's text, led by its posting time when it has one.
+func headed(local Local, p Part) string {
+	if p.Posted.IsZero() {
+		return p.Text
+	}
+	clock := local(p.Posted).Format(stamp.Clock)
+	if p.Text == "" {
+		return clock
+	}
+	return clock + postedMark + p.Text
 }
 
 func summary(local Local, h news.Headline, note string) View {
