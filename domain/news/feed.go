@@ -29,6 +29,10 @@ type Category struct {
 // aside: categories and the feeds of one category alike.
 const MaxChoices = 8
 
+// MaxDenseChoices is how many choices one list screen shows when it holds
+// more than MaxChoices: smaller buttons, more to a row.
+const MaxDenseChoices = 15
+
 // MaxFeedNameLength is the longest name a feed may have, in characters, so it
 // fits its button on a list screen.
 const MaxFeedNameLength = 40

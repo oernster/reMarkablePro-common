@@ -24,7 +24,11 @@
 //  4. Failing all three, every <p> in the <article> outside a figure, aside
 //     or nav, plus the picture of each figure that holds one; inside the
 //     summary under the headline (data-gu-name="standfirst", measured on
-//     Guardian pages), a list of links is left out. Beyond that, this
+//     Guardian pages), a list of links is left out. A <p> whose words are
+//     all links, separators aside, is navigation and left out (the Evening
+//     Standard's "News | UK" above its headline, measured 2026-12-21; no
+//     paragraph of the Guardian, Independent, iNews, Metro, Mirror or Wired
+//     pages measured the same day was lost by it). Beyond that, this
 //     general rule has not been measured against any particular site.
 //
 // A picture is the widest entry of its <img>'s srcset, else its src, with
@@ -83,6 +87,8 @@ const (
 	richLink   = "rich-link"
 	// widthMark ends a srcset width, as in "pic.jpg 976w".
 	widthMark = "w"
+	// navSeparators stand between the links of a navigation paragraph.
+	navSeparators = "|/>·•›"
 )
 
 // Reader implements story.Source over HTTP.
@@ -227,14 +233,36 @@ func plain(art *html.Node, base *url.URL) []story.Part {
 				}
 				return false
 			})
-		case n.DataAtom == atom.P:
+		case n.DataAtom == atom.P && !linksOnly(n):
 			out = appendText(out, n)
+		case n.DataAtom == atom.P:
 		default:
 			return true
 		}
 		return false
 	})
 	return out
+}
+
+// linksOnly reports whether every word of p sits inside a link, separators
+// aside: a paragraph of navigation rather than of the story.
+func linksOnly(p *html.Node) bool {
+	links, own := false, false
+	var visit func(*html.Node)
+	visit = func(n *html.Node) {
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			switch {
+			case c.DataAtom == atom.A:
+				links = true
+			case c.Type == html.TextNode:
+				own = own || strings.Trim(c.Data, navSeparators+" \t\n\u00a0") != ""
+			default:
+				visit(c)
+			}
+		}
+	}
+	visit(p)
+	return links && !own
 }
 
 // appendText adds n's text as a part; an element with no text adds nothing.

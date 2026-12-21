@@ -78,7 +78,7 @@ func (s Session) Menu(ctx context.Context) int {
 func (s Session) Choose(ctx context.Context, title string, labels []string, marked int) int {
 	i := s.buttons(ctx, func() *image.RGBA { return s.Drawer().Choices(title, labels, marked) },
 		func() []image.Rectangle { return s.Drawer().Shared().ChoiceButtons(len(labels)) })
-	if i == min(len(labels), ChoiceSlots) {
+	if i == Shown(len(labels)) {
 		return Back
 	}
 	return i

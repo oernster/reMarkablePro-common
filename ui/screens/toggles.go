@@ -42,21 +42,28 @@ func (p *Painter) Toggles(title string, labels []string, on []bool, note string)
 	c := p.frame()
 	c.Text(title, p.g.Width/2, ChoiceTitleY, ChoiceTitlePx, true, theme.Black, canvas.Middle)
 	buttons := p.g.ChoiceButtons(len(labels))
+	px := ChoicePxFor(len(labels))
 	back := buttons[len(buttons)-1]
 	for i, b := range buttons[:len(buttons)-1] {
 		c.Panel(b, Radius, menuEdgeWidth, nil, theme.Black)
 		box := Rect(b.Min.X+Pad, b.Min.Y+(b.Dy()-toggleBox)/2, toggleBox, toggleBox)
 		toggleMark(c, box, i < len(on) && on[i])
-		left := box.Max.X + Pad
-		label := text.FitWords(labels[i], c.Fits(b.Max.X-Pad-left, ChoicePx, true))
-		c.Text(label, (left+b.Max.X-Pad)/2, b.Min.Y+b.Dy()/2+choiceTextDrop, ChoicePx, true, theme.Black, canvas.Middle)
+		space := ToggleLabelSpace(b)
+		label := text.FitWords(labels[i], c.Fits(space.Dx(), px, true))
+		c.Text(label, space.Min.X+space.Dx()/2, b.Min.Y+b.Dy()/2+choiceTextDrop, px, true, theme.Black, canvas.Middle)
 	}
 	c.Panel(back, Radius, menuEdgeWidth, nil, theme.Black)
-	c.Text(BackLabel, back.Min.X+back.Dx()/2, back.Min.Y+back.Dy()/2+choiceTextDrop, ChoicePx, true, theme.Black, canvas.Middle)
+	c.Text(BackLabel, back.Min.X+back.Dx()/2, back.Min.Y+back.Dy()/2+choiceTextDrop, px, true, theme.Black, canvas.Middle)
 	if note != "" {
 		c.Text(note, p.g.Width/2, back.Max.Y+NoteDrop, NotePx, true, theme.Red, canvas.Middle)
 	}
 	return c.Img
+}
+
+// ToggleLabelSpace is where a toggle button b's label sits: right of its box,
+// inside the button's padding.
+func ToggleLabelSpace(b image.Rectangle) image.Rectangle {
+	return image.Rect(b.Min.X+Pad+toggleBox+Pad, b.Min.Y, b.Max.X-Pad, b.Max.Y)
 }
 
 // toggleMark draws the box in r: filled black with a white tick when on,
@@ -79,7 +86,7 @@ func toggleMark(c canvas.Canvas, r image.Rectangle, on bool) {
 func (s Session) Toggle(ctx context.Context, t func() Toggler, title string, labels []string, on []bool, note string) int {
 	i := s.buttons(ctx, func() *image.RGBA { return t().Toggles(title, labels, on, note) },
 		func() []image.Rectangle { return t().Shared().ChoiceButtons(len(labels)) })
-	if i == min(len(labels), ChoiceSlots) {
+	if i == Shown(len(labels)) {
 		return Back
 	}
 	return i

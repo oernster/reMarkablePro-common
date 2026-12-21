@@ -59,11 +59,20 @@ func TestMenuAndStoryButtonsFitWithoutOverlapping(t *testing.T) {
 func TestChoiceButtonsFitWithoutOverlapping(t *testing.T) {
 	t.Parallel()
 	for l, g := range layouts(menuSizes[0]) {
-		bs := g.ChoiceButtons(ChoiceSlots + 1)
-		if len(bs) != ChoiceSlots+1 {
-			t.Fatalf("%s: %d buttons for more than a screen holds, want %d", l, len(bs), ChoiceSlots+1)
+		// The large grid full, the dense grid full and a list longer than it.
+		for _, n := range []int{ChoiceSlots, DenseSlots, DenseSlots + 1} {
+			bs := g.ChoiceButtons(n)
+			if want := Shown(n) + 1; len(bs) != want {
+				t.Fatalf("%s: %d buttons for %d choices, want %d", l, len(bs), n, want)
+			}
+			apart(t, l, g, named(bs))
+			if back := bs[len(bs)-1]; back.Max.Y+NoteDrop >= g.Height {
+				t.Errorf("%s: a note beneath Back of %d choices leaves the frame", l, n)
+			}
 		}
-		apart(t, l, g, named(bs))
+	}
+	if ChoiceDensePx < NotePx {
+		t.Errorf("dense labels of %d px are under the reading size of %d px", ChoiceDensePx, NotePx)
 	}
 }
 

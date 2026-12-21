@@ -30,7 +30,7 @@ func TestCatalogueFitsTheScreensAndEveryFeedIsUsable(t *testing.T) {
 }
 
 // The newspaper's sources screen lists each publisher once, then My feeds, on
-// one list screen; a publisher past it could not be turned on or off.
+// one dense list screen; a publisher past it could not be turned on or off.
 func TestThePublishersAndMyFeedsFitOneListScreen(t *testing.T) {
 	t.Parallel()
 	publishers := map[string]bool{}
@@ -42,7 +42,7 @@ func TestThePublishersAndMyFeedsFitOneListScreen(t *testing.T) {
 			publishers[f.Publisher] = true
 		}
 	}
-	if len(publishers)+ownCategory > news.MaxChoices {
-		t.Fatalf("%d publishers and My feeds do not fit a list of %d", len(publishers), news.MaxChoices)
+	if len(publishers)+ownCategory > news.MaxDenseChoices {
+		t.Fatalf("%d publishers and My feeds do not fit a list of %d", len(publishers), news.MaxDenseChoices)
 	}
 }

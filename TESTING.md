@@ -86,7 +86,8 @@ one list screen holds, as the newspaper's sources screen lists them).
 `infrastructure/article` reads sample pages built to the markup measured on
 each site's real pages (sample text, never a copied story). For each, the
 rule and every exclusion it makes were taken out in turn and the test seen
-to fail.
+to fail. A paragraph whose words are all links is left out under rule 4,
+one with a link inside its own words kept.
 
 - **BBC:** the marked blocks, each picture's widest srcset address, its
   caption without the screen-reader text, an address read against the
@@ -128,7 +129,9 @@ absurd amount of shared memory is refused.
 
 `ui/screens` checks, in both layouts and for menus of two and three buttons,
 that the menu buttons, the story areas and the choice buttons sit inside the
-frame with none overlapping another. Its loop tests drive `Session` on a fake
+frame with none overlapping another, for a full large grid, a full dense
+grid and a list longer than it, with a note beneath Back still inside the
+frame and dense labels at no less than the reading size. Its loop tests drive `Session` on a fake
 screen: the menu answers the button tapped and ignores other taps; a choice
 screen ends on a choice, Back, the timeout, the window closing or the run
 ending, as does a toggle screen, which draws again on a turn; a toggle

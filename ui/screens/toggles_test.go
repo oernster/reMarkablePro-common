@@ -54,6 +54,34 @@ func TestToggleAnswersTheChoiceTappedBackTimeoutOrGone(t *testing.T) {
 	}
 }
 
+// A list longer than the large grid holds takes the dense grid: its last
+// choice and Back answer as their own.
+func TestADenseToggleScreenAnswersItsLastChoiceAndBack(t *testing.T) {
+	t.Parallel()
+	labels := make([]string, ChoiceSlots+DenseSlots/2)
+	on := make([]bool, len(labels))
+	buttons := For(surface.Landscape, 2).ChoiceButtons(len(labels))
+	for _, c := range []struct {
+		tap  int
+		want int
+	}{{len(labels) - 1, len(labels) - 1}, {len(labels), Back}} {
+		ses, s, _ := rig(1)
+		got := make(chan int)
+		go func() {
+			got <- ses.Toggle(context.Background(), func() Toggler { return fakeToggler{} }, "T", labels, on, "")
+		}()
+		marks := ""
+		for range labels {
+			marks += "o"
+		}
+		expect(t, s, "toggles:T:"+marks+":")
+		s.taps <- centre(buttons[c.tap])
+		if i := <-got; i != c.want {
+			t.Errorf("tap on button %d answered %d, want %d", c.tap, i, c.want)
+		}
+	}
+}
+
 // A box on is filled black with a white tick; a box off is an outline with
 // white inside; the note is drawn in red beneath Back only when there is one.
 func TestTheToggleScreenMarksEachChoiceAndTheNote(t *testing.T) {

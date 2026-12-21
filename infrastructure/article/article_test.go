@@ -211,6 +211,20 @@ func TestStorytextLooksIntoAWrapper(t *testing.T) {
 	}
 }
 
+// A paragraph whose words are all links, separators aside, is the page's
+// navigation (the Evening Standard's "News | UK" above its headline, measured
+// 2026-12-21); a paragraph with a link inside its own words is the story's.
+func TestAParagraphOfLinksAloneIsLeftOut(t *testing.T) {
+	t.Parallel()
+	doc := `<article><p><a href="/news">News</a> | <a href="/news/uk">UK</a></p>` +
+		`<h1>Sample headline</h1><p>The story, with <a href="/x">a link</a> in it.</p>` +
+		`<p><a href="/more">Read more</a></p></article>`
+	got, err := Parts(strings.NewReader(doc), page)
+	if want := []story.Part{{Text: "The story, with a link in it."}}; err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("parts %q, %v; want %q", got, err, want)
+	}
+}
+
 func TestPartsFallBackToTheArticlesParagraphsAndFigures(t *testing.T) {
 	t.Parallel()
 	got, err := Parts(strings.NewReader(plainPage), page)

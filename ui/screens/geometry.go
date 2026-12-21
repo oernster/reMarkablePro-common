@@ -7,6 +7,7 @@ package screens
 import (
 	"image"
 
+	"remarkablepro-common/domain/news"
 	"remarkablepro-common/domain/surface"
 )
 
@@ -37,7 +38,9 @@ type Geometry struct {
 	// and Next or beside them.
 	StoryBody, StoryBack, StoryPrev, StoryNext, StoryPageCount image.Rectangle
 
-	choice choiceGrid
+	// choice is the grid of a list of at most ChoiceSlots; dense the grid of
+	// a longer one.
+	choice, dense choiceGrid
 }
 
 // choiceGrid is a choice screen's grid of buttons.
@@ -68,19 +71,25 @@ const (
 )
 
 // A choice screen: a title, then the grid filled row by row, then Back
-// centred beneath it.
+// centred beneath it. A list longer than ChoiceSlots takes the dense grid:
+// a column more, shorter rows and smaller labels, up to DenseSlots.
 const (
 	ChoiceTitleY   = 130
 	choiceGridTop  = 200
 	choiceBackDrop = 80
-	// ChoiceSlots is how many choices one screen holds, Back aside.
-	ChoiceSlots = 8
+	// ChoiceSlots is how many choices one screen holds, Back aside; DenseSlots
+	// how many the dense grid holds.
+	ChoiceSlots = news.MaxChoices
+	DenseSlots  = news.MaxDenseChoices
+	denseH      = 150
+	denseRowGap = 30
 )
 
 // Text sizes in pixels.
 const (
 	MenuPx        = 80
 	ChoicePx      = 64
+	ChoiceDensePx = 52
 	ChoiceTitlePx = 66
 	StoryTitlePx  = 66
 	StoryMetaPx   = 40
@@ -102,6 +111,7 @@ func landscape(menuButtons int) Geometry {
 	g := Geometry{
 		Layout: surface.Landscape, Width: LongSide, Height: ShortSide,
 		choice: choiceGrid{columns: 2, w: 1000, h: 190, colGap: 40, rowGap: 40},
+		dense:  choiceGrid{columns: 3, w: 653, h: denseH, colGap: 40, rowGap: denseRowGap},
 	}
 	g.Menu = stack(g.Width, g.Height, menuButtons, menuButtonW, menuButtonH, menuButtonGap)
 	g.StoryBody = image.Rect(storyMargin, storyBodyTop, g.Width-storyMargin, storyBarTop-storyGap)
@@ -117,6 +127,7 @@ func portrait(menuButtons int) Geometry {
 	g := Geometry{
 		Layout: surface.Portrait, Width: ShortSide, Height: LongSide,
 		choice: choiceGrid{columns: 1, w: 1000, h: 160, rowGap: 30},
+		dense:  choiceGrid{columns: 2, w: 740, h: denseH, colGap: 40, rowGap: denseRowGap},
 	}
 	g.Menu = stack(g.Width, g.Height, menuButtons, menuButtonW, menuButtonH, menuButtonGap)
 	// Back sits beneath Previous, the page count and Next, since the three
@@ -142,12 +153,32 @@ func stack(width, height, n, w, h, gap int) []image.Rectangle {
 	return out
 }
 
-// ChoiceButtons are the rectangles of n choices, at most ChoiceSlots, then
-// Back last.
+// Shown is how many of n choices a list screen shows: all of them up to
+// DenseSlots. Back is the button after them.
+func Shown(n int) int { return min(n, DenseSlots) }
+
+// grid is the grid a list of n choices takes and the choices it holds.
+func (g Geometry) grid(n int) (choiceGrid, int) {
+	if n > ChoiceSlots {
+		return g.dense, DenseSlots
+	}
+	return g.choice, ChoiceSlots
+}
+
+// ChoicePxFor is the size of the labels on a list of n choices.
+func ChoicePxFor(n int) int {
+	if n > ChoiceSlots {
+		return ChoiceDensePx
+	}
+	return ChoicePx
+}
+
+// ChoiceButtons are the rectangles of n choices, at most DenseSlots, then
+// Back last. Up to ChoiceSlots they take the large grid, past it the dense.
 func (g Geometry) ChoiceButtons(n int) []image.Rectangle {
-	c := g.choice
-	n = min(n, ChoiceSlots)
-	rows := ChoiceSlots / c.columns
+	c, slots := g.grid(n)
+	n = Shown(n)
+	rows := (slots + c.columns - 1) / c.columns
 	left := (g.Width - (c.columns*c.w + (c.columns-1)*c.colGap)) / 2
 	out := make([]image.Rectangle, n+1)
 	for i := range n {

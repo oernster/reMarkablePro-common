@@ -59,16 +59,17 @@ func (p *Painter) Choices(title string, labels []string, marked int) *image.RGBA
 	c := p.frame()
 	c.Text(title, p.g.Width/2, ChoiceTitleY, ChoiceTitlePx, true, theme.Black, canvas.Middle)
 	buttons := p.g.ChoiceButtons(len(labels))
+	px := ChoicePxFor(len(labels))
 	for i, b := range buttons {
 		label, edge := BackLabel, float64(menuEdgeWidth)
 		if i < len(buttons)-1 {
-			label = text.FitWords(labels[i], c.Fits(b.Dx()-2*Pad, ChoicePx, true))
+			label = text.FitWords(labels[i], c.Fits(b.Dx()-2*Pad, px, true))
 			if i == marked {
 				edge = inUseEdgeWidth
 			}
 		}
 		c.Panel(b, Radius, edge, nil, theme.Black)
-		c.Text(label, b.Min.X+b.Dx()/2, b.Min.Y+b.Dy()/2+choiceTextDrop, ChoicePx, true, theme.Black, canvas.Middle)
+		c.Text(label, b.Min.X+b.Dx()/2, b.Min.Y+b.Dy()/2+choiceTextDrop, px, true, theme.Black, canvas.Middle)
 	}
 	return c.Img
 }

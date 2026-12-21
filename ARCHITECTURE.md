@@ -54,7 +54,7 @@ tests/structural          runs the guards over this tree
 
 | Part | Does |
 |---|---|
-| `Geometry`, `For` | where the menu buttons, choice buttons and story areas sit in a layout, for a menu of any number of buttons |
+| `Geometry`, `For` | where the menu buttons, choice buttons and story areas sit in a layout, for a menu of any number of buttons; a list of more than `ChoiceSlots` (8) takes the dense grid, a column more, shorter rows and labels at `ChoiceDensePx`, up to `DenseSlots` (15) |
 | `Painter` | draws the menu, a choice screen, a toggle screen and a story page from labels the app gives, so each app keeps its own wording |
 | `Toggler`, `Toggles` | a toggle screen: a choice screen whose choices are each on or off, a box filled with a tick when on, then Back and a note in red beneath; an app that shows one gives a `Toggler`, so the others need not draw it |
 | story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past two moving the page under it down |

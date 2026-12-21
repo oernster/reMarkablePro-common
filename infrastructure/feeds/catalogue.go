@@ -17,6 +17,10 @@ var Catalogue = []news.Category{
 		{Name: "BBC News UK", URL: "https://feeds.bbci.co.uk/news/uk/rss.xml", Publisher: "BBC"},
 		{Name: "The Guardian UK", URL: "https://www.theguardian.com/uk-news/rss", Publisher: "The Guardian"},
 		{Name: "The Independent UK", URL: "https://www.independent.co.uk/news/uk/rss", Publisher: "The Independent"},
+		{Name: "The i Paper", URL: "https://inews.co.uk/news/feed", Publisher: "The i Paper"},
+		{Name: "Metro UK", URL: "https://metro.co.uk/news/uk/feed/", Publisher: "Metro"},
+		{Name: "The Mirror UK", URL: "https://www.mirror.co.uk/news/uk-news/?service=rss", Publisher: "The Mirror"},
+		{Name: "The Standard UK", URL: "https://www.standard.co.uk/news/uk/rss", Publisher: "The Standard"},
 	}},
 	{Name: "World", Feeds: []news.Feed{
 		{Name: "BBC News World", URL: "https://feeds.bbci.co.uk/news/world/rss.xml", Publisher: "BBC"},
@@ -29,6 +33,7 @@ var Catalogue = []news.Category{
 		{Name: "The Guardian Technology", URL: "https://www.theguardian.com/uk/technology/rss", Publisher: "The Guardian"},
 		{Name: "The Independent Technology", URL: "https://www.independent.co.uk/tech/rss", Publisher: "The Independent"},
 		{Name: "NPR Technology", URL: "https://feeds.npr.org/1019/rss.xml", Publisher: "NPR"},
+		{Name: "Wired", URL: "https://www.wired.com/feed/rss", Publisher: "Wired"},
 	}},
 	{Name: "Science", Feeds: []news.Feed{
 		{Name: "BBC Science", URL: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", Publisher: "BBC"},
