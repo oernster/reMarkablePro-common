@@ -26,6 +26,8 @@ const (
 	Author       = "by Oliver Ernster"
 	Copyright    = "© Oliver Ernster 2026"
 	CreditsTitle = "Built with open source:"
+	// closeWord starts the menu button that closes the app.
+	closeWord = "Close"
 )
 
 // Credit is one open source project a build ships and the terms it comes
@@ -66,18 +68,33 @@ type About struct {
 // names it) and its logo. Whatever cannot be read is left out, with the error.
 func NewAbout(manifest, logo []byte) (About, error) {
 	var a About
-	var m struct{ Name string }
-	err := json.Unmarshal(manifest, &m)
-	if err != nil {
-		err = fmt.Errorf("the manifest: %w", err)
-	}
-	a.Title = m.Name
+	var err error
+	a.Title, err = AppName(manifest)
 	img, _, logoErr := image.Decode(bytes.NewReader(logo))
 	if logoErr != nil {
 		return a, fmt.Errorf("the logo: %w", logoErr)
 	}
 	a.Logo = img
 	return a, err
+}
+
+// AppName is the app's name from its AppLoad manifest; empty, with the error,
+// when the manifest cannot be read.
+func AppName(manifest []byte) (string, error) {
+	var m struct{ Name string }
+	if err := json.Unmarshal(manifest, &m); err != nil {
+		return "", fmt.Errorf("the manifest: %w", err)
+	}
+	return m.Name, nil
+}
+
+// CloseLabel is the menu button that closes the app named name: "Close"
+// with the name; "Close" alone when there is none.
+func CloseLabel(name string) string {
+	if name == "" {
+		return closeWord
+	}
+	return closeWord + " " + name
 }
 
 // Info is what an app's About and Licence screens show.

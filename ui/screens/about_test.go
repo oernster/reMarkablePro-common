@@ -253,3 +253,23 @@ func TestAboutDrawsTheSubtitleBetweenTheNameAndTheLogo(t *testing.T) {
 		}
 	}
 }
+
+func TestCloseLabelNamesTheApp(t *testing.T) {
+	t.Parallel()
+	if got := CloseLabel("Sample App"); got != "Close Sample App" {
+		t.Errorf("named: %q", got)
+	}
+	if got := CloseLabel(""); got != "Close" {
+		t.Errorf("unnamed: %q", got)
+	}
+}
+
+func TestAppNameReadsTheManifest(t *testing.T) {
+	t.Parallel()
+	if name, err := AppName([]byte(`{"name":"Sample App"}`)); err != nil || name != "Sample App" {
+		t.Errorf("got %q, %v", name, err)
+	}
+	if name, err := AppName([]byte("not json")); err == nil || name != "" {
+		t.Errorf("bad manifest: %q, %v", name, err)
+	}
+}
