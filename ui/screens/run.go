@@ -30,6 +30,9 @@ type Drawer interface {
 	About(a About) *image.RGBA
 	Choices(title string, labels []string, marked int) *image.RGBA
 	Story(v story.View, page int) *image.RGBA
+	// Licence draws a page of a licence: a story page whose Back says Back,
+	// since it goes back to the menu.
+	Licence(v story.View, page int) *image.RGBA
 	StoryPages(v story.View) int
 }
 
@@ -95,22 +98,36 @@ func (s Session) About(ctx context.Context, a About) int {
 	return Back
 }
 
-// Info shows info's Licence when licence is true, else its About, as the
-// menu's About and Licence buttons ask; it answers whether the run is gone
-// and the refresh wait then due.
-func (s Session) Info(ctx context.Context, info Info, licence bool, next <-chan time.Time,
-	refresh func() <-chan time.Time) (bool, <-chan time.Time) {
-	if licence {
-		return s.Licence(ctx, info.Licence, next, refresh)
+// MenuWith shows the menu and answers the button tapped as Menu does, except
+// that the buttons at about and licence show info's About or Licence and
+// come back to the menu on their Back (FR-033 amendment 5 in the dashboard,
+// FR-017 amendment 8 in the paper). Their timeout leaves the menu as its own
+// does. Refreshes due meanwhile run through refresh; it answers the wait then
+// due.
+func (s Session) MenuWith(ctx context.Context, info Info, about, licence int, next <-chan time.Time,
+	refresh func() <-chan time.Time) (int, <-chan time.Time) {
+	for {
+		c := s.Menu(ctx)
+		switch c {
+		case about:
+			c = s.About(ctx, info.About)
+		case licence:
+			c, next = s.Licence(ctx, info.Licence, next, refresh)
+		default:
+			return c, next
+		}
+		if c != Back {
+			return c, next
+		}
 	}
-	return s.About(ctx, info.About) == Gone, next
 }
 
 // Licence shows a licence page by page as Story shows a story, drawn once
-// since there is nothing more to fetch for it.
+// since there is nothing more to fetch for it. It answers Back, Timeout or
+// Gone and the refresh wait then due.
 func (s Session) Licence(ctx context.Context, v story.View, next <-chan time.Time,
-	refresh func() <-chan time.Time) (bool, <-chan time.Time) {
-	return s.read(ctx, v, nil, next, refresh)
+	refresh func() <-chan time.Time) (int, <-chan time.Time) {
+	return s.read(ctx, v, nil, Drawer.Licence, next, refresh)
 }
 
 // buttons shows a frame of buttons, drawn again on a turn; it answers the
@@ -155,12 +172,15 @@ func tapped(rects []image.Rectangle, p image.Point) int {
 // if the story now takes fewer.
 func (s Session) Story(ctx context.Context, waiting story.View, full func() story.View,
 	next <-chan time.Time, refresh func() <-chan time.Time) (bool, <-chan time.Time) {
-	return s.read(ctx, waiting, full, next, refresh)
+	how, next := s.read(ctx, waiting, full, Drawer.Story, next, refresh)
+	return how == Gone, next
 }
 
-// read is Story with full nil when the first view is the whole of it.
+// read is Story drawn by frame, with full nil when the first view is the
+// whole of it. It answers Back, Timeout or Gone and the wait then due.
 func (s Session) read(ctx context.Context, waiting story.View, full func() story.View,
-	next <-chan time.Time, refresh func() <-chan time.Time) (bool, <-chan time.Time) {
+	frame func(Drawer, story.View, int) *image.RGBA,
+	next <-chan time.Time, refresh func() <-chan time.Time) (int, <-chan time.Time) {
 	v := waiting
 	page, pages := 0, 1
 	draw := func() {
@@ -168,7 +188,7 @@ func (s Session) read(ctx context.Context, waiting story.View, full func() story
 			d := s.Drawer()
 			pages = d.StoryPages(v)
 			page = max(0, min(page, pages-1))
-			s.Show(d.Story(v, page))
+			s.Show(frame(d, v, page))
 		})
 	}
 	draw()
@@ -180,11 +200,11 @@ func (s Session) read(ctx context.Context, waiting story.View, full func() story
 	for {
 		select {
 		case <-ctx.Done():
-			return true, next
+			return Gone, next
 		case <-s.Screen.Closed():
-			return true, next
+			return Gone, next
 		case <-timeout:
-			return false, next
+			return Timeout, next
 		case <-next:
 			next = refresh()
 		case <-s.Screen.Turns():
@@ -193,7 +213,7 @@ func (s Session) read(ctx context.Context, waiting story.View, full func() story
 			g := s.Drawer().Shared()
 			switch {
 			case p.In(g.StoryBack):
-				return false, next
+				return Back, next
 			case p.In(g.StoryPrev) && page > 0:
 				page--
 			case p.In(g.StoryNext) && page < pages-1:

@@ -50,34 +50,60 @@ func TestAboutTimesOutAndEndsWithTheWindow(t *testing.T) {
 	}
 }
 
-func TestInfoShowsTheScreenTheMenuChose(t *testing.T) {
-	t.Parallel()
-	ses, s, _ := rig(1)
+// menuWith runs MenuWith on ses with About as the menu's first button and
+// Licence as its second, answering what it answered.
+func menuWith(ses Session, due <-chan time.Time) chan int {
 	info := Info{About: About{Title: "App"}, Licence: story.View{Title: "L"}}
-	type result struct {
-		gone bool
-		next <-chan time.Time
-	}
-	done := make(chan result)
-	due := make(chan time.Time)
+	got := make(chan int)
 	go func() {
-		g, n := ses.Info(context.Background(), info, false, due, nil)
-		done <- result{g, n}
+		c, n := ses.MenuWith(context.Background(), info, 0, 1, due, nil)
+		if n != due {
+			c = -100
+		}
+		got <- c
 	}()
+	return got
+}
+
+func TestBackOnAboutOrLicenceGoesBackToTheMenu(t *testing.T) {
+	t.Parallel()
+	ses, s, tick := rig(1)
+	menu := For(surface.Landscape, 2).Menu
+	got := menuWith(ses, make(chan time.Time))
+	expect(t, s, "menu")
+	s.taps <- centre(menu[0])
 	expect(t, s, "about:App")
-	close(s.closed)
-	if r := <-done; !r.gone || r.next != due {
-		t.Fatalf("About after the window closed: %+v", r)
-	}
-	ses, s, _ = rig(1)
-	go func() {
-		g, n := ses.Info(context.Background(), info, true, due, nil)
-		done <- result{g, n}
-	}()
-	expect(t, s, "L:0")
+	s.taps <- centre(For(surface.Landscape, 2).AboutBack)
+	expect(t, s, "menu")
+	s.taps <- centre(menu[1])
+	expect(t, s, "licence:L:0")
 	s.taps <- centre(For(surface.Landscape, 2).StoryBack)
-	if r := <-done; r.gone || r.next != due {
-		t.Fatalf("Licence then Back: %+v", r)
+	expect(t, s, "menu")
+	tick <- time.Time{}
+	if c := <-got; c != Timeout {
+		t.Fatalf("answered %d, want the menu's Timeout", c)
+	}
+}
+
+func TestAboutOrLicenceLeftAloneOrClosedLeavesTheMenu(t *testing.T) {
+	t.Parallel()
+	ses, s, tick := rig(1)
+	menu := For(surface.Landscape, 2).Menu
+	got := menuWith(ses, make(chan time.Time))
+	expect(t, s, "menu")
+	s.taps <- centre(menu[0])
+	expect(t, s, "about:App")
+	tick <- time.Time{}
+	if c := <-got; c != Timeout {
+		t.Fatalf("About left alone answered %d, want Timeout", c)
+	}
+	got = menuWith(ses, make(chan time.Time))
+	expect(t, s, "menu")
+	s.taps <- centre(menu[1])
+	expect(t, s, "licence:L:0")
+	close(s.closed)
+	if c := <-got; c != Gone {
+		t.Fatalf("Licence then the window closing answered %d, want Gone", c)
 	}
 }
 
@@ -92,17 +118,17 @@ func TestNewInfoReadsEveryFile(t *testing.T) {
 func TestLicenceIsDrawnOnceThenReadLikeAStory(t *testing.T) {
 	t.Parallel()
 	ses, s, _ := rig(2)
-	done := make(chan bool)
+	done := make(chan int)
 	go func() {
-		gone, _ := ses.Licence(context.Background(), story.View{Title: "L"}, nil, nil)
-		done <- gone
+		how, _ := ses.Licence(context.Background(), story.View{Title: "L"}, nil, nil)
+		done <- how
 	}()
-	expect(t, s, "L:0")
+	expect(t, s, "licence:L:0")
 	s.taps <- centre(For(surface.Landscape, 2).StoryNext)
-	expect(t, s, "L:1")
+	expect(t, s, "licence:L:1")
 	s.taps <- centre(For(surface.Landscape, 2).StoryBack)
-	if <-done {
-		t.Fatal("Back ended the run")
+	if how := <-done; how != Back {
+		t.Fatalf("answered %d, want Back", how)
 	}
 	if len(s.shown) != 0 {
 		t.Fatalf("%d frames more than one per page", len(s.shown))
