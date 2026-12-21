@@ -54,16 +54,49 @@ func (c Canvas) Text(s string, x, y, size int, isBold bool, col color.Color, a A
 // StyledText draws s in a style with its baseline at y, anchored at x; it
 // returns the x where the text ends.
 func (c Canvas) StyledText(s string, x, y, size int, st Style, col color.Color, a Anchor) int {
-	f := c.fonts.face(c.v.size(size), st)
+	f, ix, iy, end := c.place(s, x, y, size, st, a)
+	d := font.Drawer{Dst: c.Img, Src: image.NewUniform(col), Face: f, Dot: fixed.P(ix, iy)}
+	d.DrawString(s)
+	return end
+}
+
+// solidCover is how much of a pixel a glyph must cover for SolidText to
+// fill it: half, the rule screens.Solid trims a picture by.
+const solidCover = 0x80
+
+// SolidText draws s as StyledText does with no blended edge: each
+// pixel the glyphs cover at least half of takes col exactly; the rest are
+// left as they were. Thin coloured text blended with white reads lighter
+// than the colour it names, as a chart's key beside its line does.
+func (c Canvas) SolidText(s string, x, y, size int, st Style, col color.Color, a Anchor) int {
+	f, ix, iy, end := c.place(s, x, y, size, st, a)
+	b, _ := font.BoundString(f, s)
+	r := image.Rect(ix+b.Min.X.Floor(), iy+b.Min.Y.Floor(), ix+b.Max.X.Ceil(), iy+b.Max.Y.Ceil()).Intersect(c.Img.Bounds())
+	mask := image.NewAlpha(r)
+	d := font.Drawer{Dst: mask, Src: image.Opaque, Face: f, Dot: fixed.P(ix, iy)}
+	d.DrawString(s)
+	for py := r.Min.Y; py < r.Max.Y; py++ {
+		for px := r.Min.X; px < r.Max.X; px++ {
+			if mask.AlphaAt(px, py).A >= solidCover {
+				c.Img.Set(px, py, col)
+			}
+		}
+	}
+	return end
+}
+
+// place is where s starts in the image for an anchor at x with its
+// baseline at y: the face to draw it in, the dot's image coordinates and
+// the x, in the canvas's units, where it ends.
+func (c Canvas) place(s string, x, y, size int, st Style, a Anchor) (f font.Face, ix, iy, end int) {
+	f = c.fonts.face(c.v.size(size), st)
 	w := font.MeasureString(f, s).Ceil()
-	ix, iy := int(math.Round(c.v.x(float64(x)))), int(math.Round(c.v.y(float64(y))))
+	ix, iy = int(math.Round(c.v.x(float64(x)))), int(math.Round(c.v.y(float64(y))))
 	switch a {
 	case Middle:
 		ix -= w / 2
 	case End:
 		ix -= w
 	}
-	d := font.Drawer{Dst: c.Img, Src: image.NewUniform(col), Face: f, Dot: fixed.P(ix, iy)}
-	d.DrawString(s)
-	return int(math.Ceil((float64(ix+w) - float64(c.v.origin.X)) / c.v.k()))
+	return f, ix, iy, int(math.Ceil((float64(ix+w) - float64(c.v.origin.X)) / c.v.k()))
 }
