@@ -51,7 +51,7 @@ ui/theme                  black, white, red and the other pure hues the panel sh
                           white with the higher contrast on a colour
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
                           Within draws a frame laid out for the whole image smaller, at a scale from an origin
-                          (bold, italic), the fonts embedded; Fit, a picture cropped to its space; Has, whether
+                          (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top); Has, whether
                           the fonts hold a letter; Over, more drawn on a frame already drawn
 ui/screens                the shared screens: geometry, painting, the loops
 archtest                  the structural guards, for this module and the apps

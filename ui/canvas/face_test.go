@@ -78,3 +78,25 @@ func TestAPictureIsCroppedAboutItsCentre(t *testing.T) {
 		t.Error("an empty picture was not white")
 	}
 }
+
+// A tall picture of five bands fitted to one band's shape keeps the middle
+// band, else the second from the top when a quarter of the cut comes off it.
+func TestATallPictureCanKeepMoreOfItsTop(t *testing.T) {
+	t.Parallel()
+	const side, bands = 100, 5
+	tall := image.NewRGBA(image.Rect(0, 0, side, side*bands))
+	for y := range side * bands {
+		for x := range side {
+			tall.Set(x, y, color.RGBA{uint8(y / side), 0, 0, 255})
+		}
+	}
+	size := image.Pt(side, side)
+	for name, c := range map[string]struct {
+		got  *image.RGBA
+		band uint8
+	}{"centre": {Fit(tall, size), 2}, "quarter": {FitFrom(tall, size, 25), 1}, "top": {FitFrom(tall, size, 0), 0}} {
+		if first, last := c.got.RGBAAt(5, 5).R, c.got.RGBAAt(5, side-5).R; first != c.band || last != c.band {
+			t.Errorf("%s: kept bands %d to %d, want %d", name, first, last, c.band)
+		}
+	}
+}
