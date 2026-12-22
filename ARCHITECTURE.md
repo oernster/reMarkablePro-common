@@ -44,7 +44,7 @@ infrastructure/webjson    a web service asked for JSON: body capped, status chec
                           longer answers)
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
-                          kernel ends after 30 s unless it is renewed
+                          kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
 ui/theme                  black, white, red and the other pure hues the panel shows vivid; On, the black or
@@ -56,7 +56,8 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
 ui/screens                the shared screens: geometry, painting, the loops
 archtest                  the structural guards, for this module and the apps
 testkit                   a test HTTP server recording what it was asked; Golden, a frame checked
-                          against its golden image (-update redraws it); Screen, a fake screen
+                          against its golden image (-update redraws it); Screen, a fake screen;
+                          Holds, a count of what holds it awake
 tests/structural          runs the guards over this tree
 ```
 

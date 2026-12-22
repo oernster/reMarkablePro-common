@@ -1,6 +1,7 @@
-// Package awake keeps the tablet from sleeping while an app has work under way.
-// Left alone, it sleeps within seconds of the last touch and every program on
-// it stops until something wakes it (measured 2026-12-22).
+// Package awake keeps the tablet from sleeping while an app has work under way
+// and wakes it when work falls due. Left alone, it sleeps within seconds of the
+// last touch and every program on it stops until something wakes it (measured
+// 2026-12-22).
 package awake
 
 import (
@@ -29,6 +30,7 @@ type Keeper struct {
 	name  string
 	write func(line string) error
 	after func(time.Duration) <-chan time.Time
+	alarm func(d time.Duration, woke func()) error
 	log   logging.Logger
 
 	mu     sync.Mutex
@@ -39,7 +41,7 @@ type Keeper struct {
 
 // New is a keeper for the app called name, which holds no spaces.
 func New(name string, log logging.Logger) *Keeper {
-	return &Keeper{name: name, write: ask, after: time.After, log: log}
+	return &Keeper{name: name, write: ask, after: time.After, alarm: alarm, log: log}
 }
 
 func ask(line string) error {
@@ -84,12 +86,46 @@ func (k *Keeper) renew(stop <-chan struct{}) {
 	}
 }
 
+// After is time.After for a tablet that sleeps: it wakes the tablet once d has
+// passed, sleep included, then keeps it awake for a Length so that what fell
+// due can take a hold of its own. time.After stands still during sleep. A
+// tablet whose timer cannot be set waits as time.After does.
+func (k *Keeper) After(d time.Duration) <-chan time.Time {
+	due := make(chan time.Time, 1)
+	if d <= 0 {
+		due <- time.Now()
+		return due
+	}
+	go func() {
+		if err := k.alarm(d, k.stir); err != nil {
+			k.mu.Lock()
+			k.say("a timer that wakes the tablet", err)
+			k.mu.Unlock()
+			<-k.after(d)
+		}
+		due <- time.Now()
+	}()
+	return due
+}
+
+func (k *Keeper) stir() {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.ask()
+}
+
 // ask asks for another Length. A tablet that cannot be asked works on, asleep
-// part of the time; the log says so once.
+// part of the time.
 func (k *Keeper) ask() {
-	err := k.write(fmt.Sprintf("%s %d", k.name, Length.Nanoseconds()))
-	if err != nil && !k.failed {
+	if err := k.write(fmt.Sprintf("%s %d", k.name, Length.Nanoseconds())); err != nil {
+		k.say("keeping the tablet awake", err)
+	}
+}
+
+// say logs the first failure only: the others would say the same.
+func (k *Keeper) say(what string, err error) {
+	if !k.failed {
 		k.failed = true
-		k.log.Printf("keeping the tablet awake: %v", err)
+		k.log.Printf("%s: %v", what, err)
 	}
 }

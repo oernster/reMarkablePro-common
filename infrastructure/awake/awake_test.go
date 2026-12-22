@@ -62,3 +62,50 @@ func TestATabletThatCannotBeAsked(t *testing.T) {
 		t.Errorf("asked %d times, said %d", len(lines), log.lines)
 	}
 }
+
+// A wait wakes the tablet and asks it to stay awake before saying it is over;
+// one already over does not wait.
+func TestAWaitWakesTheTablet(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		var lines []string
+		k, log := keeper(&lines, nil)
+		k.alarm = func(d time.Duration, woke func()) error { time.Sleep(d); woke(); return nil }
+		<-k.After(0)
+		if len(lines) != 0 {
+			t.Errorf("a wait of nothing asked %q", lines)
+		}
+		start := time.Now()
+		<-k.After(time.Hour)
+		if waited := time.Since(start); waited != time.Hour || len(lines) != 1 || log.lines != 0 {
+			t.Errorf("waited %v, asked %q, said %d", waited, lines, log.lines)
+		}
+	})
+}
+
+// With no timer that wakes it the wait still ends; the log says so once.
+func TestAWaitWithNoWakingTimer(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		var lines []string
+		k, log := keeper(&lines, nil)
+		k.alarm = func(time.Duration, func()) error { return errors.New("not permitted") }
+		start := time.Now()
+		<-k.After(time.Minute)
+		<-k.After(time.Minute)
+		if waited := time.Since(start); waited != 2*time.Minute || log.lines != 1 {
+			t.Errorf("waited %v, said %d", waited, log.lines)
+		}
+	})
+}
+
+// The machine's own timer ends too.
+func TestTheRealTimerEnds(t *testing.T) {
+	t.Parallel()
+	woken := false
+	if err := alarm(time.Millisecond, func() { woken = true }); err != nil && woken {
+		t.Errorf("woke after failing: %v", err)
+	} else if err == nil && !woken {
+		t.Error("ended without waking")
+	}
+}

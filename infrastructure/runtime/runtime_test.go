@@ -16,6 +16,14 @@ func TestSystemClockIsNow(t *testing.T) {
 	}
 }
 
+// An age across the tablet's sleep counts the sleep.
+func TestSystemClockGoesByTheClockAlone(t *testing.T) {
+	t.Parallel()
+	if now := (SystemClock{}).Now(); now != now.Round(0) {
+		t.Errorf("%v keeps a reading that stands still during sleep", now)
+	}
+}
+
 func TestLogWritesEachLineOnceToTheFile(t *testing.T) {
 	t.Parallel()
 	p := filepath.Join(t.TempDir(), "logs", "dashboard.log")

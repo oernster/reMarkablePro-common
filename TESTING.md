@@ -81,8 +81,9 @@ the restart itself are checked by hand on a tablet.
 
 `infrastructure/awake` runs on a clock of the test's own: a hold is renewed
 before it runs out, overlapping holds end with the last one and a tablet that
-cannot be asked is said once in the log. That the tablet then stays awake was
-measured on it.
+cannot be asked is said once in the log. A wait asks the tablet to stay awake
+before it says it is over. That the tablet stays awake, then wakes from sleep
+when a wait ends, was measured on it.
 
 ### The adapters read the real formats
 

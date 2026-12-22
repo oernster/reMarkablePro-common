@@ -13,8 +13,10 @@ import (
 // the wall clock in the program.
 type SystemClock struct{}
 
-// Now returns the current instant.
-func (SystemClock) Now() time.Time { return time.Now() }
+// Now returns the current instant by the clock alone (Round): the reading Go
+// keeps beside it stands still while the tablet sleeps, so an age worked out
+// from that would leave the sleep out.
+func (SystemClock) Now() time.Time { return time.Now().Round(0) }
 
 // MaxLogBytes caps the log: at start a larger log is moved aside to ".1",
 // replacing any older one, so at most two capped files exist.
