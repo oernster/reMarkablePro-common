@@ -261,8 +261,9 @@ If AppLoad stops the tablet's interface from starting, setup puts the stock
 interface back by itself. When it reports that setup is complete, open the
 menu at the top left of My files: AppLoad is listed there.
 
-**After the tablet restarts**, xovi is not running and AppLoad is missing from
-the menu. Press the power button three times quickly to start it again.
+### After the tablet restarts
+
+xovi is not running and AppLoad is missing from the menu. Press the power button three times quickly to start it again.
 
 To have AppLoad come back by itself after every restart, get this repository
 and run its autostart once. On Windows:
@@ -294,11 +295,50 @@ stays stock, then it tries again. The three presses work as before.
 To take it out, run it with `-Remove` on Windows; on Linux and macOS put
 `remove` after the address.
 
-**After a reMarkable software update**, check SSH and AppLoad still work
-before deploying. remagic's own guide says to run `remagic setup` again after
-an update; this guide has not measured what an update keeps. Run the
-autostart again after that too: it starts xovi only on the software version it
-was installed for.
+### After a reMarkable software update
+
+AppLoad does not come back by itself: the autostart starts xovi only on the
+software version it was installed for, since xovi set up for one version may
+not work on another. Do this once after each update:
+
+1. Check that `ssh root@<tablet address>` still logs in. If it does not, go
+   through steps 3 to 5 again.
+2. Run remagic's setup again, as its own guide says to after an update. It
+   picks the AppLoad version that suits the tablet's new software.
+3. Check that AppLoad is in the menu and that your apps open. If one is
+   missing, deploy it again (step 7).
+4. Run the autostart again, if you use it. It notes the new software version.
+
+On Windows, from the folder that holds both clones:
+
+```powershell
+Set-Location remagic\cli
+```
+
+```powershell
+.\remagic.exe -host <tablet address> setup
+```
+
+```powershell
+Set-Location ..\..
+```
+
+```powershell
+.\reMarkablePro-common\autostart.ps1 -Tablet <tablet address>
+```
+
+On Linux and macOS:
+
+```sh
+cd remagic/cli
+./remagic -host <tablet address> setup
+cd ../..
+./reMarkablePro-common/autostart.sh <tablet address>
+```
+
+Run the autostart last: it must not be told the new version is safe before
+xovi has been set up for it. No update has been installed on the tablet this
+guide was written with, so what one keeps has not been measured.
 
 ## 7. Get, build and deploy an app
 
