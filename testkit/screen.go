@@ -33,6 +33,7 @@ type Screen struct {
 	frames []Shown
 	layout surface.Layout
 	taps   chan image.Point
+	drags  chan surface.Drag
 	turns  chan struct{}
 	closed chan struct{}
 	notify chan struct{}
@@ -43,7 +44,7 @@ type Screen struct {
 
 // NewScreen is a screen held in layout l.
 func NewScreen(l surface.Layout) *Screen {
-	return &Screen{layout: l, taps: make(chan image.Point), turns: make(chan struct{}),
+	return &Screen{layout: l, taps: make(chan image.Point), drags: make(chan surface.Drag), turns: make(chan struct{}),
 		closed: make(chan struct{}), notify: make(chan struct{}, shownQueue)}
 }
 
@@ -89,6 +90,12 @@ func (s *Screen) Turn(t *testing.T, l surface.Layout) {
 
 // Tap is a finger lifted at p; it waits until the app takes it.
 func (s *Screen) Tap(p image.Point) { s.taps <- p }
+
+// Drag is a finger moved across the screen; it waits until the app takes it.
+func (s *Screen) Drag(d surface.Drag) { s.drags <- d }
+
+// Drags are those made with Drag, however short.
+func (s *Screen) Drags(int) <-chan surface.Drag { return s.drags }
 
 // Close is the window closing.
 func (s *Screen) Close() { close(s.closed) }

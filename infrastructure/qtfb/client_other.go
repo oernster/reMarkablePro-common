@@ -31,6 +31,9 @@ func (*Screen) Turns() <-chan struct{} { return nil }
 // Taps never delivers off Linux.
 func (*Screen) Taps() <-chan image.Point { return nil }
 
+// Drags never delivers off Linux.
+func (*Screen) Drags(int) <-chan surface.Drag { return nil }
+
 // Closed never closes off Linux.
 func (*Screen) Closed() <-chan struct{} { return nil }
 

@@ -110,8 +110,8 @@ func TestAboutOrLicenceLeftAloneOrClosedLeavesTheMenu(t *testing.T) {
 func TestNewInfoReadsEveryFile(t *testing.T) {
 	t.Parallel()
 	info, err := NewInfo(Files{Manifest: []byte(`{"name":"Sample App"}`), Logo: logo(t, theme.Red), Subtitle: "Sub",
-		Version: "1.2.3\r\n", Licence: "TITLE\n\nText.", Address: "https://example.com/l"})
-	if err != nil || info.About.Title != "Sample App" || info.About.Subtitle != "Sub" || info.About.Version != "1.2.3" || info.Licence.Title != "TITLE" || info.Licence.Published != "https://example.com/l" {
+		Version: "1.2.3\r\n", Licence: "TITLE\n\nText.", Address: "https://example.com/l", Credits: []Credit{{"Sample", "terms"}}})
+	if err != nil || info.About.Title != "Sample App" || info.About.Subtitle != "Sub" || info.About.Version != "1.2.3" || len(info.About.Credits) != 1 || info.Licence.Title != "TITLE" || info.Licence.Published != "https://example.com/l" {
 		t.Fatalf("got %+v, %v", info, err)
 	}
 }
@@ -126,11 +126,11 @@ func TestAboutNamesTheVersionFirst(t *testing.T) {
 	}
 	g := For(surface.Landscape, 2)
 	c := canvas.NewWhite(fonts, g.Width, g.Height)
-	if lines := aboutLines(c, g.StoryBody.Dx(), "1.0.0"); lines[0].text != "Version 1.0.0" || lines[1].text != Author {
+	if lines := aboutLines(c, g.StoryBody.Dx(), "1.0.0", nil); lines[0].text != "Version 1.0.0" || lines[1].text != Author {
 		t.Errorf("with a version: %q then %q", lines[0].text, lines[1].text)
 	}
-	if lines := aboutLines(c, g.StoryBody.Dx(), ""); lines[0].text != Author {
-		t.Errorf("with none: %q first", lines[0].text)
+	if lines := aboutLines(c, g.StoryBody.Dx(), "", []Credit{{"Sample", "its terms"}}); lines[0].text != Author || lines[len(lines)-1].text != "Sample: its terms" {
+		t.Errorf("with none: %q first, %q last", lines[0].text, lines[len(lines)-1].text)
 	}
 }
 
@@ -195,10 +195,11 @@ func TestAboutDrawsTheLogoAndKeepsItsTextAboveBack(t *testing.T) {
 	}
 	// A version wider than any likely one, so the fit holds with room.
 	pic.Version = "10.10.10"
+	pic.Credits = []Credit{{"Sample maps of the world", "CC BY 4.0, simplified"}, {"Sample coasts of the world", "public domain"}}
 	for _, l := range []surface.Layout{surface.Landscape, surface.Portrait} {
 		g := For(l, 2)
 		c := canvas.NewWhite(fonts, g.Width, g.Height)
-		lines := aboutLines(c, g.StoryBody.Dx(), pic.Version)
+		lines := aboutLines(c, g.StoryBody.Dx(), pic.Version, pic.Credits)
 		for _, line := range lines {
 			if strings.HasSuffix(line.text, text.Ellipsis) || c.TextWidth(line.text, line.px, line.bold) > g.StoryBody.Dx() {
 				t.Errorf("layout %v: %q is cut or too wide", l, line.text)

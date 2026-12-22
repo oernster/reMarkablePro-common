@@ -1,9 +1,10 @@
 # reMarkablePro-common
 
 The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
-(`InkBoard`), the newspaper (`Inkquirer`) and the encyclopaedia
-(`CurioVault`). One copy of the news feeds, the story reader, the screen client and the shared screens, so the
-apps cannot drift apart.
+(`InkBoard`), the newspaper (`Inkquirer`), the encyclopaedia (`CurioVault`)
+and the historical atlas (`ChronoAtlas`). One copy of the news feeds, the story
+and article readers, the screen client and the shared screens, so the apps
+cannot drift apart.
 
 ## Who it is for
 
@@ -23,6 +24,8 @@ scripts make the first time they run.
 - **Stories:** a story's text and pictures read from its page, each picture
   with its caption in its place, falling back to the feed's summary with the
   reason.
+- **Encyclopaedia articles:** Wikipedia's articles fetched at a gentle pace, kept
+  with their pictures and read page by page with their credits.
 - **Text:** fitting a line at a word with an ellipsis and wrapping.
 - **The screen:** the client for AppLoad's qtfb window, following the
   tablet's turn through AppLoad's rotation code.

@@ -51,7 +51,9 @@ passed.
 which links are web links; `domain/text` checks cutting at a word with an
 ellipsis, wrapping and splitting a word wider than its line; `domain/choice`
 checks that the last thing on stays on and that a saved name no longer
-listed is dropped.
+listed is dropped. `domain/article` checks that the first aside in an
+opening and letters the font lacks are left out and that the main picture is
+not shown twice; `domain/surface` that a drag is as long as its straight line.
 
 ### The use cases hold under failure
 
@@ -65,6 +67,9 @@ alone and joins the error; no more than `MaxPictures` are fetched. `application/
 only when there are any and finds the feed in use on each screen, a
 choice read back from settings (which carries no publisher) included: with
 whole feeds compared again, that was seen to fail.
+
+`application/reading` fetches an article once and keeps it with its pictures;
+it words one with its credits.
 
 ### AppLoad comes back safely
 
@@ -84,6 +89,23 @@ before it runs out, overlapping holds end with the last one and a tablet that
 cannot be asked is said once in the log. A wait asks the tablet to stay awake
 before it says it is over. That the tablet stays awake, then wakes from sleep
 when a wait ends, was measured on it.
+
+### Articles are read, kept and asked for gently
+
+`infrastructure/pace` runs on an injected clock: the gap between requests, a
+short wait waited out, a longer refusal left alone, a server that never answers
+given up on. `infrastructure/wikipedia` reads sample pages written in
+Wikipedia's form: what is left out, lists, quotations, captions, raised and
+lowered letters, equations and one that cannot be written; pictures with no
+licence; a missing article. `infrastructure/library` and
+`infrastructure/statefile` read back what they wrote, say so when they cannot
+and set a damaged file aside. `infrastructure/shelf` opens one folder twice and
+finds the article and the picture there with one request made in all.
+`infrastructure/launch` says in the log why there is no window.
+
+`ui/reader` reads an article's pictures a group at a time, ignores a load given
+up and turns pages; the line under a title is its description in black, else a
+note in red.
 
 ### The adapters read the real formats
 
@@ -150,7 +172,8 @@ was. `infrastructure/qtfb` proves, for each
 of AppLoad's four rotation codes, where the frame's corners land, that taps
 map back to the frame pixel, that a frame of the wrong shape or an unknown
 code is refused, the RGB565 packing and that an init reply asking for an
-absurd amount of shared memory is refused.
+absurd amount of shared memory is refused. A lift is paired with its own
+touch, so a finger and a pen never make one drag between them.
 
 ### The shared screens fit and answer
 

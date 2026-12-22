@@ -33,8 +33,11 @@ const (
 	updateAll    = 0
 	formatRGB565 = 3
 
-	// Input types that end a touch or a pen stroke.
+	// Input types that begin and end a touch or a pen stroke; those between,
+	// sent as it moves, are not used.
+	touchPress   = 0x10
 	touchRelease = 0x11
+	penPress     = 0x20
 	penRelease   = 0x21
 
 	// maxSurfaces caps the shared memory the server may ask us to map, in
@@ -126,17 +129,4 @@ func decodeRotation(b []byte) (t Turn, ok bool, err error) {
 		return TurnNone, true, fmt.Errorf("%w: %d", ErrTurn, t)
 	}
 	return t, true, nil
-}
-
-// decodeTap reports the surface point of a touch or pen release; any other
-// message is not a tap.
-func decodeTap(b []byte) (x, y int, ok bool) {
-	if len(b) < inputEnd || b[0] != msgUserInput {
-		return 0, 0, false
-	}
-	kind := binary.LittleEndian.Uint32(b[offInputType:offInputDevID])
-	if kind != touchRelease && kind != penRelease {
-		return 0, 0, false
-	}
-	return int(int32(binary.LittleEndian.Uint32(b[offInputX:]))), int(int32(binary.LittleEndian.Uint32(b[offInputY:]))), true
 }

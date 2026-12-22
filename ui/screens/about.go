@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	_ "image/png" // the logo is a PNG
+	"slices"
 	"strings"
 
 	"remarkablepro-common/application/story"
@@ -69,6 +70,8 @@ type About struct {
 	Version  string
 	Logo     image.Image
 	Mark     image.Image
+	// Credits are what this app alone ships from others, named after Credits.
+	Credits []Credit
 }
 
 // NewAbout is the About of an app from its files: its AppLoad manifest (which
@@ -117,6 +120,8 @@ type Info struct {
 type Files struct {
 	Manifest, Logo                      []byte
 	Subtitle, Version, Licence, Address string
+	// Credits are what the app alone ships from others.
+	Credits []Credit
 }
 
 // NewInfo is an app's Info from its files, the version trimmed of the
@@ -124,7 +129,7 @@ type Files struct {
 // error.
 func NewInfo(f Files) (Info, error) {
 	a, err := NewAbout(f.Manifest, f.Logo)
-	a.Subtitle, a.Version = f.Subtitle, strings.TrimSpace(f.Version)
+	a.Subtitle, a.Version, a.Credits = f.Subtitle, strings.TrimSpace(f.Version), f.Credits
 	return Info{About: a, Licence: LicenceView(f.Licence, f.Address)}, err
 }
 
@@ -153,7 +158,7 @@ const aboutMaxLines = 2
 // is one, then the author and the copyright, with a gap before the credits.
 // A credit takes one line where it fits, else its project and its terms
 // take a line each; any piece still too wide wraps.
-func aboutLines(c canvas.Canvas, width int, version string) []aboutLine {
+func aboutLines(c canvas.Canvas, width int, version string, own []Credit) []aboutLine {
 	var pieces []aboutLine
 	if line := VersionLine(version); line != "" {
 		pieces = append(pieces, aboutLine{text: line, px: aboutPx})
@@ -161,7 +166,7 @@ func aboutLines(c canvas.Canvas, width int, version string) []aboutLine {
 	pieces = append(pieces, aboutLine{text: Author, px: aboutPx}, aboutLine{text: Copyright, px: aboutPx},
 		aboutLine{text: CreditsTitle, px: aboutCreditPx, bold: true, gap: true})
 	fits := c.Fits(width, aboutCreditPx, false)
-	for _, credit := range Credits {
+	for _, credit := range slices.Concat(Credits, own) {
 		if whole := credit.Project + creditJoin + credit.Terms; fits(whole) {
 			pieces = append(pieces, aboutLine{text: whole, px: aboutCreditPx})
 			continue
@@ -190,7 +195,7 @@ func (p *Painter) About(a About) *image.RGBA {
 	if a.Logo != nil {
 		c.Picture(a.Logo, p.g.AboutLogo)
 	}
-	lines := aboutLines(c, p.g.StoryBody.Dx(), a.Version)
+	lines := aboutLines(c, p.g.StoryBody.Dx(), a.Version, a.Credits)
 	for i, y := range p.g.aboutBaselines(lines) {
 		l := lines[i]
 		c.Text(l.text, p.g.Width/2, y, l.px, l.bold, theme.Black, canvas.Middle)

@@ -19,6 +19,7 @@ const SocketPath = "/tmp/qtfb.sock"
 const (
 	shmPathFormat = "/dev/shm/qtfb_%d"
 	tapQueue      = 8
+	dragQueue     = 1
 )
 
 // Screen is a connected qtfb window.
@@ -30,6 +31,8 @@ type Screen struct {
 	turn   Turn
 	size   image.Point
 	taps   chan image.Point
+	drags  chan surface.Drag
+	least  int // how far a drag moves; none are told apart at 0
 	turns  chan struct{}
 	closed chan struct{}
 	once   sync.Once
@@ -57,7 +60,7 @@ func Open(key int32, size image.Point, log logging.Logger) (*Screen, error) {
 		return nil, fmt.Errorf("qtfb refresh mode: %w", err)
 	}
 	s := &Screen{fd: fd, shm: shm, log: log, turn: TurnNone, size: size,
-		taps: make(chan image.Point, tapQueue), turns: make(chan struct{}, 1), closed: make(chan struct{})}
+		taps: make(chan image.Point, tapQueue), drags: make(chan surface.Drag, dragQueue), turns: make(chan struct{}, 1), closed: make(chan struct{})}
 	go s.read()
 	return s, nil
 }
@@ -127,6 +130,16 @@ func (s *Screen) Turns() <-chan struct{} { return s.turns }
 // Taps delivers touch and pen releases in frame coordinates.
 func (s *Screen) Taps() <-chan image.Point { return s.taps }
 
+// Drags delivers, in frame coordinates, each finger or pen that lifts at
+// least that many pixels from where it touched. From the first call on such a
+// lift is no longer a tap; an app that never calls it gets every lift as one.
+func (s *Screen) Drags(least int) <-chan surface.Drag {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.least = least
+	return s.drags
+}
+
 // Closed is closed when AppLoad closes the window or the socket fails.
 func (s *Screen) Closed() <-chan struct{} { return s.closed }
 
@@ -150,6 +163,7 @@ func (s *Screen) read() {
 		s.once.Do(func() { close(s.closed) })
 	}()
 	buf := make([]byte, serverMessage)
+	var hands strokes
 	for {
 		n, _, err := unix.Recvfrom(s.fd, buf, 0)
 		if err == unix.EINTR {
@@ -182,16 +196,30 @@ func (s *Screen) read() {
 			s.log.Printf("qtfb: ignored message type %d", buf[0])
 			continue
 		}
-		x, y, ok := decodeTap(buf[:n])
-		if !ok {
-			continue
+		if t, ok := decodeTouch(buf[:n]); ok {
+			if stroke, ended := hands.take(t); ended {
+				s.deliver(stroke)
+			}
 		}
-		s.mu.Lock()
-		p := ToFrame(image.Pt(x, y), s.size, s.turn)
-		s.mu.Unlock()
+	}
+}
+
+// deliver hands over a stroke as a drag, else as a tap where it lifted. One
+// arriving while the queue is full is dropped, as nobody is waiting for it.
+func (s *Screen) deliver(stroke surface.Drag) {
+	s.mu.Lock()
+	d := surface.Drag{From: ToFrame(stroke.From, s.size, s.turn), To: ToFrame(stroke.To, s.size, s.turn)}
+	dragged := s.least > 0 && d.AtLeast(s.least)
+	s.mu.Unlock()
+	if dragged {
 		select {
-		case s.taps <- p:
+		case s.drags <- d:
 		default:
 		}
+		return
+	}
+	select {
+	case s.taps <- d.To:
+	default:
 	}
 }

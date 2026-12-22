@@ -8,6 +8,8 @@ import (
 	"errors"
 	"image"
 	"math"
+	goruntime "runtime"
+	"sync"
 
 	"remarkablepro-common/domain/surface"
 )
@@ -91,17 +93,33 @@ func Pack(dst []byte, src *image.RGBA, surface image.Point, t Turn) error {
 	if b.Size() != FrameSize(surface, t) || len(dst) < Bytes(surface) {
 		return ErrFrameSize
 	}
-	i := 0
-	for py := 0; py < surface.Y; py++ {
-		for px := 0; px < surface.X; px++ {
-			p := ToFrame(image.Pt(px, py), surface, t)
-			o := src.PixOffset(b.Min.X+p.X, b.Min.Y+p.Y)
+	var bands sync.WaitGroup
+	workers := goruntime.GOMAXPROCS(0)
+	for w := range workers {
+		bands.Go(func() { packRows(dst, src, surface, t, surface.Y*w/workers, surface.Y*(w+1)/workers) })
+	}
+	bands.Wait()
+	return nil
+}
+
+// packRows packs the surface's rows from up to to. ToFrame moves by the same
+// step at every pixel of a row, so it is asked for once a row; asked at every
+// pixel a frame took 117 ms on the tablet.
+func packRows(dst []byte, src *image.RGBA, surface image.Point, t Turn, from, to int) {
+	at := func(x, y int) int {
+		p := ToFrame(image.Pt(x, y), surface, t).Add(src.Rect.Min)
+		return src.PixOffset(p.X, p.Y)
+	}
+	step := at(1, 0) - at(0, 0)
+	for y := from; y < to; y++ {
+		row := dst[Bytes(image.Pt(surface.X, y)):][:surface.X*BytesPerPixel]
+		o := at(0, y)
+		for i := 0; i < len(row); i += BytesPerPixel {
 			v := uint16(src.Pix[o]>>redDrop)<<redShift | uint16(src.Pix[o+1]>>greenDrop)<<greenShift | uint16(src.Pix[o+2]>>blueDrop)
-			dst[i], dst[i+1] = byte(v), byte(v>>byteBits)
-			i += BytesPerPixel
+			row[i], row[i+1] = byte(v), byte(v>>byteBits)
+			o += step
 		}
 	}
-	return nil
 }
 
 // ToFrame turns a point on a surface of size into the frame point Pack put

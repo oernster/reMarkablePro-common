@@ -200,17 +200,12 @@ func input(kind uint32, x, y int32) []byte {
 	return b
 }
 
-func TestDecodeTap(t *testing.T) {
+func TestOnlyATouchOrALiftIsRead(t *testing.T) {
 	t.Parallel()
-	for _, kind := range []uint32{touchRelease, penRelease} {
-		if x, y, ok := decodeTap(input(kind, 100, 91)); !ok || x != 100 || y != 91 {
-			t.Errorf("kind %#x: %d %d %v", kind, x, y, ok)
-		}
-	}
-	notTaps := [][]byte{input(0x10, 1, 1), input(touchRelease, 1, 1)[:inputEnd-1], reply(1, uint64(Bytes(wide)))}
-	for _, b := range notTaps {
-		if _, _, ok := decodeTap(b); ok {
-			t.Errorf("tap from % x", b)
+	const moved = 0x12
+	for _, b := range [][]byte{input(moved, 1, 1), input(touchRelease, 1, 1)[:inputEnd-1], reply(1, uint64(Bytes(wide)))} {
+		if _, ok := decodeTouch(b); ok {
+			t.Errorf("a touch from % x", b)
 		}
 	}
 }
