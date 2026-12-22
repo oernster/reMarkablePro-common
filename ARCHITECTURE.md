@@ -43,6 +43,8 @@ infrastructure/jsonkey    top-level keys of a JSON settings file rewritten in on
 infrastructure/webjson    a web service asked for JSON: body capped, status checked, a 404 told apart (Get; GetWithin for
                           longer answers)
 infrastructure/qtfb       the AppLoad qtfb screen client
+infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
+                          kernel ends after 30 s unless it is renewed
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
 ui/theme                  black, white, red and the other pure hues the panel shows vivid; On, the black or

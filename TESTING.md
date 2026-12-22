@@ -77,6 +77,13 @@ again; a start cut short counted. The way back, the crash check, the limit
 and the version check were each taken out and seen to fail. `install.sh` and
 the restart itself are checked by hand on a tablet.
 
+### The tablet stays awake for as long as it must
+
+`infrastructure/awake` runs on a clock of the test's own: a hold is renewed
+before it runs out, overlapping holds end with the last one and a tablet that
+cannot be asked is said once in the log. That the tablet then stays awake was
+measured on it.
+
 ### The adapters read the real formats
 
 `infrastructure/markup` reads the text a reader sees (links kept in their
