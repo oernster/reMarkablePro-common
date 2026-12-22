@@ -70,11 +70,24 @@ type parsed struct {
 // Article reads t's article. A title the wiki does not
 // have and a page with no words are reading.ErrNoArticle.
 func (s Source) Article(ctx context.Context, t article.Topic) (article.Article, error) {
+	return s.read(ctx, t, url.Values{"page": {t.Title}, "redirects": {"1"}})
+}
+
+// At reads t's article as it stood at a revision, whatever it has become
+// since.
+func (s Source) At(ctx context.Context, t article.Topic, revision int64) (article.Article, error) {
+	return s.read(ctx, t, url.Values{"oldid": {strconv.FormatInt(revision, 10)}})
+}
+
+// read reads the page which names.
+func (s Source) read(ctx context.Context, t article.Topic, which url.Values) (article.Article, error) {
+	which.Set("action", "parse")
+	which.Set("prop", "text|revid|properties")
+	for _, leftOut := range []string{"disableeditsection", "disablelimitreport", "disabletoc"} {
+		which.Set(leftOut, "1")
+	}
 	var got parsed
-	if err := s.ask(ctx, url.Values{
-		"action": {"parse"}, "page": {t.Title}, "redirects": {"1"}, "prop": {"text|revid|properties"},
-		"disableeditsection": {"1"}, "disablelimitreport": {"1"}, "disabletoc": {"1"},
-	}, &got); err != nil {
+	if err := s.ask(ctx, which, &got); err != nil {
 		return article.Article{}, err
 	}
 	if got.Error.Code != "" {

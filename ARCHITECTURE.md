@@ -24,6 +24,8 @@ domain/news               Feed (with its publisher), Same and its checks, Headli
 domain/freshness          when data has grown stale: StaleAfterCycles, Stale
 domain/text               FitWords, WrapWords, BreakWords (a word wider than its line, split)
 domain/choice             things turned on and off, kept as the names off; the last one on stays (Usable, Toggle, On)
+domain/letters            finding by letters: Fold (small letters, no accents), Find (by the start of any word),
+                          Entered (what typing makes of a line)
 domain/surface            the two layouts, Landscape and Portrait; Drag, a finger or pen from its touch to its lift
 domain/article            an encyclopaedia's article: Topic, its Parts and Pictures with their credits, Entry (its line
                           in a list); WithoutAside and Drawable, the words left out as it is shown
@@ -43,7 +45,7 @@ infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded 
 infrastructure/pace       an HTTP transport that parts requests to one host, waits out a short refusal and leaves a
                           longer one alone
 infrastructure/wikipedia  reading.Source: an article from one request for its words and one for its pictures, equations
-                          from their MathML; Survey checks many titles
+                          from their MathML; At reads one at a revision; Survey checks many titles
 infrastructure/library    reading.Library: the kept articles, a file each, with an index
 infrastructure/shelf      the four adapters above and below put together over one folder (Open)
 infrastructure/statefile  what an app remembers, one versioned JSON file; one that cannot be read is moved aside
@@ -63,11 +65,14 @@ ui/theme                  black, white, red and the other pure hues the panel sh
                           white with the higher contrast on a colour
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
                           Within draws a frame laid out for the whole image smaller, at a scale from an origin
-                          (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top); Has, whether
+                          (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top);
+                          Inside, the size that shows it whole; Centred, drawing about a box's middle; Has, whether
                           the fonts hold a letter; Over, more drawn on a frame already drawn
+ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/screens                the shared screens: geometry, painting, the loops
 ui/reader                 an open article: Loader reads its pictures beside an app's run loop, Article lays it out for
-                          each layout and turns its pages, Page draws one
+                          each layout and turns its pages, Page draws one; Fetcher fetches the one asked for beside the
+                          run loop, giving up the one before
 archtest                  the structural guards, for this module and the apps
 testkit                   a test HTTP server recording what it was asked; Golden, a frame checked
                           against its golden image (-update redraws it); Screen, a fake screen that
@@ -88,6 +93,8 @@ tests/structural          runs the guards over this tree
 | `MenuControl`, `MenuHit` | the three bars of the corner menu button; a tap within `MenuMargin` of them is on it |
 | `BannerLogo`, `BannerLine`, `Solid` | where an app's logo sits beside its banner or masthead: as tall as the text as drawn (measured from the strings' own ink with the canvas's `StyledInk`), as wide as the logo's shape; `Solid` trims a logo to the part at least half opaque, kept on `About.Mark` |
 | `Foot`, `Painter.FootCells` | the row of controls along a page's foot, each a sign beside its label, spread evenly; the one in use marked |
+| `Button`, `ButtonOn`, `Boxed`, `Arrow` | a labelled button, the same filled in while it is chosen, its box alone, an arrow to another page, grey when it leads nowhere |
+| `Lines`, `Wrapped`, `HouseSign`, `GlassSign` | words wrapped into a place; the signs of Home and Find |
 | `Geometry.Paged`, `Pages`, `OnPage` | a story's areas moved to sit above such a foot; which rows of a list are on which page |
 | `IconSize` | the side of an app's AppLoad launcher icon, 512 px as AppLoad's own apps |
 | `About`, `Info`, `Files`, `NewInfo`, `LicenceView` | an app's About screen (its name from its AppLoad manifest, its logo, its version from its embedded `VERSION` file, the author, the copyright and `Credits`, the open source projects every build ships, each with the licence read from its own file, then the sources an app names in `Files.Credits`) and its licence read page by page like a story, with the address it is published at on the date line |
@@ -107,9 +114,9 @@ from the top 100 pixels for itself.
 
 ### 2.3 Reading Wikipedia
 
-`shelf.Open` hands an app everything `reading.Stock` needs, so CurioVault and
-ChronoAtlas fetch, keep and show an article by the same code. The wording around
-it, such as what a page says with the network off, stays with each app.
+`shelf.Open` hands an app everything `reading.Stock` needs, so CurioVault,
+ChronoAtlas and WildFolio fetch, keep and show an article by the same code. The
+wording around it stays with each app.
 
 ### 2.4 Following the tablet's turn
 
@@ -130,7 +137,7 @@ one measured on the tablet (2026-12-21).
 | Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |
 | Build and deploy | `build-app.ps1` and `deploy-app.ps1` here (with `.sh` twins for Linux and macOS), each app's `build.ps1` and `deploy.ps1` (and `.sh` twins) a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
 | AppLoad after a restart | `autostart/start.sh`, a service of its own that starts xovi when `/home` is mounted, watches the interface and puts the stock one back after a crash | starting it from the triple press's service; xovi loaded from the interface's first start | its service restarts itself, which would start xovi again; `/home`, which holds xovi, is still locked when the interface first starts (measured) |
-| Starting an app | `infrastructure/launch`, used by CurioVault and ChronoAtlas | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
+| Starting an app | `infrastructure/launch`, used by CurioVault, ChronoAtlas and WildFolio | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 

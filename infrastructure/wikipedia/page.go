@@ -209,9 +209,13 @@ func (p *page) collect(b *strings.Builder, n *html.Node) {
 	case n.Type != html.ElementNode, skipped(n), isList(n):
 		return
 	case markup.HasClass(n, "sr-only"):
-		// Read out by a browser only, bar the stroke of a fraction.
-		if s := strings.TrimSpace(textOf(n)); s == "/" {
+		// Read out by a browser only, bar the stroke of a fraction and the plus
+		// between a whole number and one: 1 1/2, never 11/2.
+		switch s := strings.TrimSpace(textOf(n)); s {
+		case "/":
 			b.WriteString(s)
+		case "+":
+			b.WriteByte(' ')
 		}
 		return
 	case markup.HasClass(n, "mwe-math-element"):

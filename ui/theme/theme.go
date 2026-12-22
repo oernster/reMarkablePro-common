@@ -22,6 +22,9 @@ var (
 	Purple = color.RGBA{0x80, 0x00, 0xff, 0xff}
 )
 
+// Idle is a button that does nothing now.
+var Idle = color.RGBA{0xaa, 0xaa, 0xaa, 0xff}
+
 // Stale marks something out of date, such as a story shown from its summary
 // while its full text is read.
 var Stale = Red

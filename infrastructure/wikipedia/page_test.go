@@ -83,8 +83,9 @@ func TestPicturesAndTheirCaptions(t *testing.T) {
 func TestRaisedAndLoweredText(t *testing.T) {
 	t.Parallel()
 	reads(t, `<p>10<sup>−4</sup> m<sup>2</sup>, x<sup>a</sup>, y<sup>ab</sup>, the 19<sup>th</sup>, H<sub>2</sub>O, T<sub>max</sub>, z<sup> </sup>,
-<span class="frac"><span class="num">1</span>⁄<span class="den">2</span></span>, <span class="sfrac"><span class="num">3</span><span class="sr-only">/</span><span class="den">4</span></span><span class="sr-only">read out</span></p>`,
-		"10⁻⁴ m², x^a, y^(ab), the 19th, H₂O, T_(max), z, 1⁄2, 3/4")
+<span class="frac"><span class="num">1</span>⁄<span class="den">2</span></span>, <span class="sfrac"><span class="num">3</span><span class="sr-only">/</span><span class="den">4</span></span><span class="sr-only">read out</span>,
+<span class="frac">1<span class="sr-only">+</span><span class="num">1</span>⁄<span class="den">2</span></span></p>`,
+		"10⁻⁴ m², x^a, y^(ab), the 19th, H₂O, T_(max), z, 1⁄2, 3/4, 1 1⁄2")
 }
 
 func math(t *testing.T, inner string) (string, bool) {

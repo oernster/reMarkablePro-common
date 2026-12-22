@@ -1,8 +1,8 @@
 # reMarkablePro-common
 
 The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
-(`InkBoard`), the newspaper (`Inkquirer`), the encyclopaedia (`CurioVault`)
-and the historical atlas (`ChronoAtlas`). One copy of the news feeds, the story
+(`InkBoard`), the newspaper (`Inkquirer`), the encyclopaedia (`CurioVault`),
+the historical atlas (`ChronoAtlas`) and the field guide (`WildFolio`). One copy of the news feeds, the story
 and article readers, the screen client and the shared screens, so the apps
 cannot drift apart.
 

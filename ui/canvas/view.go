@@ -27,6 +27,12 @@ func (c Canvas) Within(scale float64, origin image.Point) Canvas {
 	return c
 }
 
+// Centred is c drawing about the centre of r, a square of side span fitting
+// it.
+func (c Canvas) Centred(r image.Rectangle, span float64) Canvas {
+	return c.Within(float64(min(r.Dx(), r.Dy()))/span, r.Min.Add(image.Pt(r.Dx()/2, r.Dy()/2)))
+}
+
 func (v view) k() float64 {
 	if v.scale == 0 {
 		return 1

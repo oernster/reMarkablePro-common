@@ -13,6 +13,18 @@ import (
 // the top when a picture is cut about its centre.
 const middle = 50
 
+// Inside is the largest size of size's shape that fits room, so a picture is
+// shown whole: Fit cuts nothing off one given it. An empty size stays empty.
+func Inside(size, room image.Point) image.Point {
+	if size.X <= 0 || size.Y <= 0 {
+		return image.Point{}
+	}
+	if size.X*room.Y > size.Y*room.X {
+		return image.Pt(room.X, max(1, room.X*size.Y/size.X))
+	}
+	return image.Pt(max(1, room.Y*size.X/size.Y), room.Y)
+}
+
 // Fit is img cut to size's shape about its centre and scaled to size: a
 // picture filling its space on the page, as a newspaper crops one. An empty
 // picture gives a white one.

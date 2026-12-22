@@ -31,7 +31,7 @@ func (w *wiki) source(t *testing.T, log *logLines) Source {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		w.asked = append(w.asked, q.Get("page")+q.Get("titles"))
+		w.asked = append(w.asked, q.Get("page")+q.Get("oldid")+q.Get("titles"))
 		body := w.page
 		switch q.Get("prop") {
 		case "imageinfo":
@@ -59,6 +59,16 @@ const (
 	pageForm = `{"parse":{"title":"%s","revid":7,"text":"%s","properties":{"wikibase-shortdesc":"Measuring device","page_image_free":"Main_one.jpg"}}}`
 	pageText = `<p>Words <span class='mwe-math-element'><img></span>.</p><figure><a href='/wiki/File:In_text.png' class='mw-file-description'></a><figcaption>Seen</figcaption></figure><figure><a href='/wiki/File:Fair_use.png' class='mw-file-description'></a></figure>`
 )
+
+// An article is read at a revision by that alone.
+func TestAnArticleIsReadAtARevision(t *testing.T) {
+	t.Parallel()
+	w := &wiki{page: fmt.Sprintf(pageForm, "Sample", "<p>Words</p>"), files: `{"query":{"pages":[]}}`}
+	a, err := w.source(t, &logLines{}).At(context.Background(), article.Topic{Title: "Sample device"}, 7)
+	if err != nil || a.Revision != 7 || a.Opening() != "Words" || w.asked[0] != "7" {
+		t.Errorf("%+v, %v, asked for %q", a, err, w.asked)
+	}
+}
 
 // An article with its revision, its address and its pictures'
 // credits; a picture not free is left out.
