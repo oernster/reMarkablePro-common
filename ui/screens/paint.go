@@ -27,6 +27,16 @@ const (
 	choiceTextDrop = 22
 )
 
+// The fault screen: its title's baseline, then its detail, wrapped.
+const (
+	faultTitleY = 600
+	faultPx     = 64
+	faultTextPx = 52
+	faultStep   = 62
+	faultLines  = 6
+	faultMargin = 40
+)
+
 // Painter draws the shared screens in one layout's geometry.
 type Painter struct {
 	g     Geometry
@@ -71,5 +81,20 @@ func (p *Painter) Choices(title string, labels []string, marked int) *image.RGBA
 		c.Panel(b, Radius, edge, nil, theme.Black)
 		c.Text(label, b.Min.X+b.Dx()/2, b.Min.Y+b.Dy()/2+choiceTextDrop, px, true, theme.Black, canvas.Middle)
 	}
+	return c.Img
+}
+
+// Fault draws a screen that states a problem in words, so a failure is never
+// a blank or frozen page. The corner menu's button stays, in menu, so the app
+// can be closed.
+func (p *Painter) Fault(title, detail string, menu image.Rectangle) *image.RGBA {
+	c := p.frame()
+	mid := p.g.Width / 2
+	c.Text(title, mid, faultTitleY, faultPx, true, theme.Black, canvas.Middle)
+	lines := text.WrapWords(detail, c.Fits(p.g.Width-2*faultMargin, faultTextPx, false), faultLines)
+	for i, line := range lines {
+		c.Text(line, mid, faultTitleY+(i+2)*faultStep, faultTextPx, false, theme.Black, canvas.Middle)
+	}
+	MenuControl(c, menu)
 	return c.Img
 }

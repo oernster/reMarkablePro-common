@@ -22,7 +22,8 @@ Module path `remarkablepro-common`.
 ```
 domain/news               Feed (with its publisher), Same and its checks, Headline, NewestFirst(By), IsWebLink
 domain/freshness          when data has grown stale: StaleAfterCycles, Stale
-domain/text               FitWords, WrapWords
+domain/text               FitWords, WrapWords, BreakWords (a word wider than its line, split)
+domain/choice             things turned on and off, kept as the names off; the last one on stays (Usable, Toggle, On)
 domain/surface            the two layouts, Landscape and Portrait
 application/logging       the Logger port
 application/stamp         how dates and times are written; the update line, Updated
@@ -35,16 +36,21 @@ infrastructure/feeds      the RSS parser (Fetch; FetchChannel with the feed's ti
 infrastructure/article    story.Source: a story's paragraphs and pictures from its page
 infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded within Limits, the
                           Standard ones or an app's own
+infrastructure/kept       pictures fetched once and kept in a folder as sent (Pictures); Prune removes those no
+                          longer wanted
 infrastructure/atomic     a file written whole or not at all
 infrastructure/jsonkey    top-level keys of a JSON settings file rewritten in one write, the rest kept (Set, SetAll)
-infrastructure/webjson    a web service asked for JSON: body capped, status checked, a 404 told apart (Get)
+infrastructure/webjson    a web service asked for JSON: body capped, status checked, a 404 told apart (Get; GetWithin for
+                          longer answers)
 infrastructure/qtfb       the AppLoad qtfb screen client
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
-ui/theme                  black, white and red
+ui/theme                  black, white, red and the other pure hues the panel shows vivid; On, the black or
+                          white with the higher contrast on a colour
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
                           Within draws a frame laid out for the whole image smaller, at a scale from an origin
-                          (bold, italic), the fonts embedded
+                          (bold, italic), the fonts embedded; Fit, a picture cropped to its space; Has, whether
+                          the fonts hold a letter; Over, more drawn on a frame already drawn
 ui/screens                the shared screens: geometry, painting, the loops
 archtest                  the structural guards, for this module and the apps
 testkit                   a test HTTP server recording what it was asked; Golden, a frame checked
@@ -59,7 +65,8 @@ tests/structural          runs the guards over this tree
 | `Geometry`, `For` | where the menu buttons, choice buttons and story areas sit in a layout, for a menu of any number of buttons; a list of more than `ChoiceSlots` (8) takes the dense grid, a column more, shorter rows and labels at `ChoiceDensePx`, up to `DenseSlots` (15) |
 | `Painter` | draws the menu, a choice screen, a toggle screen and a story page from labels the app gives, so each app keeps its own wording |
 | `Toggler`, `Toggles` | a toggle screen: a choice screen whose choices are each on or off, a box filled with a tick when on, then Back and a note in red beneath; an app that shows one gives a `Toggler`, so the others need not draw it |
-| story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past two moving the page under it down |
+| story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past the geometry's `StoryTitleLines` moving the page under it down; a heading kept with what follows it; a picture on its way keeping its place (`Block.Size`). `LayStory` lays a story out once, `LaidStory` draws a page of it and `StoryLayout.Holds` says which page shows a picture |
+| `Painter.Fault`, `Painter.PageBar` | a screen that says what went wrong in words, the menu button on it; Back, Previous, Next and the page count, for an app's own paged screens |
 | `MenuControl`, `MenuHit` | the three bars of the corner menu button; a tap within `MenuMargin` of them is on it |
 | `BannerLogo`, `BannerLine`, `Solid` | where an app's logo sits beside its banner or masthead: as tall as the text as drawn (measured from the strings' own ink with the canvas's `StyledInk`), as wide as the logo's shape; `Solid` trims a logo to the part at least half opaque, kept on `About.Mark` |
 | `IconSize` | the side of an app's AppLoad launcher icon, 512 px as AppLoad's own apps |

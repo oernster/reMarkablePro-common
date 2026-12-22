@@ -96,8 +96,8 @@ func (f *Fonts) face(size int, style Style) font.Face {
 	if err != nil {
 		panic(err)
 	}
-	f.faces[key] = fc
-	return fc
+	f.faces[key] = remember(fc)
+	return f.faces[key]
 }
 
 // Anchor positions text horizontally against its x coordinate.

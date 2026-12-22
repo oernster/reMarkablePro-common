@@ -1,0 +1,80 @@
+package canvas
+
+import (
+	"image"
+	"image/color"
+	"testing"
+
+	"golang.org/x/image/font"
+)
+
+func fontsFor(t *testing.T) *Fonts {
+	t.Helper()
+	f, err := NewFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+// A remembered width is the font's own, asked once or many times.
+func TestARememberedWidthIsTheFontsOwn(t *testing.T) {
+	t.Parallel()
+	f := fontsFor(t)
+	kept := f.face(52, SerifBold).(measured)
+	for range 2 {
+		for _, s := range []string{"AVAST Tower Yo", "Göbekli Tepe", "x² ≤ 4"} {
+			if got, want := font.MeasureString(kept, s), font.MeasureString(kept.Face, s); got != want {
+				t.Errorf("%q measures %v, the font says %v", s, got, want)
+			}
+		}
+	}
+	if len(kept.widths) == 0 || len(kept.kerns) == 0 {
+		t.Error("nothing was remembered")
+	}
+}
+
+func TestAFontSaysWhichLettersItHas(t *testing.T) {
+	t.Parallel()
+	f := fontsFor(t)
+	for r, want := range map[rune]bool{'A': true, 'é': true, 'Δ': true, '漢': false, 'अ': false} {
+		if got := f.Has(r, Sans, SansBold, SerifBold, SerifItalic); got != want {
+			t.Errorf("%c: has %v, want %v", r, got, want)
+		}
+	}
+}
+
+func TestDrawingOverAFrameKeepsWhatIsThere(t *testing.T) {
+	t.Parallel()
+	red := color.RGBA{0xff, 0, 0, 0xff}
+	c := NewWhite(fontsFor(t), 20, 20)
+	c.Fill(image.Rect(0, 0, 10, 10), red)
+	Over(c.fonts, c.Img).Fill(image.Rect(10, 10, 20, 20), color.Black)
+	if c.Img.RGBAAt(5, 5) != red || c.Img.RGBAAt(15, 15) != (color.RGBA{0, 0, 0, 0xff}) {
+		t.Error("the frame was not drawn over in place")
+	}
+}
+
+// A picture is cut to its space's shape about its centre: a picture four
+// columns wide fitted to a square keeps its two middle columns.
+func TestAPictureIsCroppedAboutItsCentre(t *testing.T) {
+	t.Parallel()
+	cols := []color.RGBA{{255, 0, 0, 255}, {0, 255, 0, 255}, {0, 0, 255, 255}, {255, 255, 0, 255}}
+	wide := image.NewRGBA(image.Rect(0, 0, 400, 100))
+	for x := range 400 {
+		for y := range 100 {
+			wide.Set(x, y, cols[x/100])
+		}
+	}
+	got := Fit(wide, image.Pt(100, 100))
+	if l, r := got.RGBAAt(5, 50), got.RGBAAt(94, 50); l.G < 200 || r.B < 200 {
+		t.Errorf("kept %v at the left and %v at the right", l, r)
+	}
+	tall := Fit(image.NewRGBA(image.Rect(0, 0, 100, 400)), image.Pt(200, 100))
+	if tall.Rect.Size() != image.Pt(200, 100) {
+		t.Errorf("a tall picture fitted to %v", tall.Rect)
+	}
+	if blank := Fit(image.NewRGBA(image.Rectangle{}), image.Pt(10, 10)); blank.RGBAAt(5, 5) != (color.RGBA{255, 255, 255, 255}) {
+		t.Error("an empty picture was not white")
+	}
+}

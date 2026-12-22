@@ -27,8 +27,14 @@ var (
 // Get asks address for JSON, sending header (which may be nil); it decodes
 // the answer into into. Every error names service: a 404 wraps ErrNotFound,
 // another status than 200 names it, an answer that does not decode wraps
-// ErrMalformed.
+// ErrMalformed. The answer is read up to MaxBody.
 func Get(ctx context.Context, client *http.Client, service, address string, header http.Header, into any) error {
+	return GetWithin(ctx, client, service, address, header, MaxBody, into)
+}
+
+// GetWithin is Get for a service whose answers run past MaxBody: at most most
+// bytes are read.
+func GetWithin(ctx context.Context, client *http.Client, service, address string, header http.Header, most int64, into any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		return fmt.Errorf("%s: %w", service, err)
@@ -50,7 +56,7 @@ func Get(ctx context.Context, client *http.Client, service, address string, head
 	default:
 		return fmt.Errorf("%s: HTTP %d", service, resp.StatusCode)
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, MaxBody)).Decode(into); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, most)).Decode(into); err != nil {
 		return fmt.Errorf("%s: %w: %v", service, ErrMalformed, err)
 	}
 	return nil

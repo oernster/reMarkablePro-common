@@ -11,6 +11,17 @@ var (
 	Red   = color.RGBA{0xff, 0x00, 0x00, 0xff}
 )
 
+// The other pure hues, which with Red are the ones a colour probe showed
+// vivid and distinct on the panel; darker or muted shades read as grey on it.
+var (
+	Orange = color.RGBA{0xff, 0x80, 0x00, 0xff}
+	Yellow = color.RGBA{0xff, 0xff, 0x00, 0xff}
+	Green  = color.RGBA{0x00, 0xff, 0x00, 0xff}
+	Cyan   = color.RGBA{0x00, 0xff, 0xff, 0xff}
+	Blue   = color.RGBA{0x00, 0x00, 0xff, 0xff}
+	Purple = color.RGBA{0x80, 0x00, 0xff, 0xff}
+)
+
 // Stale marks something out of date, such as a story shown from its summary
 // while its full text is read.
 var Stale = Red

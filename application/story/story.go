@@ -42,13 +42,26 @@ type Pictures interface {
 // passes its own conversion, so the zone changes in one place only.
 type Local func(time.Time) time.Time
 
-// Block is one piece of a story page's body: a paragraph (Text), else a
-// picture with its caption. Picture is nil for a paragraph and for a picture
-// that could not be had, which shows its caption alone.
+// Block is one piece of a story page's body: a paragraph (Text), which
+// Heading sets as a heading, else a picture with its caption. Picture is nil
+// for a paragraph and for a picture that could not be had, which shows its
+// caption alone; one given a Size keeps that place on the page, so
+// one still being fetched can be drawn once it is there.
 type Block struct {
 	Text    string
+	Heading bool
 	Picture image.Image
+	Size    image.Point
 	Caption string
+}
+
+// PictureSize is the block's Size, else its picture's own;
+// none for a block without one.
+func (b Block) PictureSize() image.Point {
+	if b.Picture != nil && b.Size == (image.Point{}) {
+		return b.Picture.Bounds().Size()
+	}
+	return b.Size
 }
 
 // View is one story's page, already worded. Note is empty when the full text

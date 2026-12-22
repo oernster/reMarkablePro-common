@@ -49,3 +49,17 @@ func TestWrapWordsFillsLinesThenEllipsises(t *testing.T) {
 		}
 	}
 }
+
+// A word longer than a line is cut into pieces; everything else is as it was.
+func TestAWordTooLongForALineIsCut(t *testing.T) {
+	t.Parallel()
+	fits := func(s string) bool { return len([]rune(s)) <= 4 }
+	for in, want := range map[string]string{"a  word": "a  word", "see abcdefghij now": "see abcd efgh ij now", "": ""} {
+		if got := BreakWords(in, fits); got != want {
+			t.Errorf("%q gave %q, want %q", in, got, want)
+		}
+	}
+	if got := BreakWords("ab", func(string) bool { return false }); got != "a b" {
+		t.Errorf("letters too wide gave %q", got)
+	}
+}

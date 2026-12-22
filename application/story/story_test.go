@@ -212,3 +212,23 @@ func TestWaitingShowsTheSummaryAndSaysSo(t *testing.T) {
 		t.Fatalf("a bare headline gave %+v", bare)
 	}
 }
+
+// A block's Size is the place it keeps on the page, whatever its picture's
+// own; with neither it has none.
+func TestABlocksPictureSize(t *testing.T) {
+	t.Parallel()
+	pic, place := image.NewRGBA(image.Rect(0, 0, 4, 3)), image.Pt(40, 30)
+	for name, c := range map[string]struct {
+		block Block
+		want  image.Point
+	}{
+		"placed and here":    {Block{Picture: pic, Size: place}, place},
+		"placed, on its way": {Block{Size: place}, place},
+		"here":               {Block{Picture: pic}, image.Pt(4, 3)},
+		"a paragraph":        {Block{Text: "Words."}, image.Point{}},
+	} {
+		if got := c.block.PictureSize(); got != c.want {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
+	}
+}

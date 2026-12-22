@@ -49,7 +49,9 @@ passed.
 
 `domain/news` checks a feed's name and address, newest-first ordering and
 which links are web links; `domain/text` checks cutting at a word with an
-ellipsis and wrapping.
+ellipsis, wrapping and splitting a word wider than its line; `domain/choice`
+checks that the last thing on stays on and that a saved name no longer
+listed is dropped.
 
 ### The use cases hold under failure
 

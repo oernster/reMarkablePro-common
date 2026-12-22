@@ -37,6 +37,9 @@ type Geometry struct {
 	// Story page areas. StoryPageCount holds "Page n of m", between Previous
 	// and Next or beside them.
 	StoryBody, StoryBack, StoryPrev, StoryNext, StoryPageCount image.Rectangle
+	// StoryTitleLines is how many lines of headline the areas leave room for;
+	// a longer one moves everything under it down.
+	StoryTitleLines int
 
 	// The About screen's logo (a square under the app's name) and its Back.
 	AboutLogo, AboutBack image.Rectangle
@@ -124,8 +127,9 @@ func landscape(menuButtons int) Geometry {
 	const storyBarTop = 1420
 	g := Geometry{
 		Layout: surface.Landscape, Width: LongSide, Height: ShortSide,
-		choice: choiceGrid{columns: 2, w: 1000, h: 190, colGap: 40, rowGap: 40},
-		dense:  choiceGrid{columns: 3, w: 653, h: denseH, colGap: 40, rowGap: denseRowGap},
+		StoryTitleLines: storyTitleLines,
+		choice:          choiceGrid{columns: 2, w: 1000, h: 190, colGap: 40, rowGap: 40},
+		dense:           choiceGrid{columns: 3, w: 653, h: denseH, colGap: 40, rowGap: denseRowGap},
 	}
 	g.Menu = stack(g.Width, g.Height, menuButtons, menuButtonW, menuButtonH, menuButtonGap)
 	g.StoryBody = image.Rect(storyMargin, storyBodyTop, g.Width-storyMargin, storyBarTop-storyGap)
@@ -141,8 +145,9 @@ func portrait(menuButtons int) Geometry {
 	const margin = 24
 	g := Geometry{
 		Layout: surface.Portrait, Width: ShortSide, Height: LongSide,
-		choice: choiceGrid{columns: 1, w: 1000, h: 160, rowGap: 30},
-		dense:  choiceGrid{columns: 2, w: 740, h: denseH, colGap: 40, rowGap: denseRowGap},
+		StoryTitleLines: storyTitleLines,
+		choice:          choiceGrid{columns: 1, w: 1000, h: 160, rowGap: 30},
+		dense:           choiceGrid{columns: 2, w: 740, h: denseH, colGap: 40, rowGap: denseRowGap},
 	}
 	g.Menu = stack(g.Width, g.Height, menuButtons, menuButtonW, menuButtonH, menuButtonGap)
 	// Back sits beneath Previous, the page count and Next, since the three

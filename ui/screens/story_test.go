@@ -36,7 +36,7 @@ func pictureOf(w, h int, caption string) story.Block {
 // height is how far down the body an item reaches.
 func height(it storyItem) int {
 	switch {
-	case it.picture != nil:
+	case !it.box.Empty():
 		return it.y + it.box.Dy()
 	case it.caption:
 		return it.y + captionLineH()
@@ -59,14 +59,14 @@ func TestPicturesFitTheirPageWholeAndInPlace(t *testing.T) {
 				if it.y < 0 || height(it) > body.Dy() {
 					t.Errorf("%s page %d: item %d runs from %d to %d, outside the body's %d", l, n, i, it.y, height(it), body.Dy())
 				}
-				if it.picture == nil {
+				if it.box.Empty() {
 					continue
 				}
 				pictures++
 				if it.box.Min.X < body.Min.X || it.box.Max.X > body.Max.X || (body.Min.X+body.Max.X)/2-(it.box.Min.X+it.box.Max.X)/2 > 1 {
 					t.Errorf("%s: picture %v not centred inside the body %v", l, it.box, body)
 				}
-				src := it.picture.Bounds()
+				src := v.Body[it.block].Picture.Bounds()
 				if it.box.Dx() != body.Dx() && height(it) < body.Dy()-captionLines*captionLineH()-storyGap {
 					t.Errorf("%s: picture %v neither fills the width nor reaches its room", l, it.box)
 				}
@@ -108,7 +108,7 @@ func TestAPictureThatCouldNotBeHadLeavesItsCaption(t *testing.T) {
 		page := p.storyLayout(v)[0]
 		var got []string
 		for _, it := range page {
-			if it.picture != nil {
+			if !it.box.Empty() {
 				t.Errorf("%s: a picture drawn with none to draw", l)
 			}
 			got = append(got, it.line)
@@ -130,7 +130,7 @@ func TestAnEmptyPictureIsSkippedAndAnEmptyStoryHasOnePage(t *testing.T) {
 			t.Errorf("%s: an empty story has %d pages", l, n)
 		}
 		page := p.storyLayout(story.View{Body: []story.Block{pictureOf(0, 0, "Zero")}})[0]
-		if len(page) != 1 || page[0].picture != nil || page[0].y != 0 {
+		if len(page) != 1 || !page[0].box.Empty() || page[0].y != 0 {
 			t.Errorf("%s: a picture with no pixels gave %+v", l, page)
 		}
 	}
