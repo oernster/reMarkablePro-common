@@ -3,3 +3,6 @@
 
 # So does a unit file: the tablet's systemd reads it as it is copied.
 *.service text eol=lf
+
+# So does Go source: the gate's gofmt check refuses any other.
+*.go text eol=lf
