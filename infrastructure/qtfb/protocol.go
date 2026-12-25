@@ -32,6 +32,8 @@ const (
 	// The quickest of AppLoad's five, for ink that follows the pen (chosen by
 	// eye on the tablet).
 	refreshQuick = 0
+	// A full refresh clears what the quick mode leaves behind.
+	msgFullRefresh = 6
 
 	updateAll    = 0
 	updatePart   = 1
@@ -114,9 +116,14 @@ func encodeMode(quick bool) []byte {
 	return m
 }
 
-func encodeTerminate() []byte {
+func encodeTerminate() []byte { return encodeBare(msgTerminate) }
+
+func encodeRefresh() []byte { return encodeBare(msgFullRefresh) }
+
+// encodeBare is a message that is only its kind.
+func encodeBare(kind byte) []byte {
 	m := make([]byte, clientMessage)
-	m[0] = msgTerminate
+	m[0] = kind
 	return m
 }
 

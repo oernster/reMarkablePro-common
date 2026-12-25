@@ -69,6 +69,30 @@ func TestFingersAreCountedAndARestingHandIsNot(t *testing.T) {
 	}
 }
 
+// A hand at rest, a lift never told and a hand the pen was beside each leave a
+// later finger free to tap.
+func TestNothingBlocksALaterFinger(t *testing.T) {
+	t.Parallel()
+	const hand, finger = 1, 2
+	start := time.Unix(1, 0)
+	at := func(ms int) time.Time { return start.Add(time.Duration(ms) * time.Millisecond) }
+	on := func(id uint32, down bool) touch { return touch{contact: contact{id: id}, down: down} }
+	for name, pen := range map[string]bool{"at rest": false, "beside the pen": true} {
+		var f fingers
+		f.take(on(hand, true), at(1000))
+		if pen {
+			f.penned(at(1100))
+		}
+		f.take(on(finger, true), at(2000))
+		if n, _ := f.take(on(finger, false), at(2100)); n != 1 {
+			t.Errorf("%s: a finger tapped with %d", name, n)
+		}
+		if n, _ := f.take(on(hand, false), at(2200)); n != 0 {
+			t.Errorf("%s: the hand lifting tapped with %d", name, n)
+		}
+	}
+}
+
 // A part packed is the same as the whole packed, under every turn.
 func TestAPartIsPackedAsTheWholeIs(t *testing.T) {
 	t.Parallel()

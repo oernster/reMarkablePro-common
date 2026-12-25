@@ -118,7 +118,8 @@ from the top 100 pixels for itself.
 
 An app that is written on calls `Write(true)`. The pen's movements then go to
 `Pens()`; a finger still taps, while two or three together go to `Hands()`. Taps by a
-hand that is writing are left out, as they are while the pen is near its last touch.
+hand that is writing are left out: a touch just after the pen moved or while it does. A
+hand at rest or a lift AppLoad never told of does not stand in the way of a later finger.
 
 AppLoad gives every movement the same pressure (measured), so `Held` takes a function
 that answers the marker's own. `marker.Marker` reads it beside the interface, which
@@ -126,7 +127,9 @@ keeps the device open too. If it cannot be read, then `Nib` answers a plain one.
 
 `ShowPart` packs and shows only part of a frame. `Quick(true)` asks for the ultra fast
 mode, in which ink keeps up with the pen. AppLoad stops reading for a second after a
-change of mode (measured), so an app changes it only as it opens or leaves a page.
+change of mode (measured), so an app changes it only as it opens or leaves a page. The
+fast mode leaves marks where ink was taken away; `Refresh` clears the whole screen of
+them, best asked for once the pen has rested.
 
 ### 2.4 Reading Wikipedia
 

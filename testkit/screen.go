@@ -41,6 +41,7 @@ type Screen struct {
 	hands  chan int
 	parts  []image.Rectangle
 	quick  bool
+	cleans int
 	writes bool
 	turns  chan struct{}
 	closed chan struct{}
@@ -129,6 +130,20 @@ func (s *Screen) Quick(on bool) error {
 	defer s.mu.Unlock()
 	s.quick = on
 	return nil
+}
+
+// Refresh counts the full refreshes asked for; Refreshes is how many were.
+func (s *Screen) Refresh() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cleans++
+	return nil
+}
+
+func (s *Screen) Refreshes() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cleans
 }
 
 func (s *Screen) Write(on bool) {

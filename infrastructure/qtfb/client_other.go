@@ -28,6 +28,9 @@ func (*Screen) ShowPart(*image.RGBA, image.Rectangle) error { return ErrUnsuppor
 // Quick always fails off Linux.
 func (*Screen) Quick(bool) error { return ErrUnsupported }
 
+// Refresh always fails off Linux.
+func (*Screen) Refresh() error { return ErrUnsupported }
+
 // Write does nothing off Linux.
 func (*Screen) Write(bool) {}
 
