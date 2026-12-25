@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	"sync"
+	"time"
 
 	"golang.org/x/sys/unix"
 
@@ -20,6 +21,9 @@ const (
 	shmPathFormat = "/dev/shm/qtfb_%d"
 	tapQueue      = 8
 	dragQueue     = 1
+	// penQueue holds some ten seconds of the pen's movements, so a slow redraw
+	// loses none.
+	penQueue = 4096
 )
 
 // Screen is a connected qtfb window.
@@ -33,6 +37,10 @@ type Screen struct {
 	taps   chan image.Point
 	drags  chan surface.Drag
 	least  int // how far a drag moves; none are told apart at 0
+	pens   chan surface.Pen
+	hands  chan int
+	nib    func() surface.Nib
+	writes bool // the pen writes rather than taps
 	turns  chan struct{}
 	closed chan struct{}
 	once   sync.Once
@@ -54,13 +62,14 @@ func Open(key int32, size image.Point, log logging.Logger) (*Screen, error) {
 		unix.Close(fd)
 		return nil, err
 	}
-	if err := send(fd, encodeContentMode()); err != nil {
+	if err := send(fd, encodeMode(false)); err != nil {
 		unix.Munmap(shm)
 		unix.Close(fd)
 		return nil, fmt.Errorf("qtfb refresh mode: %w", err)
 	}
 	s := &Screen{fd: fd, shm: shm, log: log, turn: TurnNone, size: size,
-		taps: make(chan image.Point, tapQueue), drags: make(chan surface.Drag, dragQueue), turns: make(chan struct{}, 1), closed: make(chan struct{})}
+		taps: make(chan image.Point, tapQueue), drags: make(chan surface.Drag, dragQueue), pens: make(chan surface.Pen, penQueue), hands: make(chan int, 1),
+		nib: func() surface.Nib { return surface.Plain }, turns: make(chan struct{}, 1), closed: make(chan struct{})}
 	go s.read()
 	return s, nil
 }
@@ -115,6 +124,51 @@ func (s *Screen) Show(frame *image.RGBA) error {
 	return send(s.fd, encodeUpdateAll())
 }
 
+// ShowPart shows again the part of a frame that changed since it was shown.
+func (s *Screen) ShowPart(frame *image.RGBA, part image.Rectangle) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	on, err := PackPart(s.shm, frame, part, s.size, s.turn)
+	if err != nil || on.Empty() {
+		return err
+	}
+	return send(s.fd, encodeUpdatePart(on))
+}
+
+// Quick asks for the refresh mode ink needs, else for the one colours do.
+// AppLoad reads nothing more from the app for a second after either.
+func (s *Screen) Quick(on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return send(s.fd, encodeMode(on))
+}
+
+// Write makes the pen write: its movements go to Pens, each with what nib says
+// of it, rather than tapping; two or three fingers tapping go to Hands. A hand
+// resting beside the pen then taps nothing.
+func (s *Screen) Write(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.writes = on
+	for range len(s.pens) {
+		<-s.pens
+	}
+}
+
+// Held says what tells of the pen beside AppLoad.
+func (s *Screen) Held(nib func() surface.Nib) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.nib = nib
+}
+
+// Pens delivers every movement of the pen while it writes.
+func (s *Screen) Pens() <-chan surface.Pen { return s.pens }
+
+// Hands delivers how many fingers tapped together while the pen writes, when
+// there were more than one.
+func (s *Screen) Hands() <-chan int { return s.hands }
+
 // Layout is the layout frames must be drawn in now.
 func (s *Screen) Layout() surface.Layout {
 	s.mu.Lock()
@@ -164,6 +218,7 @@ func (s *Screen) read() {
 	}()
 	buf := make([]byte, serverMessage)
 	var hands strokes
+	var beside fingers
 	for {
 		n, _, err := unix.Recvfrom(s.fd, buf, 0)
 		if err == unix.EINTR {
@@ -196,10 +251,53 @@ func (s *Screen) read() {
 			s.log.Printf("qtfb: ignored message type %d", buf[0])
 			continue
 		}
+		s.mu.Lock()
+		writes := s.writes
+		s.mu.Unlock()
+		if phase, at, ok := decodePen(buf[:n]); ok && writes {
+			beside.penned(time.Now())
+			s.write(phase, at)
+			continue
+		}
 		if t, ok := decodeTouch(buf[:n]); ok {
+			if writes {
+				s.tapped(beside.take(t, time.Now()))
+				continue
+			}
 			if stroke, ended := hands.take(t); ended {
 				s.deliver(stroke)
 			}
+		}
+	}
+}
+
+// write hands over a movement of the pen. With the queue full a movement is
+// dropped; a touch or a lift waits, since a stroke without its end never stops.
+func (s *Screen) write(phase surface.Phase, at image.Point) {
+	s.mu.Lock()
+	p := surface.Pen{Phase: phase, At: ToFrame(at, s.size, s.turn), Nib: s.nib()}
+	s.mu.Unlock()
+	if phase == surface.Moved {
+		select {
+		case s.pens <- p:
+		default:
+		}
+		return
+	}
+	select {
+	case s.pens <- p:
+	case <-s.closed:
+	}
+}
+
+// tapped hands over fingers that tapped while the pen writes.
+func (s *Screen) tapped(n int, at image.Point) {
+	if n == 1 {
+		s.deliver(surface.Drag{From: at, To: at})
+	} else if n > 1 {
+		select {
+		case s.hands <- n:
+		default:
 		}
 	}
 }

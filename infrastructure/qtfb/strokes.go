@@ -43,7 +43,7 @@ func decodeTouch(b []byte) (touch, bool) {
 		return touch{}, false
 	}
 	t.id = binary.LittleEndian.Uint32(b[offInputDevID:offInputX])
-	t.at = image.Pt(int(int32(binary.LittleEndian.Uint32(b[offInputX:]))), int(int32(binary.LittleEndian.Uint32(b[offInputY:]))))
+	t.at = inputAt(b)
 	return t, true
 }
 

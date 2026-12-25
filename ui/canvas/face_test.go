@@ -34,6 +34,22 @@ func TestARememberedWidthIsTheFontsOwn(t *testing.T) {
 	}
 }
 
+// The tallest letters and the deepest stay within a line's height of the
+// baseline, which is what lets words off the image be left out.
+func TestNoLetterReachesPastItsLine(t *testing.T) {
+	t.Parallel()
+	f := fontsFor(t)
+	c := NewWhite(f, 1, 1)
+	for _, st := range []Style{Sans, SansBold, SerifBold, SerifItalic} {
+		for _, size := range []int{30, 52, 88} {
+			reach := f.face(size, st).Metrics().Height.Ceil()
+			if above, below := c.StyledInk("ẤÅǺŐgjpqy,()|Ģ", size, st); above >= reach || below >= reach {
+				t.Errorf("%v at %d px: letters reach %d up and %d down of %d", st, size, above, below, reach)
+			}
+		}
+	}
+}
+
 func TestAFontSaysWhichLettersItHas(t *testing.T) {
 	t.Parallel()
 	f := fontsFor(t)

@@ -173,7 +173,10 @@ of AppLoad's four rotation codes, where the frame's corners land, that taps
 map back to the frame pixel, that a frame of the wrong shape or an unknown
 code is refused, the RGB565 packing and that an init reply asking for an
 absurd amount of shared memory is refused. A lift is paired with its own
-touch, so a finger and a pen never make one drag between them.
+touch, so a finger and a pen never make one drag between them. A part of a frame
+packs to the same bytes as the whole does there, for each rotation; fingers tapping
+together are counted and a palm beside the pen is not. `infrastructure/marker` reads
+pressure, tilt and the eraser end from the device's own events.
 
 ### The shared screens fit and answer
 

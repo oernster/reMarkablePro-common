@@ -266,6 +266,10 @@ func reversed(pts [][2]float64) [][2]float64 {
 
 // Panel draws a rounded outline of the given width, filled when fill is set.
 func (c Canvas) Panel(r image.Rectangle, rad, width float64, fill, edge color.Color) {
+	if rad == 0 && c.v.k() == 1 {
+		c.square(r, int(width), fill, edge)
+		return
+	}
 	if fill != nil {
 		c.Polygon(RoundRectPoints(r, rad), fill)
 	}
@@ -276,8 +280,33 @@ func (c Canvas) Panel(r image.Rectangle, rad, width float64, fill, edge color.Co
 	})
 }
 
+// square is Panel with square corners on whole pixels, where there is no
+// curve to trace: filling took a fifth of the time on the tablet.
+func (c Canvas) square(r image.Rectangle, width int, fill, edge color.Color) {
+	paint := func(r image.Rectangle, col color.Color) {
+		draw.Draw(c.Img, c.v.rect(r), image.NewUniform(col), image.Point{}, draw.Over)
+	}
+	if fill != nil {
+		paint(r, fill)
+	}
+	in := r.Inset(width)
+	if in.Empty() {
+		paint(r, edge)
+		return
+	}
+	paint(image.Rect(r.Min.X, r.Min.Y, r.Max.X, in.Min.Y), edge)
+	paint(image.Rect(r.Min.X, in.Max.Y, r.Max.X, r.Max.Y), edge)
+	paint(image.Rect(r.Min.X, in.Min.Y, in.Min.X, in.Max.Y), edge)
+	paint(image.Rect(in.Max.X, in.Min.Y, r.Max.X, in.Max.Y), edge)
+}
+
 // Picture draws img scaled into r; the caller gives r img's shape. Bilinear
-// scaling smooths a picture drawn larger than it came.
+// scaling smooths a picture drawn larger than it came; one of r's own size is
+// copied as it is.
 func (c Canvas) Picture(img image.Image, r image.Rectangle) {
+	if at := c.v.rect(r); at.Size() == img.Bounds().Size() {
+		draw.Draw(c.Img, at, img, img.Bounds().Min, draw.Over)
+		return
+	}
 	xdraw.BiLinear.Scale(c.Img, c.v.rect(r), img, img.Bounds(), draw.Over, nil)
 }

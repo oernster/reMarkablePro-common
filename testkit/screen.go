@@ -15,6 +15,9 @@ const WaitLimit = 5 * time.Second
 // shownQueue is how many frames may be shown ahead of the test reading them.
 const shownQueue = 64
 
+// penQueue is how far the test's pen may run ahead of the app.
+const penQueue = 4096
+
 // Shown is a frame as the screen got it: what it was and the layout it was
 // drawn in, read off the frame's own shape. A test painter writes a frame's
 // kind into its pixels, so Kind says what was drawn.
@@ -34,6 +37,11 @@ type Screen struct {
 	layout surface.Layout
 	taps   chan image.Point
 	drags  chan surface.Drag
+	pens   chan surface.Pen
+	hands  chan int
+	parts  []image.Rectangle
+	quick  bool
+	writes bool
 	turns  chan struct{}
 	closed chan struct{}
 	notify chan struct{}
@@ -44,7 +52,8 @@ type Screen struct {
 
 // NewScreen is a screen held in layout l.
 func NewScreen(l surface.Layout) *Screen {
-	return &Screen{layout: l, taps: make(chan image.Point), drags: make(chan surface.Drag), turns: make(chan struct{}),
+	return &Screen{layout: l, taps: make(chan image.Point), drags: make(chan surface.Drag),
+		pens: make(chan surface.Pen, penQueue), hands: make(chan int), turns: make(chan struct{}),
 		closed: make(chan struct{}), notify: make(chan struct{}, shownQueue)}
 }
 
@@ -96,6 +105,63 @@ func (s *Screen) Drag(d surface.Drag) { s.drags <- d }
 
 // Drags are those made with Drag, however short.
 func (s *Screen) Drags(int) <-chan surface.Drag { return s.drags }
+
+// ShowPart records the part of a frame shown again.
+func (s *Screen) ShowPart(_ *image.RGBA, part image.Rectangle) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.parts = append(s.parts, part)
+	return s.ShowErr
+}
+
+// Parts are those shown again since it was last asked.
+func (s *Screen) Parts() []image.Rectangle {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := s.parts
+	s.parts = nil
+	return out
+}
+
+// Quick and Write note what the app asked for; Writing says both were.
+func (s *Screen) Quick(on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.quick = on
+	return nil
+}
+
+func (s *Screen) Write(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.writes = on
+}
+
+// Writing reports whether the pen writes and in the quick mode.
+func (s *Screen) Writing() (writes, quick bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.writes, s.quick
+}
+
+// Stroke is the pen drawn through places with nib.
+func (s *Screen) Stroke(nib surface.Nib, through ...image.Point) {
+	s.pens <- surface.Pen{Phase: surface.Down, At: through[0], Nib: nib}
+	for _, p := range through[1:] {
+		s.pens <- surface.Pen{Phase: surface.Moved, At: p, Nib: nib}
+	}
+	s.pens <- surface.Pen{Phase: surface.Up, At: through[len(through)-1], Nib: nib}
+}
+
+// Pen is one movement of the pen.
+func (s *Screen) Pen(p surface.Pen) { s.pens <- p }
+
+// Hand is n fingers tapping together; it waits until the app takes it.
+func (s *Screen) Hand(n int) { s.hands <- n }
+
+// Pens and Hands are what a run loop with a pen waits on.
+func (s *Screen) Pens() <-chan surface.Pen { return s.pens }
+func (s *Screen) Hands() <-chan int        { return s.hands }
 
 // Close is the window closing.
 func (s *Screen) Close() { close(s.closed) }

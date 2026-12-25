@@ -52,9 +52,14 @@ func (c Canvas) Text(s string, x, y, size int, isBold bool, col color.Color, a A
 }
 
 // StyledText draws s in a style with its baseline at y, anchored at x; it
-// returns the x where the text ends.
+// returns the x where the text ends. A line wholly above or below the image is
+// not drawn, so drawing a part of a frame again costs that part's words alone.
 func (c Canvas) StyledText(s string, x, y, size int, st Style, col color.Color, a Anchor) int {
 	f, ix, iy, end := c.place(s, x, y, size, st, a)
+	// A whole line's height either way is more than any letter reaches.
+	if reach, b := f.Metrics().Height.Ceil(), c.Img.Bounds(); iy+reach < b.Min.Y || iy-reach > b.Max.Y {
+		return end
+	}
 	d := font.Drawer{Dst: c.Img, Src: image.NewUniform(col), Face: f, Dot: fixed.P(ix, iy)}
 	d.DrawString(s)
 	return end

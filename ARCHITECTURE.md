@@ -56,7 +56,9 @@ infrastructure/atomic     a file written whole or not at all
 infrastructure/jsonkey    top-level keys of a JSON settings file rewritten in one write, the rest kept (Set, SetAll)
 infrastructure/webjson    a web service asked for JSON: body capped, status checked, a 404 told apart (Get; GetWithin for
                           longer answers)
-infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; drags too for an app that asks
+infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; drags too for an app that asks; for
+                          one that is written on, the pen's movements, parts of a frame and the ultra fast mode
+infrastructure/marker     the pen's pressure, tilt and eraser end, read from its own device (Open, Nib)
 infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
                           kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
 infrastructure/runtime    the clock, the capped log, KeepStderr
@@ -112,13 +114,27 @@ drag in place of a tap. The app decides what a drag is worth where it began: one
 over a button counts as a tap where it lifted. AppLoad keeps a downward pull
 from the top 100 pixels for itself.
 
-### 2.3 Reading Wikipedia
+### 2.3 Writing
+
+An app that is written on calls `Write(true)`. The pen's movements then go to
+`Pens()`; a finger still taps, while two or three together go to `Hands()`. Taps by a
+hand that is writing are left out, as they are while the pen is near its last touch.
+
+AppLoad gives every movement the same pressure (measured), so `Held` takes a function
+that answers the marker's own. `marker.Marker` reads it beside the interface, which
+keeps the device open too. If it cannot be read, then `Nib` answers a plain one.
+
+`ShowPart` packs and shows only part of a frame. `Quick(true)` asks for the ultra fast
+mode, in which ink keeps up with the pen. AppLoad stops reading for a second after a
+change of mode (measured), so an app changes it only as it opens or leaves a page.
+
+### 2.4 Reading Wikipedia
 
 `shelf.Open` hands an app everything `reading.Stock` needs, so CurioVault,
 ChronoAtlas and WildFolio fetch, keep and show an article by the same code. The
 wording around it stays with each app.
 
-### 2.4 Following the tablet's turn
+### 2.5 Following the tablet's turn
 
 AppLoad keeps one surface for the life of a connection and reports a
 rotation code on connecting and on every turn. `qtfb.Screen` records the

@@ -20,7 +20,14 @@ var (
 	Cyan   = color.RGBA{0x00, 0xff, 0xff, 0xff}
 	Blue   = color.RGBA{0x00, 0x00, 0xff, 0xff}
 	Purple = color.RGBA{0x80, 0x00, 0xff, 0xff}
+
+	// Magenta completes the hues a pen may write in; it is yet to be judged on
+	// the panel.
+	Magenta = color.RGBA{0xff, 0x00, 0xff, 0xff}
 )
+
+// Grey is ink half way to white.
+var Grey = color.RGBA{0x80, 0x80, 0x80, 0xff}
 
 // Idle is a button that does nothing now.
 var Idle = color.RGBA{0xaa, 0xaa, 0xaa, 0xff}

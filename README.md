@@ -28,7 +28,8 @@ scripts make the first time they run.
   with their pictures and read page by page with their credits.
 - **Text:** fitting a line at a word with an ellipsis and wrapping.
 - **The screen:** the client for AppLoad's qtfb window, following the
-  tablet's turn through AppLoad's rotation code.
+  tablet's turn through AppLoad's rotation code. For an app written on by hand it
+  gives the pen's movements with their pressure and shows parts of a page quickly.
 - **Drawing:** a canvas on `golang.org/x/image` with DejaVu Sans embedded.
 - **Shared screens:** the corner menu, the choice screens and the story pages,
   with the loops that run them and their geometry in both layouts.

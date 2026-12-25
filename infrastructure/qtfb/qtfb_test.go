@@ -156,13 +156,15 @@ func TestMessages(t *testing.T) {
 	}
 }
 
-// TestTheContentModeMessage holds the measured fix for green turning grey:
-// the content refresh mode, asked for once on opening.
-func TestTheContentModeMessage(t *testing.T) {
+// TestTheRefreshModeMessages holds the measured fix for green turning grey, the
+// content mode asked for on opening, beside the ultra fast one ink is drawn in.
+func TestTheRefreshModeMessages(t *testing.T) {
 	t.Parallel()
-	m := encodeContentMode()
-	if len(m) != clientMessage || m[0] != msgSetRefreshMode || binary.LittleEndian.Uint32(m[offRefreshMode:]) != refreshContent {
-		t.Errorf("% x, want the content refresh mode", m)
+	for quick, mode := range map[bool]uint32{false: refreshContent, true: refreshQuick} {
+		m := encodeMode(quick)
+		if len(m) != clientMessage || m[0] != msgSetRefreshMode || binary.LittleEndian.Uint32(m[offRefreshMode:]) != mode {
+			t.Errorf("quick %v: % x, want mode %d", quick, m, mode)
+		}
 	}
 }
 

@@ -22,6 +22,24 @@ func Open(int32, image.Point, logging.Logger) (*Screen, error) { return nil, Err
 // Show always fails off Linux.
 func (*Screen) Show(*image.RGBA) error { return ErrUnsupported }
 
+// ShowPart always fails off Linux.
+func (*Screen) ShowPart(*image.RGBA, image.Rectangle) error { return ErrUnsupported }
+
+// Quick always fails off Linux.
+func (*Screen) Quick(bool) error { return ErrUnsupported }
+
+// Write does nothing off Linux.
+func (*Screen) Write(bool) {}
+
+// Held does nothing off Linux.
+func (*Screen) Held(func() surface.Nib) {}
+
+// Pens never delivers off Linux.
+func (*Screen) Pens() <-chan surface.Pen { return nil }
+
+// Hands never delivers off Linux.
+func (*Screen) Hands() <-chan int { return nil }
+
 // Layout is landscape off Linux, where nothing is ever shown.
 func (*Screen) Layout() surface.Layout { return surface.Landscape }
 

@@ -96,30 +96,65 @@ func Pack(dst []byte, src *image.RGBA, surface image.Point, t Turn) error {
 	var bands sync.WaitGroup
 	workers := goruntime.GOMAXPROCS(0)
 	for w := range workers {
-		bands.Go(func() { packRows(dst, src, surface, t, surface.Y*w/workers, surface.Y*(w+1)/workers) })
+		band := image.Rect(0, surface.Y*w/workers, surface.X, surface.Y*(w+1)/workers)
+		bands.Go(func() { packArea(dst, src, surface, t, band) })
 	}
 	bands.Wait()
 	return nil
 }
 
-// packRows packs the surface's rows from up to to. ToFrame moves by the same
+// PackPart packs only part of a frame, as Pack packs all of it. It answers
+// where on the surface that is, empty when none of it is on the frame.
+func PackPart(dst []byte, src *image.RGBA, part image.Rectangle, surface image.Point, t Turn) (image.Rectangle, error) {
+	if !t.valid() {
+		return image.Rectangle{}, ErrTurn
+	}
+	b := src.Bounds()
+	if b.Size() != FrameSize(surface, t) || len(dst) < Bytes(surface) {
+		return image.Rectangle{}, ErrFrameSize
+	}
+	part = part.Intersect(b).Sub(b.Min)
+	if part.Empty() {
+		return image.Rectangle{}, nil
+	}
+	one := image.Pt(1, 1)
+	on := image.Rectangle{Min: toSurface(part.Min, surface, t), Max: toSurface(part.Max.Sub(one), surface, t)}.Canon()
+	on.Max = on.Max.Add(one)
+	packArea(dst, src, surface, t, on)
+	return on, nil
+}
+
+// packArea packs an area of the surface. ToFrame moves by the same
 // step at every pixel of a row, so it is asked for once a row; asked at every
 // pixel a frame took 117 ms on the tablet.
-func packRows(dst []byte, src *image.RGBA, surface image.Point, t Turn, from, to int) {
+func packArea(dst []byte, src *image.RGBA, surface image.Point, t Turn, area image.Rectangle) {
 	at := func(x, y int) int {
 		p := ToFrame(image.Pt(x, y), surface, t).Add(src.Rect.Min)
 		return src.PixOffset(p.X, p.Y)
 	}
 	step := at(1, 0) - at(0, 0)
-	for y := from; y < to; y++ {
-		row := dst[Bytes(image.Pt(surface.X, y)):][:surface.X*BytesPerPixel]
-		o := at(0, y)
+	for y := area.Min.Y; y < area.Max.Y; y++ {
+		row := dst[Bytes(image.Pt(surface.X, y))+area.Min.X*BytesPerPixel:][:area.Dx()*BytesPerPixel]
+		o := at(area.Min.X, y)
 		for i := 0; i < len(row); i += BytesPerPixel {
 			v := uint16(src.Pix[o]>>redDrop)<<redShift | uint16(src.Pix[o+1]>>greenDrop)<<greenShift | uint16(src.Pix[o+2]>>blueDrop)
 			row[i], row[i+1] = byte(v), byte(v>>byteBits)
 			o += step
 		}
 	}
+}
+
+// toSurface undoes ToFrame.
+func toSurface(p, surface image.Point, t Turn) image.Point {
+	switch t {
+	case TurnRight:
+		return image.Pt(p.Y, surface.Y-1-p.X)
+	case TurnLeft:
+		return image.Pt(surface.X-1-p.Y, p.X)
+	case TurnHalf:
+		return image.Pt(surface.X-1-p.X, surface.Y-1-p.Y)
+	}
+	return p
 }
 
 // ToFrame turns a point on a surface of size into the frame point Pack put

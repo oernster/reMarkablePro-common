@@ -29,8 +29,12 @@ const (
 	// green showed (seen on the tablet, 2026-12-21).
 	msgSetRefreshMode = 5
 	refreshContent    = 3
+	// The quickest of AppLoad's five, for ink that follows the pen (chosen by
+	// eye on the tablet).
+	refreshQuick = 0
 
 	updateAll    = 0
+	updatePart   = 1
 	formatRGB565 = 3
 
 	// Input types that begin and end a touch or a pen stroke; those between,
@@ -51,6 +55,8 @@ const (
 	offKey, offFormat           = 4, 8
 	offWidth, offHeight         = 10, 12
 	offUpdateKind               = 4
+	offPartX, offPartY          = 8, 12
+	offPartW, offPartH          = 16, 20
 	offShmKey, offShmKeyEnd     = 8, 12
 	offShmSize, offShmSizeEnd   = 16, 24
 	offInputType, offInputDevID = 8, 12
@@ -83,13 +89,28 @@ func encodeUpdateAll() []byte {
 	return m
 }
 
-// encodeContentMode asks AppLoad, once on opening, for the content refresh
-// mode, in which colours the quick mode turns grey (pure green) reach the
-// panel.
-func encodeContentMode() []byte {
+// encodeUpdatePart asks for part of the surface to be shown again.
+func encodeUpdatePart(part image.Rectangle) []byte {
+	m := make([]byte, clientMessage)
+	m[0] = msgUpdate
+	binary.LittleEndian.PutUint32(m[offUpdateKind:], updatePart)
+	binary.LittleEndian.PutUint32(m[offPartX:], uint32(part.Min.X))
+	binary.LittleEndian.PutUint32(m[offPartY:], uint32(part.Min.Y))
+	binary.LittleEndian.PutUint32(m[offPartW:], uint32(part.Dx()))
+	binary.LittleEndian.PutUint32(m[offPartH:], uint32(part.Dy()))
+	return m
+}
+
+// encodeMode asks AppLoad for a refresh mode: on opening the content one, in
+// which colours the default mode turns grey (pure green) reach the panel.
+func encodeMode(quick bool) []byte {
+	mode := uint32(refreshContent)
+	if quick {
+		mode = refreshQuick
+	}
 	m := make([]byte, clientMessage)
 	m[0] = msgSetRefreshMode
-	binary.LittleEndian.PutUint32(m[offRefreshMode:], refreshContent)
+	binary.LittleEndian.PutUint32(m[offRefreshMode:], mode)
 	return m
 }
 
