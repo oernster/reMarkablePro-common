@@ -134,7 +134,7 @@ leaves bits of it behind (seen).
 ### 2.4 Reading Wikipedia
 
 `shelf.Open` hands an app everything `reading.Stock` needs, so CurioVault,
-ChronoAtlas and WildFolio fetch, keep and show an article by the same code. The
+InkEpoch and WildFolio fetch, keep and show an article by the same code. The
 wording around it stays with each app.
 
 ### 2.5 Following the tablet's turn
@@ -156,7 +156,7 @@ one measured on the tablet (2026-12-21).
 | Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |
 | Build and deploy | `build-app.ps1` and `deploy-app.ps1` here (with `.sh` twins for Linux and macOS), each app's `build.ps1` and `deploy.ps1` (and `.sh` twins) a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
 | AppLoad after a restart | `autostart/start.sh`, a service of its own that starts xovi when `/home` is mounted, watches the interface and puts the stock one back after a crash | starting it from the triple press's service; xovi loaded from the interface's first start | its service restarts itself, which would start xovi again; `/home`, which holds xovi, is still locked when the interface first starts (measured) |
-| Starting an app | `infrastructure/launch`, used by CurioVault, ChronoAtlas and WildFolio | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
+| Starting an app | `infrastructure/launch`, used by CurioVault, InkEpoch and WildFolio | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 

@@ -2,7 +2,7 @@
 
 The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
 (`InkBoard`), the newspaper (`Inkquirer`), the encyclopaedia (`CurioVault`),
-the historical atlas (`ChronoAtlas`) and the field guide (`WildFolio`). One copy of the news feeds, the story
+the historical atlas (`InkEpoch`) and the field guide (`WildFolio`). One copy of the news feeds, the story
 and article readers, the screen client and the shared screens, so the apps
 cannot drift apart.
 
@@ -30,7 +30,7 @@ scripts make the first time they run.
 - **The screen:** the client for AppLoad's qtfb window, following the
   tablet's turn through AppLoad's rotation code. For an app written on by hand it
   gives the pen's movements with their pressure and shows parts of a page quickly.
-- **Drawing:** a canvas on `golang.org/x/image` with DejaVu Sans embedded.
+- **Drawing:** a canvas on `golang.org/x/image` with DejaVu Sans and DejaVu Serif embedded.
 - **Shared screens:** the corner menu, the choice screens and the story pages,
   with the loops that run them and their geometry in both layouts.
 - **The guards:** the structural checks every app runs over its own tree.
@@ -46,7 +46,7 @@ file the apps do not point it at.
 | Part | What |
 |---|---|
 | Language | Go, no CGO |
-| Drawing | `golang.org/x/image`, DejaVu Sans |
+| Drawing | `golang.org/x/image`, DejaVu Sans, DejaVu Serif |
 | Story pages | `golang.org/x/net/html`; pictures decoded by the standard library (JPEG, PNG) and `golang.org/x/image/webp` (WebP), then scaled by `golang.org/x/image/draw` |
 | Screen | `golang.org/x/sys` (Linux socket and shared memory) |
 
@@ -70,5 +70,5 @@ file the apps do not point it at.
 
 ## Licence
 
-GPL-3.0; see [LICENSE](LICENSE). DejaVu Sans carries its own licence,
+GPL-3.0; see [LICENSE](LICENSE). The DejaVu fonts carry their own licence,
 `ui/canvas/fonts/LICENSE-DejaVu.txt`.
