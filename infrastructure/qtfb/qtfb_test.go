@@ -1,7 +1,6 @@
 package qtfb
 
 import (
-	"bytes"
 	"encoding/binary"
 	"errors"
 	"image"
@@ -166,17 +165,6 @@ func TestTheRefreshModeMessages(t *testing.T) {
 		if len(m) != clientMessage || m[0] != msgSetRefreshMode || binary.LittleEndian.Uint32(m[offRefreshMode:]) != mode {
 			t.Errorf("quick %v: % x, want mode %d", quick, m, mode)
 		}
-	}
-}
-
-// A full refresh is AppLoad's message 6 and holds nothing else.
-func TestTheRefreshMessage(t *testing.T) {
-	t.Parallel()
-	const kind = 6
-	want := make([]byte, clientMessage)
-	want[0] = kind
-	if m := encodeRefresh(); !bytes.Equal(m, want) {
-		t.Errorf("% x", m)
 	}
 }
 

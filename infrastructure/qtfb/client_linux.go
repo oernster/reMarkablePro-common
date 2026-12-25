@@ -143,14 +143,6 @@ func (s *Screen) Quick(on bool) error {
 	return send(s.fd, encodeMode(on))
 }
 
-// Refresh cleans the whole screen of the marks the quick mode leaves. AppLoad
-// reads nothing more from the app for up to a second after.
-func (s *Screen) Refresh() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return send(s.fd, encodeRefresh())
-}
-
 // Write makes the pen write: its movements go to Pens, each with what nib says
 // of it, rather than tapping; two or three fingers tapping go to Hands. A hand
 // resting beside the pen then taps nothing.

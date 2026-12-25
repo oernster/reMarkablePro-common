@@ -127,9 +127,9 @@ keeps the device open too. If it cannot be read, then `Nib` answers a plain one.
 
 `ShowPart` packs and shows only part of a frame. `Quick(true)` asks for the ultra fast
 mode, in which ink keeps up with the pen. AppLoad stops reading for a second after a
-change of mode (measured), so an app changes it only as it opens or leaves a page. The
-fast mode leaves marks where ink was taken away; `Refresh` clears the whole screen of
-them, best asked for once the pen has rested.
+change of mode (measured), so an app changes it only as it opens or leaves a page. Ink
+taken away is best shown a few times a second: told of every movement, the fast mode
+leaves bits of it behind (seen).
 
 ### 2.4 Reading Wikipedia
 
