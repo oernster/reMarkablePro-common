@@ -45,7 +45,12 @@ infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded 
 infrastructure/pace       an HTTP transport that parts requests to one host, waits out a short refusal and leaves a
                           longer one alone
 infrastructure/wikipedia  reading.Source: an article from one request for its words and one for its pictures, equations
-                          from their MathML; At reads one at a revision; Survey checks many titles
+                          from their MathML; At reads one at a revision; Survey checks many titles; Holds checks
+                          sentences against an article word for word, Tell shows the ones to pick from
+infrastructure/packing    the one format built-in data is written and read in (Writer, Reader): counts capped
+infrastructure/pinned     a published file read only as the version its SHA-256 names; for the commands that make
+                          an app's data, never an app
+infrastructure/answers    what a server answered kept in a folder for such a command to run again
 infrastructure/library    reading.Library: the kept articles, a file each, with an index
 infrastructure/shelf      the four adapters above and below put together over one folder (Open)
 infrastructure/statefile  what an app remembers, one versioned JSON file; one that cannot be read is moved aside
@@ -70,6 +75,7 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
                           (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top);
                           Inside, the size that shows it whole; Centred, drawing about a box's middle; Has, whether
                           the fonts hold a letter; Over, more drawn on a frame already drawn
+ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/screens                the shared screens: geometry, painting, the loops
 ui/reader                 an open article: Loader reads its pictures beside an app's run loop, Article lays it out for
