@@ -29,9 +29,18 @@ domain/letters            finding by letters: Fold (small letters, no accents), 
 domain/surface            the two layouts, Landscape and Portrait; Drag, a finger or pen from its touch to its lift
 domain/article            an encyclopaedia's article: Topic, its Parts and Pictures with their credits, Entry (its line
                           in a list); WithoutAside and Drawable, the words left out as it is shown
+domain/figures            a number as its source writes it, digit for digit
+domain/hues               where each colour of the light we see begins among the wavelengths
+domain/passage            sentences of an article with its revision
 domain/ink                handwriting: nine pens and how wide each draws; strokes moved, resized, turned and made
                           straight; a Page of layers with what is rubbed out or circled; a Book of pages
+domain/solid              where the atoms of a crystal or a molecule are: a Cell of any shape with its volume, density,
+                          system and neighbours (Around); a named Structure; the Model of balls, edges and joins
+                          that either is drawn as; Agrees, a density held to its published range
 application/logging       the Logger port
+application/atlas         what an atlas's desk does whatever it is of: the page showing, moving, bookmarks, what is
+                          written about each thing, the search's names, the sources (Desk, State); the words every atlas
+                          says; Topic, a subject as an app hands it over
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
                           each, undo, selection, saving beside the writing
 application/stamp         how dates and times are written; the update line, Updated
@@ -51,11 +60,16 @@ infrastructure/pace       an HTTP transport that parts requests to one host, wai
 infrastructure/wikipedia  reading.Source: an article from one request for its words and one for its pictures, equations
                           from their MathML; At reads one at a revision; Survey checks many titles; Holds checks
                           sentences against an article word for word, Tell shows the ones to pick from
+infrastructure/wikibox    Wikipedia's wikitext at recorded revisions: its templates, its boxes of figures and its
+                          sentences, for a command that makes an app's data (Pages, Named, Plain, Check)
 infrastructure/packing    the one format built-in data is written and read in (Writer, Reader): counts capped
 infrastructure/pinned     a published file read only as the version its SHA-256 names; for the commands that make
                           an app's data, never an app
+infrastructure/cif        a file of the Crystallography Open Database read into a solid.Cell with who published it
+                          (Read); one whose own notice does not place it in the public domain is refused; for the
+                          commands that make an app's data
 infrastructure/freepicture  the pictures built into an app from Wikimedia Commons: which licences allow it (Licence), one
-                          fetched and made smaller (Maker), its line in the table of credits (Credit); never in an app
+                          fetched and made smaller (Maker), its line in the table of credits (Credit; CreditAt for a museum's); never in an app
 infrastructure/answers    what a server answered kept in a folder for such a command to run again
 infrastructure/library    reading.Library: the kept articles, a file each, with an index
 infrastructure/shelf      the four adapters above and below put together over one folder (Open)
@@ -77,6 +91,7 @@ infrastructure/awake      the tablet kept from sleeping while work is under way 
                           kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
+infrastructure/pngfile    a picture a command draws written to a file (Save)
 ui/theme                  black, white, red and the other pure hues the panel shows vivid; On, the black or
                           white with the higher contrast on a colour; the inks a notebook writes in
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
@@ -90,9 +105,17 @@ ui/album                  an app's built-in pictures at the sizes they are drawn
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/writing                a notebook on the screen: where a page and its tools sit (Geometry), how they are drawn
                           (Painter) and the loop that writes on them (Pad); Inking, the pen's part of it alone
+ui/atlas                  what every atlas's screens share: where it sits (Geometry), what a tap asks for (Act, an app's
+                          own from Own), the frames of the menu, lists, search, notes, articles and every figure of a
+                          thing (Painter), the head, foot, words, rows, buttons and
+                          dashed lines of a page of an app's own (Sheet)
+ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
+ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/screens                the shared screens: geometry, painting, the loops
+ui/solids                 a solid.Model drawn inside a box from a corner, square on or along an edge (Look.Draw), in an
+                          app's own colours; Ball, an atom for a key; Turned and Fit for an app's own drawing of a cell
 ui/reader                 an open article: Loader reads its pictures beside an app's run loop, Article lays it out for
                           each layout and turns its pages, Page draws one; Fetcher fetches the one asked for beside the
                           run loop, giving up the one before
@@ -101,7 +124,10 @@ testkit                   a test HTTP server recording what it was asked; Golden
                           against its golden image (-update redraws it); Screen, a fake screen that
                           taps, drags, turns and closes; Frame and Sees, frames told apart by words; Holds, a
                           count of what holds it awake; Web and Library, a stand-in Wikipedia and shelf;
-                          Notebooks, kept in memory; Places, where the last frame drawn answers a tap; Log
+                          Notebooks, kept in memory; Kept, a store in memory; Places, where the last frame drawn
+                          answers a tap; Log
+testkit/atlaskit          an atlas under test: its frames say what was drawn (Saying), a tablet to tap it on (Rig),
+                          its pages held to their words and places (Fit); small is an atlas made up for the tests here
 tests/structural          runs the guards over this tree
 ```
 
@@ -120,6 +146,7 @@ tests/structural          runs the guards over this tree
 | `Button`, `ButtonOn`, `Boxed`, `Arrow` | a labelled button, the same filled in while it is chosen, its box alone, an arrow to another page, grey when it leads nowhere |
 | `Lines`, `Wrapped`, `HouseSign`, `GlassSign` | words wrapped into a place; the signs of Home and Find |
 | `Geometry.Paged`, `Pages`, `OnPage` | a story's areas moved to sit above such a foot; which rows of a list are on which page |
+| `Strokes`, `Dashed`, `Dot` | lines of one width, a line in dashes that run on round its corners, a place marked on a drawing |
 | `IconSize` | the side of an app's AppLoad launcher icon, 512 px as AppLoad's own apps |
 | `About`, `Info`, `Files`, `NewInfo`, `LicenceView` | an app's About screen (its name from its AppLoad manifest, its logo, its version from its embedded `VERSION` file, the author, the copyright and `Credits`, the open source projects every build ships, each with the licence read from its own file, then the sources an app names in `Files.Credits`) and its licence read page by page like a story, with the address it is published at on the date line |
 | `Session` | runs the menu, a choice screen, a toggle screen, a story page, About and a licence (drawn once, since nothing more is fetched for it) on a `Screen`; `MenuWith` is the menu whose About and Licence come back to it on their Back: draws again on a turn, reads taps against the geometry of the layout now showing, ends on a choice, Back, the timeout, the window closing or the run ending |
@@ -173,6 +200,22 @@ code, answers the layout it means through `Layout()` and signals on
 upright; `qtfb.ToFrame` turns taps back the same way. The mapping is the
 one measured on the tablet (2026-12-21).
 
+### 2.6 An atlas
+
+InkMatter and InkGem are atlases: a front page of tiles, subjects of pages with a head and a
+foot, bookmarks, a search, notes, every figure of a thing, its article. All of that is here.
+An app gives:
+
+1. a page (a struct that says which subject it is on and where in each) and a
+   `atlas.Topic` for each subject, which its desk hands to `atlas.Open` in a `Seam`;
+2. a painter that embeds `ui/atlas`'s, with the frames of its own pages drawn on its `Sheet`;
+3. `loop.Pages`, which draws what the desk is on and answers the taps that ask for acts of
+   the app's own.
+
+The desk keeps the app's page by pointer, so a page of any shape is saved as the app's own
+JSON. A bookmark is mended by its topic before it is shown, since a later version may no
+longer have what it was of.
+
 ## 3. Decisions
 
 | Decision | Chosen | Over | Because |
@@ -184,7 +227,9 @@ one measured on the tablet (2026-12-21).
 | Build and deploy | `build-app.ps1` and `deploy-app.ps1` here (with `.sh` twins for macOS and Linux), each app's `build.ps1` and `deploy.ps1` (and `.sh` twins) a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
 | AppLoad after a restart | `autostart/start.sh`, a service of its own that starts xovi when `/home` is mounted, watches the interface and puts the stock one back after a crash | starting it from the triple press's service; xovi loaded from the interface's first start | its service restarts itself, which would start xovi again; `/home`, which holds xovi, is still locked when the interface first starts (measured) |
 | Starting an app | `infrastructure/launch`, used by CurioVault, InkEpoch, WildFolio, InkCosmos and InkMatter | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
+| The atlases' shell | a generic desk over the app's own page type, with a topic for each subject | one page type for every atlas; a copy in each app | each app's page is a plain struct whose saved bookmarks stay as they are; a fix to the shell reaches both |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
+| Crystals | `domain/solid`, `infrastructure/cif` and `ui/solids`, moved here from InkMatter | a copy in InkGem | both draw cells from the same database; a named `Structure` keeps its own exact places, since rounding the cosine of 90° changed which of two balls at one depth was drawn first (measured) |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 
 ---

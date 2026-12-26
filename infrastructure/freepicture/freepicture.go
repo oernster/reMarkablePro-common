@@ -106,10 +106,15 @@ const Head = `| %s | Article | Picture | Picture by | Picture's licence |
 // Credit is a line of the table of credits: what is shown, in Markdown, then
 // its article at the revision quoted and its picture's file, maker and licence.
 func Credit(what, article string, revision int64, file, maker, licence string) string {
+	page := commons + (&url.URL{Path: "/wiki/File:" + strings.ReplaceAll(file, " ", "_")}).String()
+	return CreditAt(page, what, article, revision, file, maker, licence)
+}
+
+// CreditAt is Credit for a picture whose file has a page elsewhere, as a museum's does.
+func CreditAt(page, what, article string, revision int64, file, maker, licence string) string {
 	from := wikipedia + "?" + url.Values{"title": {article}, "oldid": {fmt.Sprint(revision)}}.Encode()
 	if at, _ := Licence(licence); at != "" {
 		licence = fmt.Sprintf("[%s](%s)", licence, at)
 	}
-	page := commons + (&url.URL{Path: "/wiki/File:" + strings.ReplaceAll(file, " ", "_")}).String()
 	return fmt.Sprintf("| %s | [%s](%s) | [%s](%s) | %s | %s |\n", what, Cell(article), from, Cell(file), page, Cell(maker), licence)
 }

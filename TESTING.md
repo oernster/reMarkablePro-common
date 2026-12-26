@@ -61,6 +61,10 @@ not shown twice; `domain/surface` that a drag is as long as its straight line.
 loop; moving, resizing, mirroring and turning; which strokes become a shape and which stay
 as written; layers and pages.
 
+`domain/solid`: the volume and system of cells of every shape; a density worked out from a
+cell against one published; how many neighbours each atom has; atoms on a face drawn on
+both sides.
+
 ### The use cases hold under failure
 
 `application/story` composes a story from a fake source that fails, finds no
@@ -117,6 +121,18 @@ up and turns pages; the line under a title is its description in black, else a
 note in red. An article asked for is fetched to its last picture and the tablet let
 sleep, even while another screen takes no answers.
 
+### Every atlas opens, turns and keeps the same way
+
+`application/atlas` runs a desk over a made-up atlas: what each control does, bookmarks kept,
+mended, refused and dropped, notes listed the latest first and found again by what they are
+about, a search by every word, a store or a notebook that fails. A test holds the methods of a
+topic apart from those of the desk, since an app embeds both.
+
+`ui/atlas` draws each shared frame in both layouts: nothing cut, no two places over each
+other, the page asked for shown. `ui/atlas/loop` runs that atlas on a fake screen: every control,
+a turn, an article fetched, late or refused, a note written, a panic in drawing and beside
+the loop.
+
 ### Writing is shown as it is and kept
 
 `infrastructure/notebooks` reads a notebook back as written; a damaged file is set aside
@@ -135,6 +151,10 @@ Guardian's paragraphs and lists ending in a link to the item itself (left
 out), the Independent's paragraphs, NASA's character references and plain
 text. Leaving the icon text in, running list items together and keeping the
 item's own link were each seen to fail.
+
+`infrastructure/cif` reads a crystal's file as the Crystallography Open Database writes it:
+symmetry, places partly filled, authors with accents. A file without the notice that places
+it in the public domain is refused, as is one with a narrower notice or a missing figure.
 
 `infrastructure/feeds` parses documents with the structure of the live BBC
 feeds, reads a description holding HTML (a Guardian sample) as its text
@@ -179,6 +199,10 @@ a side over `MaxSide`, before any pixel is set aside; an app's own smaller
 limits refuse what the standard ones let by; `Bytes` gives the picture
 as sent. `infrastructure/atomic` writes into a new folder, replaces a file
 whole leaving no temporary file behind and fails beneath a file.
+`infrastructure/wikibox` takes each page at its recorded revision and refuses an answer
+without it; every template it knows is worked out, a box is opened with its fields under
+their names and a sentence that its article does not hold is reported.
+
 `infrastructure/webjson` decodes an answer and sends the header given; it
 tells a 404, another status and an answer that is not JSON apart, each
 naming the service, as is an address nothing answers.
@@ -197,6 +221,9 @@ together are counted and a palm beside the pen is not. `infrastructure/marker` r
 pressure, tilt and the eraser end from the device's own events.
 
 ### The shared screens fit and answer
+
+`ui/solids` draws a cell, a sheet and a molecule from every side and checks that nothing
+leaves the box, that an element without a colour is told and that smaller balls are smaller.
 
 `ui/screens` checks that a banner logo's top and foot meet the title's and
 subtitle's ink within a pixel in sans and serif, that its width follows the

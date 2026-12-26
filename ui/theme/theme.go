@@ -35,3 +35,17 @@ var Idle = color.RGBA{0xaa, 0xaa, 0xaa, 0xff}
 // Stale marks something out of date, such as a story shown from its summary
 // while its full text is read.
 var Stale = Red
+
+// Note says what came of something asked for; Line is a thin line between things.
+var (
+	Note = Red
+	Line = Idle
+)
+
+// Edge is the colour of a line round a box of colour c, which shows against it.
+func Edge(c color.RGBA) color.RGBA {
+	if c == Black {
+		return Line
+	}
+	return Black
+}

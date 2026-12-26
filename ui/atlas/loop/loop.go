@@ -1,0 +1,238 @@
+// Package loop runs an atlas: it draws what is showing in the layout the tablet
+// is held in, answers taps from the places the frame was drawn with and has the
+// articles asked for fetched beside it. The pages of an app's subjects are its
+// own, which it hands over as Pages; what every atlas has is run here.
+package loop
+
+import (
+	"context"
+	"fmt"
+	"image"
+	"time"
+
+	words "remarkablepro-common/application/atlas"
+	"remarkablepro-common/application/logging"
+	"remarkablepro-common/application/notebook"
+	"remarkablepro-common/application/reading"
+	"remarkablepro-common/application/story"
+	"remarkablepro-common/domain/surface"
+	"remarkablepro-common/ui/atlas"
+	"remarkablepro-common/ui/reader"
+	"remarkablepro-common/ui/screens"
+	"remarkablepro-common/ui/writing"
+)
+
+// Painter draws the frames every atlas has in one layout.
+type Painter interface {
+	screens.Drawer
+	// Shell is where the parts every atlas has sit.
+	Shell() atlas.Geometry
+	Message(title, detail string) atlas.Drawn
+
+	// Pad draws the notebooks and Notes the list of them.
+	Pad() writing.Drawer
+	Notes(of []words.Written, page int) atlas.Drawn
+
+	Bookmarks(rows []words.Listed, keeps, written bool, note string, page int) atlas.Drawn
+	Find(of words.Search, page int) atlas.Drawn
+
+	Lay(v story.View) screens.StoryLayout
+	Article(r reading.Reading, l screens.StoryLayout, page int) atlas.Drawn
+}
+
+// Painters are an app's painters for both layouts.
+type Painters[P any] struct{ Landscape, Portrait P }
+
+// For is the painter for layout l.
+func (p Painters[P]) For(l surface.Layout) P {
+	if l == surface.Portrait {
+		return p.Portrait
+	}
+	return p.Landscape
+}
+
+// Desk is what the loop asks of an app's desk, all of which the shared one
+// answers.
+type Desk interface {
+	Article() string
+	Contents()
+	ShowTile(at int)
+	First()
+	Move(n int)
+
+	Bookmarks() (rows []words.Listed, keeps bool)
+	Keep() string
+	Drop(at int) string
+	Return(at int)
+
+	Find(typed string) words.Search
+	Look(at int)
+
+	Notes() []words.Written
+	HasNotes() bool
+	OpenNotes(at int)
+	Write() *notebook.Notebook
+	Wrote()
+
+	Figures() story.View
+}
+
+// LastLookedAt is the page of a list that has the thing last looked at.
+const LastLookedAt = -1
+
+// Pages are those of an app's subjects. An app may show a question or a list of
+// its own in place of one until Leave is called.
+type Pages interface {
+	// Page draws what is showing; says is how the article about it is coming.
+	Page(l surface.Layout, says string) atlas.Drawn
+	// Tap answers a tap in a place that asks for one of the app's own acts.
+	Tap(l surface.Layout, s atlas.Spot, at image.Point)
+	// Turn goes to a page of the list showing.
+	Turn(page int)
+	// Leave goes back to the desk's own page at the start of its list.
+	Leave()
+}
+
+// Tablet is what an app runs on, as its composition root hands it over.
+type Tablet struct {
+	Stock reading.Stock
+	// Has reports whether the font has a letter.
+	Has    func(rune) bool
+	Log    logging.Logger
+	Screen writing.Screen
+	// After waits; time.After in production.
+	After func(time.Duration) <-chan time.Time
+	// Awake keeps the tablet from sleeping until release is called.
+	Awake func() (release func())
+	Info  screens.Info
+}
+
+// Atlas is what differs from one app to the next. Fault titles the screen that
+// says the app itself failed.
+type Atlas struct {
+	Fault   string
+	Desk    Desk
+	Pages   Pages
+	Painter func(surface.Layout) Painter
+}
+
+// kind is what is showing.
+type kind int
+
+const (
+	// onPage is a page of the app's; the others open over it and Back goes back
+	// to it.
+	onPage kind = iota
+	onBookmarks
+	onFind
+	onNotes // the list of them
+	onArticle
+)
+
+// view is what is showing with all it needs to be drawn again as it was left.
+type view struct {
+	kind  kind
+	page  int
+	note  string // said until the next tap
+	typed string
+}
+
+// Loop runs one session. Only its own goroutine touches it; the work beside it
+// answers through channels.
+type Loop struct {
+	t     Tablet
+	a     Atlas
+	view  view
+	spots []atlas.Spot
+
+	pictures *reader.Loader
+	article  reader.Article
+	fetcher  *reader.Fetcher
+}
+
+// New builds the run loop of a on t.
+func New(t Tablet, a Atlas) *Loop {
+	read := func(ctx context.Context, w reader.Want) (image.Image, error) {
+		return t.Stock.Pictures.Picture(ctx, w.Link)
+	}
+	return &Loop{t: t, a: a, pictures: reader.NewLoader(read, t.Awake, t.Log), fetcher: reader.NewFetcher(t.Stock, t.Awake, t.Log)}
+}
+
+// Run shows the atlas until ctx ends, the window closes or the menu closes it.
+func (l *Loop) Run(ctx context.Context) {
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	l.draw(ctx)
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-l.t.Screen.Closed():
+			return
+		case <-l.t.Screen.Turns():
+			l.draw(ctx)
+		case f := <-l.fetcher.Fetched():
+			l.guard(func() { l.tookArticle(ctx, f) })
+		case b := <-l.pictures.Loaded():
+			l.guard(func() { l.tookPictures(ctx, b) })
+		case p := <-l.t.Screen.Taps():
+			if l.tap(ctx, p) {
+				return
+			}
+		}
+	}
+}
+
+// draw shows what is showing in the layout the screen is in.
+func (l *Loop) draw(ctx context.Context) {
+	l.guard(func() { l.show(l.frame(ctx)) })
+}
+
+func (l *Loop) show(d atlas.Drawn) {
+	l.spots = d.Spots
+	l.session().Show(d.Frame)
+}
+
+// frame is what is showing, drawn.
+func (l *Loop) frame(ctx context.Context) atlas.Drawn {
+	p, desk, v := l.painter(), l.a.Desk, &l.view
+	switch v.kind {
+	case onBookmarks:
+		rows, keeps := desk.Bookmarks()
+		return p.Bookmarks(rows, keeps, desk.HasNotes(), v.note, v.page)
+	case onFind:
+		return p.Find(desk.Find(v.typed), v.page)
+	case onNotes:
+		return p.Notes(desk.Notes(), v.page)
+	case onArticle:
+		v.page = l.article.Turn(ctx, l.pictures, nil, l.t.Screen.Layout(), p.Lay, v.page)
+		return p.Article(l.article.Reading, l.article.Laid, v.page)
+	}
+	return l.a.Pages.Page(l.t.Screen.Layout(), l.fetcher.Says(desk.Article()))
+}
+
+// painter is the painter for the layout the screen is in now.
+func (l *Loop) painter() Painter { return l.a.Painter(l.t.Screen.Layout()) }
+
+// session runs the shared screens on this app's screen.
+func (l *Loop) session() screens.Session {
+	return screens.Session{
+		Screen: l.t.Screen, Drawer: func() screens.Drawer { return l.painter() },
+		After: l.t.After, Guard: l.guard, Log: l.t.Log,
+	}
+}
+
+// guard runs work, turning a panic into a log line and a screen that says so.
+func (l *Loop) guard(work func()) {
+	defer func() {
+		if p := recover(); p != nil {
+			l.fault(fmt.Sprint(p))
+		}
+	}()
+	work()
+}
+
+func (l *Loop) fault(detail string) {
+	l.t.Log.Printf("panic: %s", detail)
+	l.show(l.painter().Message(l.a.Fault, detail))
+}

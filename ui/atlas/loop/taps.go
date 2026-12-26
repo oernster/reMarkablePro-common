@@ -1,0 +1,159 @@
+package loop
+
+import (
+	"context"
+	"image"
+
+	words "remarkablepro-common/application/atlas"
+	"remarkablepro-common/domain/surface"
+	"remarkablepro-common/ui/atlas"
+	"remarkablepro-common/ui/keys"
+	"remarkablepro-common/ui/screens"
+	"remarkablepro-common/ui/spots"
+	"remarkablepro-common/ui/writing"
+)
+
+// tap answers a tap; gone reports that the run is over. A tap on nothing is
+// ignored. The controls along the foot and the menu answer a little beyond
+// their edges too.
+func (l *Loop) tap(ctx context.Context, at image.Point) (gone bool) {
+	s, ok := spots.Hit(l.spots, at, func(act atlas.Act) bool { return act == atlas.Go || act == atlas.Menu })
+	if !ok {
+		return false
+	}
+	if s.Act == atlas.Menu {
+		gone = l.menu(ctx)
+	} else {
+		faulted := true
+		l.guard(func() { gone = l.answer(ctx, s, at); faulted = false })
+		if faulted {
+			return false // the screen that says so stays
+		}
+	}
+	if !gone {
+		l.draw(ctx)
+	}
+	return gone
+}
+
+// answer does what a tap asks; gone reports that the run is over.
+func (l *Loop) answer(ctx context.Context, s atlas.Spot, at image.Point) (gone bool) {
+	desk, v := l.a.Desk, &l.view
+	if s.Act == atlas.Read {
+		l.read(ctx)
+		return false
+	}
+	// Whatever was being fetched or said of an article is let go.
+	l.fetcher.Forget()
+	v.note = ""
+	switch s.Act {
+	case atlas.Go:
+		return l.navigate(ctx, s.At)
+	case atlas.Back:
+		l.open(onPage)
+	case atlas.Turn:
+		l.turn(s.At)
+	case atlas.Open:
+		desk.ShowTile(s.At)
+	case atlas.Move:
+		desk.Move(s.At)
+	case atlas.Key:
+		l.key(s.At)
+	case atlas.Look:
+		desk.Look(s.At)
+		l.open(onPage)
+	case atlas.Keep:
+		v.note = desk.Keep()
+	case atlas.Bookmark:
+		desk.Return(s.At)
+		l.open(onPage)
+	case atlas.Remove:
+		v.note = desk.Drop(s.At)
+	case atlas.AllNotes:
+		l.open(onNotes)
+	case atlas.OpenNotes:
+		desk.OpenNotes(s.At)
+		l.open(onPage)
+		return l.write(ctx)
+	case atlas.Behind:
+		chose, _ := l.session().Licence(ctx, desk.Figures(), nil, nil)
+		return chose == screens.Gone
+	default:
+		l.a.Pages.Tap(l.t.Screen.Layout(), s, at)
+	}
+	return false
+}
+
+// open shows k as it is the first time, letting go of what was open before.
+func (l *Loop) open(k kind) {
+	l.view = view{kind: k}
+	l.a.Pages.Leave()
+}
+
+// turn goes to another page of what is showing.
+func (l *Loop) turn(page int) {
+	if l.view.kind == onPage {
+		l.a.Pages.Turn(page)
+		return
+	}
+	l.view.page = page
+}
+
+// navigate answers a control along the foot of a page.
+func (l *Loop) navigate(ctx context.Context, control int) (gone bool) {
+	l.open(onPage)
+	switch control {
+	case atlas.NavContents:
+		l.a.Desk.Contents()
+	case atlas.NavFirst:
+		l.a.Desk.First()
+		l.a.Pages.Turn(LastLookedAt)
+	case atlas.NavFind:
+		l.view.kind = onFind
+	case atlas.NavNotes:
+		return l.write(ctx)
+	case atlas.NavBookmarks:
+		l.view.kind = onBookmarks
+	}
+	return false
+}
+
+// key answers a key of the search's keyboard.
+func (l *Loop) key(at int) {
+	k := l.painter().Shell().Lists.Keys[at]
+	types := k.Types
+	if k.Does == keys.Space {
+		types = " "
+	}
+	l.view.typed, l.view.page = words.Entered(l.view.typed, types, k.Does == keys.Delete), 0
+}
+
+// menu shows the corner menu and does what was chosen: the figures' sources go
+// back to it as About and the licence do.
+func (l *Loop) menu(ctx context.Context) (gone bool) {
+	for {
+		c, _ := l.session().MenuWith(ctx, l.t.Info, atlas.MenuAbout, atlas.MenuLicence, nil, nil)
+		if c == atlas.MenuFigures {
+			if c, _ = l.session().Licence(ctx, l.a.Desk.Figures(), nil, nil); c == screens.Back {
+				continue
+			}
+		} else if c == atlas.MenuClose {
+			l.t.Log.Printf("closed from the menu")
+			return true
+		}
+		return c == screens.Gone
+	}
+}
+
+// write opens the notebook of what is showing to be written in until the reader
+// leaves it.
+func (l *Loop) write(ctx context.Context) (gone bool) {
+	n := l.a.Desk.Write()
+	gone = writing.Pad{
+		Screen: l.t.Screen, Session: l.session(), Menu: l.menu,
+		Drawer: func(at surface.Layout) writing.Drawer { return l.a.Painter(at).Pad() },
+		Fault:  func(detail string) *image.RGBA { return l.painter().Message(l.a.Fault, detail).Frame },
+	}.Run(ctx, n)
+	l.a.Desk.Wrote()
+	return gone
+}

@@ -53,6 +53,31 @@ func TestABoard(t *testing.T) {
 	}
 }
 
+// The keys of a number are each figure once with the point and Delete, apart from each
+// other within their place; one that may be under nothing has its sign as well.
+func TestTheFiguresOfANumber(t *testing.T) {
+	t.Parallel()
+	const width, height = 1000, 580
+	area := screens.Rect(margin, margin, width, height)
+	for signed, want := range map[bool]string{false: "7894561230.", true: "7894561230.-"} {
+		board, typed := Figures(area, signed), ""
+		for i, k := range board {
+			typed += k.Types
+			if !k.Box.In(area) || k.Box.Empty() || k.Types == "" && (k.Does != Delete || k.Label == "") {
+				t.Errorf("%+v is out of its place", k)
+			}
+			for _, o := range board[:i] {
+				if k.Box.Overlaps(o.Box) {
+					t.Errorf("%+v and %+v overlap", k, o)
+				}
+			}
+		}
+		if len(typed) != len(want) || len(board) != len(want)+1 || strings.Trim(typed, want) != "" {
+			t.Errorf("the keys type %q, want %q in some order", typed, want)
+		}
+	}
+}
+
 // A cursor follows what is typed, a space at its end counted.
 func TestTheCursorFollows(t *testing.T) {
 	t.Parallel()

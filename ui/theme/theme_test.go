@@ -26,3 +26,11 @@ func TestTextOnAHueIsTheOneThatReadsBest(t *testing.T) {
 		}
 	}
 }
+
+// A line round a box shows against it, a black one's too.
+func TestAnEdgeShows(t *testing.T) {
+	t.Parallel()
+	if Edge(Black) == Black || Edge(White) != Black {
+		t.Error("an edge does not show")
+	}
+}

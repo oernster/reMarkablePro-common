@@ -80,6 +80,27 @@ func Board(at image.Point, width int, rows []string) []Key {
 	return out
 }
 
+// Figures are the keys of a number in r, three to a row, with what takes the last
+// one off. Signed adds the sign of a figure under nothing beside the point.
+func Figures(r image.Rectangle, signed bool) (out []Key) {
+	const across, down, apart = 3, 4, 20
+	w, h := (r.Dx()-(across-1)*apart)/across, (r.Dy()-(down-1)*apart)/down
+	at := func(i int) image.Rectangle {
+		return screens.Rect(r.Min.X+i%across*(w+apart), r.Min.Y+i/across*(h+apart), w, h)
+	}
+	for i, types := range []string{"7", "8", "9", "4", "5", "6", "1", "2", "3", ".", "0"} {
+		k := Key{Box: at(i), Types: types}
+		if types == "." && signed {
+			half := (w - apart) / 2
+			k.Box.Max.X = k.Box.Min.X + half
+			sign := k.Box.Add(image.Pt(half+apart, 0))
+			out = append(out, Key{Box: sign, Types: "-"})
+		}
+		out = append(out, k)
+	}
+	return append(out, Key{Box: at(across*down - 1), Does: Delete, Label: "Delete"})
+}
+
 // Pressed is the key of keys at p.
 func Pressed(keys []Key, p image.Point) (Key, bool) {
 	for _, k := range keys {
