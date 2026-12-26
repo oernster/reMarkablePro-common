@@ -5,6 +5,7 @@
 package news
 
 import (
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -19,21 +20,20 @@ type Headline struct {
 	Link string
 }
 
-// NewestFirst returns the headlines sorted newest first, at most limit of
-// them; the input is not changed.
+// NewestFirst returns the headlines sorted newest first, each story once
+// (Told), at most limit of them; the input is not changed.
 func NewestFirst(items []Headline, limit int) []Headline {
-	return NewestFirstBy(items, func(h Headline) time.Time { return h.Published }, limit)
+	sorted := NewestFirstBy(items, func(h Headline) time.Time { return h.Published })
+	var told Told
+	out := slices.DeleteFunc(sorted, told.Repeats)
+	return out[:min(len(out), limit)]
 }
 
 // NewestFirstBy returns items sorted newest first by the time at gives each,
-// items with the same time keeping their order, at most limit of them; the
-// input is not changed.
-func NewestFirstBy[T any](items []T, at func(T) time.Time, limit int) []T {
+// items with the same time keeping their order; the input is not changed.
+func NewestFirstBy[T any](items []T, at func(T) time.Time) []T {
 	out := append([]T(nil), items...)
 	sort.SliceStable(out, func(i, j int) bool { return at(out[i]).After(at(out[j])) })
-	if len(out) > limit {
-		out = out[:limit]
-	}
 	return out
 }
 

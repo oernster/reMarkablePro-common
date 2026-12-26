@@ -20,7 +20,7 @@ domain may not import this module's infrastructure.
 Module path `remarkablepro-common`.
 
 ```
-domain/news               Feed (with its publisher), Same and its checks, Headline, NewestFirst(By), IsWebLink
+domain/news               Feed (with its publisher), Same and its checks, Headline, NewestFirst(By), Told (no story twice), IsWebLink
 domain/freshness          when data has grown stale: StaleAfterCycles, Stale
 domain/text               FitWords, WrapWords, BreakWords (a word wider than its line, split)
 domain/choice             things turned on and off, kept as the names off; the last one on stays (Usable, Toggle, On)
