@@ -83,7 +83,9 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
                           Within draws a frame laid out for the whole image smaller, at a scale from an origin
                           (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top);
                           Inside, the size that shows it whole; Centred, drawing about a box's middle; Has, whether
-                          the fonts hold a letter; Over, more drawn on a frame already drawn
+                          the fonts hold a letter; Over, more drawn on a frame already drawn; Together, work shared
+                          between the cores, with Strips to share a frame out; Shared, shapes drawn into
+                          eight strips at once, the same pixels whatever the machine
 ui/album                  an app's built-in pictures at the sizes they are drawn, a page's scaled side by side
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/writing                a notebook on the screen: where a page and its tools sit (Geometry), how they are drawn
