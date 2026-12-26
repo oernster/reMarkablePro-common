@@ -44,6 +44,19 @@ func TestADrawingInAnotherLanguageIsLeftOut(t *testing.T) {
 	}
 }
 
+// A French map described in English is known by its name; a photograph of the
+// same name stays.
+func TestAFrenchMapToldInEnglish(t *testing.T) {
+	t.Parallel()
+	const told = "Map of nations producing the most quartz"
+	for categories, foreign := range map[string]bool{"Quartz|Map images that should use vector graphics": true, "Quartz": false} {
+		i := fileInfo{ExtMetadata: metadata{"Categories": {categories}, "ImageDescription": {told}}}
+		if i.foreign("Quartz gisements.jpg") != foreign {
+			t.Errorf("%q: foreign should be %v", categories, foreign)
+		}
+	}
+}
+
 // A picture an app chose for a topic was looked at by a person: it stays.
 func TestAChosenPictureStays(t *testing.T) {
 	t.Parallel()

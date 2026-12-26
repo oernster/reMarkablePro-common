@@ -251,6 +251,21 @@ func LineCounts(dir string) []string {
 	return bad
 }
 
+// released is the shape of a version, which is all a VERSION file holds.
+var released = regexp.MustCompile(`^\d+\.\d+\.\d+\n$`)
+
+// Versioned refuses a tree whose VERSION file is missing or holds no version.
+func Versioned(dir string) []string {
+	text, err := os.ReadFile(filepath.Join(dir, "VERSION"))
+	if err != nil {
+		return []string{err.Error()}
+	}
+	if !released.MatchString(strings.ReplaceAll(string(text), "\r\n", "\n")) {
+		return []string{"VERSION holds " + strconv.Quote(string(text)) + ", not a version"}
+	}
+	return nil
+}
+
 // Guards are every guard for a tree whose own module is module.
 func Guards(module string) map[string]func(string) []string {
 	return map[string]func(string) []string{
@@ -258,6 +273,7 @@ func Guards(module string) map[string]func(string) []string {
 		"colour home":  ColourHome,
 		"no user data": NoUserData,
 		"line counts":  LineCounts,
+		"versioned":    Versioned,
 	}
 }
 

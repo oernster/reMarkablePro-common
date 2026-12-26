@@ -22,6 +22,9 @@ var (
 	itself = regexp.MustCompile(`(?i)\bPD[- ](old|art)\b|CC-PD-Mark|\bPD US expired|\bold maps\b|\blocation maps\b`)
 	// tongued is a category that names the language of a file's words.
 	tongued = regexp.MustCompile(`(?i)\b(\w+)-language\b`)
+	// deposits is the French word in the name of each of one maker's maps of
+	// where gemstones are mined, one of which is described in English.
+	deposits = regexp.MustCompile(`(?i)\bgisements?\b`)
 	// english are small words only English has among those counted here.
 	english = strings.Fields("the of and with from by is are was for this that which showing shows at on its their as between")
 	// others are small words of French, German, Spanish, Italian, Dutch and
@@ -30,14 +33,14 @@ var (
 		"dem zur zum el los las del con una por il lo gli della di dei delle nel per van het een op uit da dos das com um uma")
 )
 
-// foreign reports whether the file is a map or a drawing with its words in
-// another language than English. They cannot be put into English, so it is no
-// use to a reader. A photograph stays whatever its maker wrote of it, as does an
-// old map, which is shown for itself.
+// foreign reports whether the file called name is a map or a drawing with its
+// words in another language than English. They cannot be put into English, so
+// it is no use to a reader. A photograph stays whatever its maker wrote of it,
+// as does an old map, which is shown for itself.
 //
 // Commons seldom says which language a drawing is in, so what its maker wrote
 // of it is taken for the drawing's own.
-func (i fileInfo) foreign() bool {
+func (i fileInfo) foreign(name string) bool {
 	categories := i.said("Categories")
 	if !drawn.MatchString(categories) || itself.MatchString(categories) {
 		return false
@@ -45,7 +48,7 @@ func (i fileInfo) foreign() bool {
 	if tongues := tongued.FindAllStringSubmatch(categories, -1); len(tongues) > 0 {
 		return !slices.ContainsFunc(tongues, func(m []string) bool { return strings.EqualFold(m[1], "English") })
 	}
-	return otherwise(markup.Fragment(i.said("ImageDescription"), ""))
+	return deposits.MatchString(name) || otherwise(markup.Fragment(i.said("ImageDescription"), ""))
 }
 
 // otherwise reports whether words are in another language than English, told

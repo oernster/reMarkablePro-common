@@ -10,7 +10,7 @@ import (
 // app stands for any app's own module in the planted trees.
 const app = "someapp/"
 
-// plant writes one file into an otherwise empty tree.
+// plant writes one file into a tree that holds only a version.
 func plant(t *testing.T, rel, content string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -18,8 +18,12 @@ func plant(t *testing.T, rel, content string) string {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
+	for at, text := range map[string]string{filepath.Join(dir, "VERSION"): "1.2.3\n", p: content} {
+		if at == p || rel != "VERSION" {
+			if err := os.WriteFile(at, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 	return dir
 }
@@ -45,6 +49,8 @@ func TestEveryGuardBitesOnAPlantedViolation(t *testing.T) {
 		{"no user data", "cmd/x.go", "package main\n// mail someone@" + "mailhost.net\n"},
 		{"line counts", "cmd/x.go", "package main\n" + strings.Repeat("\n", MaxLines)},
 		{"line counts", "cmd/x.go", "package main\n" + strings.Repeat("\n", MaxLines-DangerBand/2)},
+		{"versioned", "VERSION", ""},
+		{"versioned", "VERSION", "next\n"},
 	}
 	guards := Guards(app)
 	for _, p := range plants {

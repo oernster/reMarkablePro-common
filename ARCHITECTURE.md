@@ -10,6 +10,7 @@
 | I-4 | No user-specific data: no postcode, no email address | `archtest` (no user data) |
 | I-5 | No Go file over 400 lines; none in the 381 to 399 band | `archtest` (line counts) |
 | I-6 | Every guard can fail | `archtest/archtest_test.go` plants a violation for each and requires a failure |
+| I-7 | `VERSION` holds a version, never nothing | `archtest` (versioned) |
 
 The apps run the same guards over their own trees, naming their own module,
 so the layer rule holds across an app and this module together: an app's

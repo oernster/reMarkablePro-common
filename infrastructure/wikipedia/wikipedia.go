@@ -213,7 +213,7 @@ func (s Source) files(ctx context.Context, names, chosen []string, into map[stri
 		if len(f.ImageInfo) == 0 {
 			continue
 		}
-		if !slices.Contains(chosen, name) && f.ImageInfo[0].foreign() {
+		if !slices.Contains(chosen, name) && f.ImageInfo[0].foreign(name) {
 			continue
 		}
 		if pic := f.ImageInfo[0].picture(name); pic.Usable() {
