@@ -1,11 +1,12 @@
 # Setting up a reMarkable Paper Pro for the apps
 
-This guide covers everything from a stock tablet to a running app, for both
-reMarkablePro apps: the colour dashboard
+This guide covers everything from a stock tablet to a running app. It gives the
+commands for two of the apps, the colour dashboard
 ([InkBoard](https://github.com/oernster/InkBoard))
-and the newspaper ([Inkquirer](https://github.com/oernster/Inkquirer)). Steps 1 to 6 prepare the tablet
+and the newspaper ([Inkquirer](https://github.com/oernster/Inkquirer)); the
+others install as the newspaper does. Steps 1 to 6 prepare the tablet
 and happen once. Step 7 is per app. Commands run on the computer
-you build on: Windows (PowerShell), Linux or macOS (a terminal). Where the
+you build on: Windows (PowerShell), macOS or Linux (a terminal). Where the
 two differ, both are given; a command shown once works the same on all
 three.
 
@@ -118,7 +119,7 @@ ssh-keygen -t ed25519
 ```
 
 That writes two files in the `.ssh` folder of your home folder
-(`%USERPROFILE%\.ssh` on Windows, `~/.ssh` on Linux and macOS):
+(`%USERPROFILE%\.ssh` on Windows, `~/.ssh` on macOS and Linux):
 
 | File | What it is | Who may see it |
 |---|---|---|
@@ -132,7 +133,7 @@ On Windows:
 Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@10.11.99.1 "mkdir -p /home/root/.ssh && cat >> /home/root/.ssh/authorized_keys"
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
 cat ~/.ssh/id_ed25519.pub | ssh root@10.11.99.1 "mkdir -p /home/root/.ssh && cat >> /home/root/.ssh/authorized_keys"
@@ -227,7 +228,7 @@ go build -o remagic.exe .
 Set-Location ..\..
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
 git clone https://github.com/x-n2o/remagic.git
@@ -276,7 +277,7 @@ git clone https://github.com/oernster/reMarkablePro-common.git
 .\reMarkablePro-common\autostart.ps1 -Tablet <tablet address>
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
 git clone https://github.com/oernster/reMarkablePro-common.git
@@ -292,7 +293,7 @@ put back until the next restart. If the tablet goes down within
 about 20 seconds of AppLoad starting three times in a row, the next restart
 stays stock, then it tries again. The three presses work as before.
 
-To take it out, run it with `-Remove` on Windows; on Linux and macOS put
+To take it out, run it with `-Remove` on Windows; on macOS and Linux put
 `remove` after the address.
 
 ### After a reMarkable software update
@@ -327,7 +328,7 @@ Set-Location ..\..
 .\reMarkablePro-common\autostart.ps1 -Tablet <tablet address>
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
 cd remagic/cli
@@ -348,7 +349,7 @@ app was cloned from. A copy already there is used as it is; update it with
 `git -C ../reMarkablePro-common pull`.
 
 Each app has its scripts twice: `build.ps1` and `deploy.ps1` for Windows,
-`build.sh` and `deploy.sh` for Linux and macOS. They do the same steps and
+`build.sh` and `deploy.sh` for macOS and Linux. They do the same steps and
 build the same binary.
 
 **The dashboard:**
@@ -371,7 +372,7 @@ Set-Location InkBoard
 .\deploy.ps1 -Tablet <tablet address> -SettingsFile <path to your settings.json>
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
 git clone https://github.com/oernster/InkBoard.git
@@ -403,7 +404,7 @@ Set-Location Inkquirer
 .\deploy.ps1 -Tablet <tablet address>
 ```
 
-On Linux and macOS:
+On macOS and Linux:
 
 ```sh
 git clone https://github.com/oernster/Inkquirer.git
@@ -429,8 +430,8 @@ success:
 
 Close an app on the tablet before deploying a new build over it (each has
 Close in its corner menu). Then open AppLoad on the tablet and start the app.
-The other apps, CurioVault, InkEpoch and WildFolio, install the same way as
-The Inkquirer.
+The other apps, CurioVault, InkEpoch, WildFolio, InkCosmos and InkMatter, install
+the same way as The Inkquirer.
 
 If a new build changes an app's icon, AppLoad may go on showing the old one
 until the tablet is restarted.

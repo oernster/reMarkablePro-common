@@ -2,9 +2,10 @@
 
 The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
 (`InkBoard`), the newspaper (`Inkquirer`), the encyclopaedia (`CurioVault`),
-the historical atlas (`InkEpoch`) and the field guide (`WildFolio`). One copy of the news feeds, the story
-and article readers, the screen client and the shared screens, so the apps
-cannot drift apart.
+the historical atlas (`InkEpoch`), the field guide (`WildFolio`), the atlas of
+the universe (`InkCosmos`) and the atlas of matter (`InkMatter`). One copy of the
+news feeds, the story and article readers, the screen client and the shared
+screens, so the apps cannot drift apart.
 
 ## Who it is for
 
@@ -19,7 +20,7 @@ scripts make the first time they run.
 
 ## What it holds
 
-- **News:** feeds, headlines in newest-first order, the built-in feed
+- **News:** feeds, headlines newest first with each story once, the built-in feed
   catalogue (UK and international) and its category screens' wording.
 - **Stories:** a story's text and pictures read from its page, each picture
   with its caption in its place, falling back to the feed's summary with the

@@ -13,7 +13,7 @@ temporary folder).
 .\test.ps1
 ```
 
-On Linux and macOS, `./test.sh` runs the same gate through `gate.sh`.
+On macOS and Linux, `./test.sh` runs the same gate through `gate.sh`.
 
 `test.ps1` runs `gate.ps1`, the gate every reMarkablePro repository runs
 from its own `test.ps1`, naming the folders to format, the packages held at
@@ -47,8 +47,9 @@ passed.
 
 ### The rules are right
 
-`domain/news` checks a feed's name and address, newest-first ordering and
-which links are web links; `domain/text` checks cutting at a word with an
+`domain/news` checks a feed's name and address, newest-first ordering,
+which links are web links and that a story told twice appears once, while two
+episodes of a programme both do; `domain/text` checks cutting at a word with an
 ellipsis, wrapping and splitting a word wider than its line; `domain/choice`
 checks that the last thing on stays on and that a saved name no longer
 listed is dropped. `domain/article` checks that the first aside in an
