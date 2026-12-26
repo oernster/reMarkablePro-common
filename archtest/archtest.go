@@ -183,6 +183,10 @@ var userData = []*regexp.Regexp{
 	regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}`),
 }
 
+// embedded is a picture within a file, as a drawing holds one: letters and
+// figures that spell nothing but can look like a postcode.
+var embedded = regexp.MustCompile(`data:image/[a-z+]+;base64,[A-Za-z0-9+/=]+`)
+
 // standIn marks the reserved example domain (RFC 2606), which is never
 // anyone's real address.
 const standIn = "@example."
@@ -206,8 +210,9 @@ func NoUserData(dir string) []string {
 		if err != nil {
 			return err
 		}
+		words := embedded.ReplaceAllString(string(b), "")
 		for _, re := range userData {
-			for _, m := range re.FindAllString(string(b), -1) {
+			for _, m := range re.FindAllString(words, -1) {
 				if strings.Contains(m, standIn) {
 					continue
 				}

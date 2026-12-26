@@ -1,0 +1,45 @@
+package album
+
+import (
+	"errors"
+	"image"
+	"sync/atomic"
+	"testing"
+
+	"remarkablepro-common/testkit"
+)
+
+// A page's pictures are each read once, whole or cut to fill their room; the
+// oldest are let go. One that cannot be read is said in the log and left out.
+func TestAPagesPictures(t *testing.T) {
+	t.Parallel()
+	var reads atomic.Int32
+	log := &testkit.Log{}
+	a := New(func(key string) (image.Image, error) {
+		reads.Add(1)
+		switch key {
+		case "gone":
+			return nil, errors.New("not there")
+		case "broken":
+			panic("a broken file")
+		}
+		return image.NewRGBA(image.Rect(0, 0, 40, 20)), nil
+	}, 2, log)
+	room := image.Pt(10, 10)
+	whole, fills := Want[string]{Key: "a", Room: room}, Want[string]{Key: "a", Room: room, Fills: true}
+	page := a.All([]Want[string]{whole, whole, fills})
+	if page[0].Bounds().Size() != image.Pt(10, 5) || page[1] != page[0] || page[2].Bounds().Size() != room || reads.Load() != 2 {
+		t.Errorf("%v and %v from %d reads", page[0].Bounds(), page[2].Bounds(), reads.Load())
+	}
+	if a.All([]Want[string]{whole})[0] != page[0] || reads.Load() != 2 {
+		t.Error("a picture held is read again")
+	}
+	a.All([]Want[string]{{Key: "b", Room: room}})
+	if a.All([]Want[string]{whole}); reads.Load() != 4 {
+		t.Errorf("the oldest is still held after %d reads", reads.Load())
+	}
+	bad := a.All([]Want[string]{{Key: "gone", Room: room}, {Key: "broken", Room: room}, whole})
+	if bad[0] != nil || bad[1] != nil || bad[2] == nil || !log.Says("picture of gone: not there") || !log.Says("picture of broken: a fault: a broken file") {
+		t.Errorf("a page of faults is %v", bad)
+	}
+}

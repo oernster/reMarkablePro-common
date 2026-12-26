@@ -50,6 +50,8 @@ infrastructure/wikipedia  reading.Source: an article from one request for its wo
 infrastructure/packing    the one format built-in data is written and read in (Writer, Reader): counts capped
 infrastructure/pinned     a published file read only as the version its SHA-256 names; for the commands that make
                           an app's data, never an app
+infrastructure/freepicture  the pictures built into an app from Wikimedia Commons: which licences allow it (Licence), one
+                          fetched and made smaller (Maker), its line in the table of credits (Credit); never in an app
 infrastructure/answers    what a server answered kept in a folder for such a command to run again
 infrastructure/library    reading.Library: the kept articles, a file each, with an index
 infrastructure/shelf      the four adapters above and below put together over one folder (Open)
@@ -75,6 +77,7 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
                           (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top);
                           Inside, the size that shows it whole; Centred, drawing about a box's middle; Has, whether
                           the fonts hold a letter; Over, more drawn on a frame already drawn
+ui/album                  an app's built-in pictures at the sizes they are drawn, a page's scaled side by side
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/screens                the shared screens: geometry, painting, the loops

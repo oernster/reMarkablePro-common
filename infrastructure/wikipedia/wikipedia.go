@@ -5,6 +5,7 @@ package wikipedia
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -168,7 +169,20 @@ type fileInfo struct {
 	ThumbURL                string
 	ThumbWidth, ThumbHeight int
 	Width, Height           int
-	ExtMetadata             map[string]struct{ Value any }
+	ExtMetadata             metadata
+}
+
+// metadata is what a file says of itself. One that says nothing answers with
+// an empty list in place of a table.
+type metadata map[string]struct{ Value any }
+
+// UnmarshalJSON reads either.
+func (m *metadata) UnmarshalJSON(raw []byte) error {
+	var none []any
+	if json.Unmarshal(raw, &none) == nil && len(none) == 0 {
+		return nil
+	}
+	return json.Unmarshal(raw, (*map[string]struct{ Value any })(m))
 }
 
 // files adds to into the pictures named names that can be shown.

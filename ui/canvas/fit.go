@@ -25,6 +25,11 @@ func Inside(size, room image.Point) image.Point {
 	return image.Pt(max(1, room.Y*size.X/size.Y), room.Y)
 }
 
+// Whole is img scaled whole to the largest size room lets it be.
+func Whole(img image.Image, room image.Point) image.Image {
+	return Fit(img, Inside(img.Bounds().Size(), room))
+}
+
 // Fit is img cut to size's shape about its centre and scaled to size: a
 // picture filling its space on the page, as a newspaper crops one. An empty
 // picture gives a white one.

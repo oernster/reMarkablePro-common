@@ -2,6 +2,7 @@ package wikipedia
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -104,6 +105,21 @@ func TestAnArticleIsRead(t *testing.T) {
 	topic.Picture = "Chosen_one.jpg"
 	if _, err := w.source(t, log).Article(context.Background(), topic); err != nil || !strings.HasPrefix(w.asked[3], "File:Chosen one.jpg|") {
 		t.Errorf("a topic naming its picture: %v, asked %q", err, w.asked)
+	}
+}
+
+// A file that says nothing of itself answers with an empty list: it is left
+// out and the article is read all the same.
+func TestAFileThatSaysNothingOfItself(t *testing.T) {
+	t.Parallel()
+	const bare = `{"title":"File:In text.png","imageinfo":[{"width":300,"height":200,"thumburl":"https://example.com/a.png","thumbwidth":300,"thumbheight":200,"extmetadata":[]}]}`
+	w := &wiki{page: fmt.Sprintf(pageForm, "Sample", pageText), files: `{"query":{"pages":[` + file("Main one.jpg", thumbs+"m.jpg", 4000, 3000, 1280, 960, free) + "," + bare + `]}}`}
+	a, err := w.source(t, &logLines{}).Article(context.Background(), article.Topic{Title: "Sample"})
+	if err != nil || !a.Main.Usable() || len(a.Parts) != 1 {
+		t.Errorf("%+v: %v", a, err)
+	}
+	if err := json.Unmarshal([]byte(`["what is this"]`), &metadata{}); err == nil {
+		t.Error("a list that says something is read as nothing")
 	}
 }
 

@@ -41,6 +41,7 @@ func TestEveryGuardBitesOnAPlantedViolation(t *testing.T) {
 		{"boundaries", "infrastructure/feeds/x.go", "package feeds\nimport _ \"" + Common + "testkit\"\n"},
 		{"colour home", "internal/ui/paint/x.go", "package paint\nimport \"image/color\"\nvar c = color.RGBA{1, 2, 3, 4}\n"},
 		{"no user data", "README.md", "Lives at AB1 " + "2XY.\n"},
+		{"no user data", "x.svg", "<image href='data:image/png;base64,AAAA'/><text>AB1 " + "2XY</text>"},
 		{"no user data", "cmd/x.go", "package main\n// mail someone@" + "mailhost.net\n"},
 		{"line counts", "cmd/x.go", "package main\n" + strings.Repeat("\n", MaxLines)},
 		{"line counts", "cmd/x.go", "package main\n" + strings.Repeat("\n", MaxLines-DangerBand/2)},
@@ -64,6 +65,7 @@ func TestTheGuardsAllowWhatTheRulePermits(t *testing.T) {
 		{"cmd/x.go", "package main\nimport _ \"" + Common + "infrastructure/qtfb\"\n"},
 		{"infrastructure/feeds/x_test.go", "package feeds\nimport _ \"" + Common + "testkit\"\n"},
 		{"ui/theme/x.go", "package theme\nimport \"image/color\"\nvar c = color.RGBA{1, 2, 3, 4}\n"},
+		{"x.svg", "<image href='data:image/png;base64,aaaa/AB1" + "2XY+aa=='/>"},
 		{"README.md", "Mail someone@" + "example.com, Sample Town.\n"},
 	}
 	guards := Guards(app)
