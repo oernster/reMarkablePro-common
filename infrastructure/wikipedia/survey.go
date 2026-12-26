@@ -69,6 +69,7 @@ func (s Source) surveyed(ctx context.Context, topics []article.Topic) ([]Finding
 	}
 	wrong := make([][]string, len(topics))
 	pictures := make([]string, len(topics))
+	var chosen []string
 	for i, t := range topics {
 		note := func(s string) { wrong[i] = append(wrong[i], s) }
 		title := t.Title
@@ -93,10 +94,12 @@ func (s Source) surveyed(ctx context.Context, topics []article.Topic) ([]Finding
 		}
 		if pictures[i] = canonical(t.Picture); pictures[i] == "" {
 			pictures[i] = canonical(property(page.PageProps, "page_image_free"))
+		} else {
+			chosen = append(chosen, pictures[i])
 		}
 	}
 	files := map[string]article.Picture{}
-	if err := s.files(ctx, slices.DeleteFunc(slices.Clone(pictures), func(n string) bool { return n == "" }), files); err != nil {
+	if err := s.files(ctx, slices.DeleteFunc(slices.Clone(pictures), func(n string) bool { return n == "" }), chosen, files); err != nil {
 		return nil, err
 	}
 	var out []Finding

@@ -133,7 +133,7 @@ func (s Source) withPictures(ctx context.Context, a article.Article) (article.Ar
 	}
 	files := map[string]article.Picture{}
 	for some := range slices.Chunk(names, filesAtOnce) {
-		if err := s.files(ctx, some, files); err != nil {
+		if err := s.files(ctx, some, []string{canonical(a.Topic.Picture)}, files); err != nil {
 			return article.Article{}, err
 		}
 	}
@@ -185,8 +185,9 @@ func (m *metadata) UnmarshalJSON(raw []byte) error {
 	return json.Unmarshal(raw, (*map[string]struct{ Value any })(m))
 }
 
-// files adds to into the pictures named names that can be shown.
-func (s Source) files(ctx context.Context, names []string, into map[string]article.Picture) error {
+// files adds to into the pictures named names that can be shown; those chosen
+// for a topic were looked at by a person, whatever language their words are in.
+func (s Source) files(ctx context.Context, names, chosen []string, into map[string]article.Picture) error {
 	titles := make([]string, len(names))
 	for i, n := range names {
 		titles[i] = "File:" + n
@@ -195,7 +196,7 @@ func (s Source) files(ctx context.Context, names []string, into map[string]artic
 	if err := s.ask(ctx, url.Values{
 		"action": {"query"}, "prop": {"imageinfo"}, "titles": {strings.Join(titles, "|")},
 		"iiprop": {"url|size|extmetadata"}, "iiurlwidth": {strconv.Itoa(PictureWidth)},
-		"iiextmetadatafilter": {"LicenseShortName|Artist|NonFree"},
+		"iiextmetadatafilter": {"LicenseShortName|Artist|NonFree|Categories|ImageDescription"},
 	}, &got); err != nil {
 		return err
 	}
@@ -212,6 +213,9 @@ func (s Source) files(ctx context.Context, names []string, into map[string]artic
 		if len(f.ImageInfo) == 0 {
 			continue
 		}
+		if !slices.Contains(chosen, name) && f.ImageInfo[0].foreign() {
+			continue
+		}
 		if pic := f.ImageInfo[0].picture(name); pic.Usable() {
 			into[name] = pic
 		}
@@ -219,7 +223,13 @@ func (s Source) files(ctx context.Context, names []string, into map[string]artic
 	return nil
 }
 
-func (i fileInfo) said(key string) string { return fmt.Sprint(i.ExtMetadata[key].Value) }
+// said is what the file says of key, nothing when it says nothing.
+func (i fileInfo) said(key string) string {
+	if v, ok := i.ExtMetadata[key]; ok {
+		return fmt.Sprint(v.Value)
+	}
+	return ""
+}
 
 // picture is the file as a picture, not a usable one when it is not free, in
 // a form the app cannot draw or larger than it decodes.

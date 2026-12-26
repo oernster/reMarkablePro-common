@@ -110,7 +110,8 @@ short wait waited out, a longer refusal left alone, a server that never answers
 given up on. `infrastructure/wikipedia` reads sample pages written in
 Wikipedia's form: what is left out, lists, quotations, captions, raised and
 lowered letters, equations and one that cannot be written; pictures with no
-licence; a missing article. `infrastructure/library` and
+licence; a map whose words are in another language, which is left out; a missing
+article. `infrastructure/library` and
 `infrastructure/statefile` read back what they wrote, say so when they cannot
 and set a damaged file aside. `infrastructure/shelf` opens one folder twice and
 finds the article and the picture there with one request made in all.

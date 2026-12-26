@@ -58,7 +58,8 @@ infrastructure/picture    story.Pictures: a picture fetched (Bytes) and decoded 
 infrastructure/pace       an HTTP transport that parts requests to one host, waits out a short refusal and leaves a
                           longer one alone
 infrastructure/wikipedia  reading.Source: an article from one request for its words and one for its pictures, equations
-                          from their MathML; At reads one at a revision; Survey checks many titles; Holds checks
+                          from their MathML, a map or a drawing in another language left out; At reads one at a
+                          revision; Survey checks many titles; Holds checks
                           sentences against an article word for word, Tell shows the ones to pick from
 infrastructure/wikibox    Wikipedia's wikitext at recorded revisions: its templates, its boxes of figures and its
                           sentences, for a command that makes an app's data (Pages, Named, Plain, Check)

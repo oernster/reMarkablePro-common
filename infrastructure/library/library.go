@@ -22,7 +22,7 @@ import (
 const (
 	// Format versions the article files; one of another version is fetched
 	// again.
-	Format     = 1
+	Format     = 2
 	indexFile  = "index.json"
 	articleExt = ".article"
 )
