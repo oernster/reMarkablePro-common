@@ -14,6 +14,7 @@ import (
 type Notebooks interface {
 	Read(key string) (ink.Book, error)
 	Write(key string, b ink.Book) error
+	Remove(key string) error
 	Names() []string
 }
 
@@ -98,18 +99,38 @@ func (d *Desk[S, P]) Write() *notebook.Notebook {
 	})
 }
 
+// Kit is what the notebooks share, for those an app keeps itself.
+func (d *Desk[S, P]) Kit() *notebook.Kit { return d.kit }
+
 // Wrote puts what is showing at the head of the list of notes, when it has any.
 func (d *Desk[S, P]) Wrote() {
 	t, ok := d.matter()
 	if !ok {
 		return
 	}
-	delete(d.books, t.Key)
-	d.wrote = slices.DeleteFunc(d.wrote, func(key string) bool { return key == t.Key })
+	d.forget(t.Key)
 	if d.book(t.Key).Written() > 0 {
 		d.wrote = append([]string{t.Key}, d.wrote...)
 	}
 	d.save()
+}
+
+// Unwrite removes the notebook of a key, as when the entry of a journal that it
+// was about is removed: nothing the desk read of it before is left. One that
+// cannot be removed stays listed.
+func (d *Desk[S, P]) Unwrite(key string) error {
+	if err := d.notebooks.Remove(key); err != nil {
+		return err
+	}
+	d.forget(key)
+	d.save()
+	return nil
+}
+
+// forget drops what was read of a notebook and its place in the list.
+func (d *Desk[S, P]) forget(key string) {
+	delete(d.books, key)
+	d.wrote = slices.DeleteFunc(d.wrote, func(k string) bool { return k == key })
 }
 
 // notes are the things written about, the latest first; those whose place in the

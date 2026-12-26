@@ -46,19 +46,31 @@ func (p *Painter) Notes(of []atlas.Written, page int) Drawn {
 // large as on its own page, else as small as fits down to a half.
 func (s *Sheet) hand(r image.Rectangle, of []ink.Stroke) {
 	const smallest = 0.5
-	box := ink.Covered(of)
-	scale := s.p.pad.Geometry().Scale
-	fits := min(float64(r.Dx())/(box.X1-box.X0), float64(r.Dy())/(box.Y1-box.Y0))
-	scale *= max(smallest, min(1, fits/scale))
-	to := func(p ink.Point) ink.Point {
-		return ink.Point{X: float64(r.Min.X) + (p.X-box.X0)*scale, Y: float64(r.Min.Y) + (p.Y-box.Y0)*scale, W: p.W * scale}
-	}
-	part := s.Img.SubImage(r).(*image.RGBA)
+	most := s.p.pad.Geometry().Scale
+	box, scale, to := start(r, of, smallest*most, most)
 	for _, y := range writing.Lines(box.Y0, box.Y0+float64(r.Dy())/scale) {
 		row := int(to(ink.Point{Y: y}).Y)
 		s.Fill(image.Rect(r.Min.X, row, r.Max.X, row+1), theme.Line)
 	}
+	s.Hand(r, of, smallest*most, most)
+}
+
+// Hand draws the start of what is written inside r, a unit of its page between least and most
+// pixels, without the lines of the paper.
+func (s *Sheet) Hand(r image.Rectangle, of []ink.Stroke, least, most float64) {
+	_, _, to := start(r, of, least, most)
+	part := s.Img.SubImage(r).(*image.RGBA)
 	for _, st := range of {
 		writing.Ink(part, st, to)
+	}
+}
+
+// start is where the start of what is written goes in r: what it covers, its scale and the
+// place of a point.
+func start(r image.Rectangle, of []ink.Stroke, least, most float64) (box ink.Box, scale float64, to func(ink.Point) ink.Point) {
+	box = ink.Covered(of)
+	scale = min(max(least, min(float64(r.Dx())/(box.X1-box.X0), float64(r.Dy())/(box.Y1-box.Y0))), most)
+	return box, scale, func(p ink.Point) ink.Point {
+		return ink.Point{X: float64(r.Min.X) + (p.X-box.X0)*scale, Y: float64(r.Min.Y) + (p.Y-box.Y0)*scale, W: p.W * scale}
 	}
 }

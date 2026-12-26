@@ -60,25 +60,42 @@ func (p *Painter) Bookmarks(rows []atlas.Listed, keeps, written bool, note strin
 // Find draws the search: what has been typed, a page of what it found, else what
 // is said when it finds none and the keyboard.
 func (p *Painter) Find(of atlas.Search, page int) Drawn {
-	s, at := p.Titled(atlas.FindTitle), p.g.Lists
+	return p.Searching(atlas.FindTitle, of, page, Look, Key)
+}
+
+// Searching is Find for a search of an app's own: look is what a row asks for and key what a
+// key of the board does.
+func (p *Painter) Searching(title string, of atlas.Search, page int, look, key Act) Drawn {
+	s, at := p.Titled(title), p.g.Lists
 	keys.Typed(s.Canvas, at.Typed, of.Typed, keys.Px)
 	pages := screens.Pages(len(of.Rows), len(at.Found))
 	page = min(page, pages-1)
 	from, to := screens.OnPage(len(of.Rows), len(at.Found), page)
 	for i, row := range of.Rows[from:to] {
-		s.listed(at.Found[i], row, Look)
+		s.listed(at.Found[i], row, look)
 	}
 	if of.None != "" {
 		const down = 66
 		first := at.Found[0]
 		s.Warn(of.None, image.Pt(first.Min.X, first.Min.Y+down), first.Dx(), 2)
 	}
-	keys.Draw(s.Canvas, at.Keys)
-	for i, k := range at.Keys {
-		s.Spot(k.Box, Key, i)
-	}
+	s.Board(key)
 	s.Bar(page, pages)
 	return s.MenuAlone()
+}
+
+// Board draws the keys of the search, each of which asks for act.
+func (s *Sheet) Board(act Act) {
+	keys.Draw(s.Canvas, s.g.Lists.Keys)
+	for i, k := range s.g.Lists.Keys {
+		s.Spot(k.Box, act, i)
+	}
+}
+
+// Entered is what has been typed once a key of the board is tapped.
+func (l Lists) Entered(typed string, key int) string {
+	k := l.Keys[key]
+	return atlas.Entered(typed, k.Types, k.Does == keys.Delete)
 }
 
 // listed draws a line of a list: its name over the smaller line, with a cross that

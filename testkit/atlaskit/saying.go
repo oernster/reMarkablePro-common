@@ -91,7 +91,10 @@ func (p Saying) About(screens.About) *image.RGBA         { return p.frame("about
 func (p Saying) Licence(v story.View, _ int) *image.RGBA { return p.frame("licence %s", v.Title) }
 
 // Pad draws notebooks as they are, their frames saying what was drawn.
-func (p Saying) Pad() writing.Drawer { return pad{p.of.Pad(), p} }
+func (p Saying) Pad() writing.Drawer { return p.Writes(p.of.Pad()) }
+
+// Writes is Pad for what draws an app's own notebooks.
+func (p Saying) Writes(of writing.Drawer) writing.Drawer { return pad{of, p} }
 
 type pad struct {
 	writing.Drawer

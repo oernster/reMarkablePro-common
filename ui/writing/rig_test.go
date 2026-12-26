@@ -59,6 +59,9 @@ type rig struct {
 	after  func(time.Duration) <-chan time.Time
 	menus  chan bool // what the menu answers
 	done   chan bool // whether the run is over, once it is left
+	// around puts what is an app's own round a painter and own answers a tap on it; nil for none.
+	around func(drawn) Drawer
+	own    func(Spot, *notebook.Notebook) Then
 }
 
 func newRig(t *testing.T) *rig {
@@ -72,11 +75,14 @@ func (r *rig) start() {
 	if err != nil {
 		r.t.Fatal(err)
 	}
+	if r.around == nil {
+		r.around = func(d drawn) Drawer { return d }
+	}
 	painters := map[surface.Layout]Drawer{
-		surface.Portrait: drawn{New(portrait, fonts), r.places}, surface.Landscape: drawn{New(landscape, fonts), r.places},
+		surface.Portrait: r.around(drawn{New(portrait, fonts), r.places}), surface.Landscape: r.around(drawn{New(landscape, fonts), r.places}),
 	}
 	pad := Pad{
-		Screen: r.screen, Drawer: func(l surface.Layout) Drawer { return painters[l] },
+		Screen: r.screen, Own: r.own, Drawer: func(l surface.Layout) Drawer { return painters[l] },
 		Session: screens.Session{Screen: r.screen, Drawer: func() screens.Drawer { return asker{} }, After: r.after, Guard: func(work func()) { work() }, Log: r.log},
 		Menu: func(context.Context) bool {
 			r.screen.Show(testkit.Frame(portrait.Width, portrait.Height, "menu"))

@@ -93,6 +93,29 @@ type Pages interface {
 	Leave()
 }
 
+// Dragger is Pages with something on them that a drag moves. Drag answers false where
+// there is nothing to move: the drag is then a tap where it lifted.
+type Dragger interface {
+	Drag(l surface.Layout, d surface.Drag) (moved bool)
+}
+
+// Padder is Pages that may have a notebook of the app's own to be written in, in place of a
+// page. Pad answers it, nil where a page is showing; it is asked after each tap.
+type Padder interface{ Pad() *Pad }
+
+// Pad is such a notebook: what draws it and what answers a tap on the places of the app's
+// own, as writing.Pad has them. Left is called once the reader has left it, unless the run
+// is over.
+type Pad struct {
+	Notebook *notebook.Notebook
+	Drawer   func(surface.Layout) writing.Drawer
+	Own      func(writing.Spot, *notebook.Notebook) writing.Then
+	Left     func()
+}
+
+// DragLeast is how far a finger or a pen moves before its lift is a drag.
+const DragLeast = 40
+
 // Tablet is what an app runs on, as its composition root hands it over.
 type Tablet struct {
 	Stock reading.Stock
@@ -144,6 +167,7 @@ type Loop struct {
 	a     Atlas
 	view  view
 	spots []atlas.Spot
+	drags <-chan surface.Drag // nil for an app with nothing to drag
 
 	pictures *reader.Loader
 	article  reader.Article
@@ -155,7 +179,11 @@ func New(t Tablet, a Atlas) *Loop {
 	read := func(ctx context.Context, w reader.Want) (image.Image, error) {
 		return t.Stock.Pictures.Picture(ctx, w.Link)
 	}
-	return &Loop{t: t, a: a, pictures: reader.NewLoader(read, t.Awake, t.Log), fetcher: reader.NewFetcher(t.Stock, t.Awake, t.Log)}
+	l := &Loop{t: t, a: a, pictures: reader.NewLoader(read, t.Awake, t.Log), fetcher: reader.NewFetcher(t.Stock, t.Awake, t.Log)}
+	if _, ok := a.Pages.(Dragger); ok {
+		l.drags = t.Screen.Drags(DragLeast)
+	}
+	return l
 }
 
 // Run shows the atlas until ctx ends, the window closes or the menu closes it.
@@ -175,6 +203,10 @@ func (l *Loop) Run(ctx context.Context) {
 			l.guard(func() { l.tookArticle(ctx, f) })
 		case b := <-l.pictures.Loaded():
 			l.guard(func() { l.tookPictures(ctx, b) })
+		case d := <-l.drags:
+			if l.drag(ctx, d) {
+				return
+			}
 		case p := <-l.t.Screen.Taps():
 			if l.tap(ctx, p) {
 				return

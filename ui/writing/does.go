@@ -45,7 +45,7 @@ func (b *open) retooled() {
 		return
 	}
 	shut, g := b.panel, b.geometry()
-	b.part(image.Rect(0, 0, b.frame.Rect.Max.X, g.Area.Min.Y))
+	b.part(image.Rect(0, 0, b.frame.Rect.Max.X, g.Bar[0].Max.Y))
 	b.part(shut.Union(b.panel))
 	b.redraw(ink.Box{})
 }
@@ -194,14 +194,37 @@ func (b *open) saved(err error) {
 	}
 }
 
-// flush saves what is not saved yet and waits for it.
-func (b *open) flush() {
-	b.n.Up()
-	b.unsaved, b.still = nil, nil
+// await waits for the save under way.
+func (b *open) await() {
 	if b.saving != nil {
 		b.n.Saved(<-b.saving)
 		b.saving = nil
 	}
+}
+
+// own has the app answer a tap on a place of its own, once nothing is being saved, so that
+// it may take the notebook away.
+func (b *open) own(s Spot) {
+	b.await()
+	switch b.Own(s, b.n) {
+	case Taken:
+		b.left, b.taken = true, true
+	case Whole:
+		b.draw()
+	default:
+		b.part(b.geometry().Strip)
+		b.redraw(ink.Box{}) // which shows a note it told
+	}
+}
+
+// flush saves what is not saved yet and waits for it.
+func (b *open) flush() {
+	if b.taken {
+		return
+	}
+	b.n.Up()
+	b.unsaved, b.still = nil, nil
+	b.await()
 	if b.n.Unsaved() {
 		b.n.Saved(tried(b.n.Saving()))
 	}

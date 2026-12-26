@@ -12,6 +12,7 @@ import (
 	"remarkablepro-common/testkit/atlaskit/small"
 	"remarkablepro-common/ui/atlas"
 	"remarkablepro-common/ui/atlas/loop"
+	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/reader"
 	"remarkablepro-common/ui/screens"
@@ -40,6 +41,7 @@ type painter struct {
 type pages struct {
 	desk     *small.Desk
 	painters loop.Painters[painter]
+	fonts    *canvas.Fonts
 	page     int
 	asks     bool
 	broken   bool
@@ -73,6 +75,15 @@ func (p *pages) Tap(_ surface.Layout, s atlas.Spot, _ image.Point) {
 	}
 }
 
+// Drag moves the list along by drags to the left, which stand in for a map's.
+func (p *pages) Drag(_ surface.Layout, d surface.Drag) bool {
+	if d.By().X >= 0 {
+		return false
+	}
+	p.page++
+	return true
+}
+
 func (p *pages) Turn(page int) { p.page = page }
 func (p *pages) Leave()        { p.page, p.asks = 0, false }
 
@@ -84,6 +95,12 @@ type rig struct {
 
 func running(t *testing.T, desk *small.Desk) rig {
 	t.Helper()
+	return runs(t, desk, func(p *pages) loop.Pages { return p })
+}
+
+// runs is running with its pages as an app has them.
+func runs(t *testing.T, desk *small.Desk, as func(*pages) loop.Pages) rig {
+	t.Helper()
 	r := atlaskit.NewRig(t)
 	of := func(l surface.Layout) painter {
 		p := atlas.New(atlas.For(l), r.Fonts, screens.About{Title: "Small"}, atlas.Firsts{Control: map[int]atlas.Control{int(small.Planets): atlas.ToList}})
@@ -91,7 +108,7 @@ func running(t *testing.T, desk *small.Desk) rig {
 	}
 	painters := loop.Painters[painter]{Landscape: of(surface.Landscape), Portrait: of(surface.Portrait)}
 	r.Runs(loop.New(r.Tablet(), loop.Atlas{
-		Fault: fault, Desk: desk, Pages: &pages{desk: desk, painters: painters},
+		Fault: fault, Desk: desk, Pages: as(&pages{desk: desk, painters: painters, fonts: r.Fonts}),
 		Painter: func(l surface.Layout) loop.Painter { return painters.For(l) },
 	}))
 	r.Sees("page  0")
@@ -122,6 +139,8 @@ func TestGoingAbout(t *testing.T) {
 	r.Sees("page Planets 3")
 	r.Does(atlas.Turn, 1)
 	r.Sees("list 1")
+	r.Does(atlas.Move, 1)
+	r.Sees("page Planets 3, list 0") // the next thing opens at its first page
 	r.Does(ask, 0)
 	r.Sees("asks true")
 	r.Does(atlas.Back, 0)
@@ -133,6 +152,22 @@ func TestGoingAbout(t *testing.T) {
 	r.Screen.Tap(image.Pt(1, 1)) // nothing is there
 	r.Does(planet, 2)
 	r.Sees("page Planets 2")
+}
+
+// A drag moves what a page has to move; any other is a tap where it lifted, as is one
+// over what is no page.
+func TestDrags(t *testing.T) {
+	t.Parallel()
+	r := onVenus(t)
+	r.Screen.Drag(surface.Drag{From: image.Pt(500, 9), To: image.Pt(100, 9)})
+	r.Sees("page Planets 2, list 1")
+	at := func(act atlas.Act, i int) image.Point { b := r.Box(act, i); return b.Min.Add(b.Size().Div(2)) }
+	r.Screen.Drag(surface.Drag{To: at(atlas.Move, 1)})
+	r.Sees("page Planets 3")
+	r.Does(atlas.Go, atlas.NavBookmarks)
+	r.Sees("bookmarks 0")
+	r.Screen.Drag(surface.Drag{From: image.Pt(1600, 9), To: at(atlas.Keep, 0)})
+	r.Sees("bookmarks 1")
 }
 
 // The search is typed, turned with the tablet and opens what it found.

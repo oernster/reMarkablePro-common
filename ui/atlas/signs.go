@@ -16,22 +16,25 @@ type stroke = [][2]float64
 type Sign func(canvas.Canvas)
 
 // Control is one of a page's along the foot: Nav is what it is among the
-// layout's.
+// layout's. One with an Act of its own asks for that of At instead; one with no
+// Sign is its label alone.
 type Control struct {
 	Label string
 	Sign  Sign
 	Nav   int
+	Act   Act
+	At    int
 }
 
 // The controls every atlas has.
 var (
-	Contents  = Control{"Contents", squares, NavContents}
-	Find      = Control{"Find", glass, NavFind}
-	notes     = Control{atlas.NotesTitle, pencil, NavNotes}
-	Bookmarks = Control{"Bookmarks", ribbon, NavBookmarks}
-	GoBack    = Control{screens.BackLabel, leftward, NavBack}
+	Contents  = Control{Label: "Contents", Sign: squares, Nav: NavContents}
+	Find      = Control{Label: "Find", Sign: glass, Nav: NavFind}
+	notes     = Control{Label: atlas.NotesTitle, Sign: pencil, Nav: NavNotes}
+	Bookmarks = Control{Label: "Bookmarks", Sign: ribbon, Nav: NavBookmarks}
+	GoBack    = Control{Label: screens.BackLabel, Sign: leftward, Nav: NavBack}
 	// ToList goes from a page of a subject to the list it opens on.
-	ToList = Control{"List", lines, NavFirst}
+	ToList = Control{Label: "List", Sign: lines, Nav: NavFirst}
 )
 
 func strokes(c canvas.Canvas, of ...stroke) { screens.Strokes(c, theme.Black, SignStroke, of...) }

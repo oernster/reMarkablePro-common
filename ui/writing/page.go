@@ -135,11 +135,11 @@ const (
 )
 
 // Lines are where a lined page's lines are from one height of it to another.
-func Lines(from, to float64) []float64 { return rows(rowStep, from, to) }
+func Lines(from, to float64) []float64 { return rows(firstRow, rowStep, from, to) }
 
-// rows are the heights a page is ruled at, step apart.
-func rows(step, from, to float64) (at []float64) {
-	for y := float64(firstRow); y < to; y += step {
+// rows are the heights a page is ruled at from its first line on, step apart.
+func rows(first, step, from, to float64) (at []float64) {
+	for y := first; y < to; y += step {
 		if y >= from {
 			at = append(at, y)
 		}
@@ -159,7 +159,7 @@ func (s *sheet) paper(p ink.Paper, title string, l Look) {
 	if p == ink.Squared || p == ink.Dotted {
 		step = square
 	}
-	for _, y := range rows(step, 0, ink.Height) {
+	for _, y := range rows(g.First, step, 0, g.Tall) {
 		if p == ink.Plain {
 			break
 		}
@@ -174,9 +174,12 @@ func (s *sheet) paper(p ink.Paper, title string, l Look) {
 		}
 	}
 	for x := left; x <= right && p == ink.Squared; x += step {
-		col, y0 := at(x, firstRow)
-		_, y1 := at(x, ink.Height)
+		col, y0 := at(x, g.First)
+		_, y1 := at(x, g.Tall)
 		s.Fill(image.Rect(col, y0, col+1, y1).Intersect(clip), theme.Black)
+	}
+	if !g.Strip.Empty() {
+		return
 	}
 	x, y := at(left, titleY)
 	px := int(titlePx * g.Scale)
@@ -233,7 +236,7 @@ func (s *sheet) bar(n *notebook.Notebook, l Look) {
 		s.tool(i, screens.Rect(middle-span/2, r.Min.Y+signY-span/2, span, span), col)
 		s.caption(toolNames[i], image.Pt(middle, r.Min.Y+wordY), box.Dx(), canvas.Sans, col)
 	}
-	s.Fill(screens.Rect(0, s.g.Area.Min.Y-ruleWidth, s.g.Width, ruleWidth), theme.Black)
+	s.Fill(screens.Rect(0, cells[0].Max.Y-ruleWidth, s.g.Width, ruleWidth), theme.Black)
 }
 
 // caption draws a word in the middle of room.

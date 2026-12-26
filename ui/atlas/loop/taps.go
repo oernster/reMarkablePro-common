@@ -4,10 +4,8 @@ import (
 	"context"
 	"image"
 
-	words "remarkablepro-common/application/atlas"
 	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/ui/atlas"
-	"remarkablepro-common/ui/keys"
 	"remarkablepro-common/ui/screens"
 	"remarkablepro-common/ui/spots"
 	"remarkablepro-common/ui/writing"
@@ -25,7 +23,7 @@ func (l *Loop) tap(ctx context.Context, at image.Point) (gone bool) {
 		gone = l.menu(ctx)
 	} else {
 		faulted := true
-		l.guard(func() { gone = l.answer(ctx, s, at); faulted = false })
+		l.guard(func() { gone = l.answer(ctx, s, at) || l.padded(ctx); faulted = false })
 		if faulted {
 			return false // the screen that says so stays
 		}
@@ -34,6 +32,20 @@ func (l *Loop) tap(ctx context.Context, at image.Point) (gone bool) {
 		l.draw(ctx)
 	}
 	return gone
+}
+
+// drag moves what is showing, else is a tap where it lifted; gone reports that the run
+// is over.
+func (l *Loop) drag(ctx context.Context, d surface.Drag) (gone bool) {
+	moved := false
+	if l.view.kind == onPage {
+		l.guard(func() { moved = l.a.Pages.(Dragger).Drag(l.t.Screen.Layout(), d) })
+	}
+	if !moved {
+		return l.tap(ctx, d.To)
+	}
+	l.draw(ctx)
+	return false
 }
 
 // answer does what a tap asks; gone reports that the run is over.
@@ -57,6 +69,7 @@ func (l *Loop) answer(ctx context.Context, s atlas.Spot, at image.Point) (gone b
 		desk.ShowTile(s.At)
 	case atlas.Move:
 		desk.Move(s.At)
+		l.turn(0) // of the thing moved to
 	case atlas.Key:
 		l.key(s.At)
 	case atlas.Look:
@@ -120,12 +133,7 @@ func (l *Loop) navigate(ctx context.Context, control int) (gone bool) {
 
 // key answers a key of the search's keyboard.
 func (l *Loop) key(at int) {
-	k := l.painter().Shell().Lists.Keys[at]
-	types := k.Types
-	if k.Does == keys.Space {
-		types = " "
-	}
-	l.view.typed, l.view.page = words.Entered(l.view.typed, types, k.Does == keys.Delete), 0
+	l.view.typed, l.view.page = l.painter().Shell().Lists.Entered(l.view.typed, at), 0
 }
 
 // menu shows the corner menu and does what was chosen: the figures' sources go
@@ -148,12 +156,30 @@ func (l *Loop) menu(ctx context.Context) (gone bool) {
 // write opens the notebook of what is showing to be written in until the reader
 // leaves it.
 func (l *Loop) write(ctx context.Context) (gone bool) {
-	n := l.a.Desk.Write()
-	gone = writing.Pad{
-		Screen: l.t.Screen, Session: l.session(), Menu: l.menu,
-		Drawer: func(at surface.Layout) writing.Drawer { return l.a.Painter(at).Pad() },
-		Fault:  func(detail string) *image.RGBA { return l.painter().Message(l.a.Fault, detail).Frame },
-	}.Run(ctx, n)
+	gone = l.pad(ctx, Pad{Notebook: l.a.Desk.Write(), Drawer: func(at surface.Layout) writing.Drawer { return l.a.Painter(at).Pad() }})
 	l.a.Desk.Wrote()
 	return gone
+}
+
+// padded has the app's own notebook written in where it has one in place of a page.
+func (l *Loop) padded(ctx context.Context) (gone bool) {
+	of, may := l.a.Pages.(Padder)
+	if !may || l.view.kind != onPage {
+		return false
+	}
+	p := of.Pad()
+	if p == nil {
+		return false
+	}
+	if gone = l.pad(ctx, *p); !gone {
+		p.Left()
+	}
+	return gone
+}
+
+func (l *Loop) pad(ctx context.Context, p Pad) (gone bool) {
+	return writing.Pad{
+		Screen: l.t.Screen, Session: l.session(), Menu: l.menu, Drawer: p.Drawer, Own: p.Own,
+		Fault: func(detail string) *image.RGBA { return l.painter().Message(l.a.Fault, detail).Frame },
+	}.Run(ctx, p.Notebook)
 }

@@ -25,6 +25,9 @@ func TestWhatThePicturesAreDrawnOver(t *testing.T) {
 	if b, err := books.Read("a"); err != nil || len(b.Pages) != 1 || !slices.Equal(books.Names(), []string{"b", "a"}) {
 		t.Errorf("%v holds %d pages", books.Names(), len(b.Pages))
 	}
+	if err := books.Remove("b"); err != nil || !slices.Equal(books.Names(), []string{"a"}) {
+		t.Errorf("with one removed there are %v", books.Names())
+	}
 	if s := Of("inkgem", "front", surface.Portrait, image.NewRGBA(image.Rect(0, 0, 1, 1))); s.Name != "inkgem-front-portrait.png" {
 		t.Errorf("a picture is called %s", s.Name)
 	}

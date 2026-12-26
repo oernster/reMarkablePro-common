@@ -38,7 +38,18 @@ type Pad struct {
 	Session screens.Session
 	Menu    func(ctx context.Context) (gone bool)
 	Fault   func(detail string) *image.RGBA
+	// Own answers a tap on a place of the app's own; nil for an app with none.
+	Own func(Spot, *notebook.Notebook) Then
 }
+
+// Then is what a tap on a place of an app's own comes to.
+type Then int
+
+const (
+	Stays Then = iota // only the strip and the note may look different
+	Whole             // all of the page may
+	Taken             // the app took the notebook away: it is left with nothing more saved
+)
 
 // Run shows a notebook to be written in until the reader leaves it, when the
 // pen taps again and colours have their own refresh back; gone reports that the
@@ -85,6 +96,8 @@ type open struct {
 	n    *notebook.Notebook
 	look Look
 	left bool // the reader is done with it
+	// taken is whether the app took it away, so that nothing more is saved.
+	taken bool
 
 	frame  *image.RGBA // what is showing; nil when it is another screen
 	spots  []Spot
@@ -231,7 +244,9 @@ func (b *open) redraw(box ink.Box) {
 	g := b.geometry()
 	part := g.Pixels(box, b.look.Lower)
 	if !part.Empty() {
-		part = part.Inset(-Edge)
+		if part = part.Inset(-Edge); !g.Strip.Empty() {
+			part = part.Intersect(g.Area) // or each line by it draws the strip again
+		}
 	}
 	if around := b.drawer().Around(b.n, b.look); around != b.around {
 		part = part.Union(around).Union(b.around)
@@ -308,7 +323,10 @@ func (b *open) tap(ctx context.Context, at image.Point) (gone bool) {
 	}
 	quickly := false
 	if b.guard(func() {
-		if quickly = b.picks(s) || b.inks(s.Act); quickly {
+		if s.Act >= Own {
+			b.own(s)
+			quickly = true
+		} else if quickly = b.picks(s) || b.inks(s.Act); quickly {
 			b.changed()
 		} else {
 			gone = b.does(ctx, s)

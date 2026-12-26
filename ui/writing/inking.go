@@ -22,6 +22,9 @@ type Screen interface {
 	Write(on bool)
 	Pens() <-chan surface.Pen
 	Hands() <-chan int
+	// Drags are the moves of at least least pixels, from when it is first asked for;
+	// until then each is a tap.
+	Drags(least int) <-chan surface.Drag
 }
 
 // The waits of a pen that writes.

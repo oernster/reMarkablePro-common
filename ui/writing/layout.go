@@ -61,12 +61,16 @@ type Geometry struct {
 	Paste image.Rectangle
 	// Buttons is the row along the foot, which stops short of Menu.
 	Buttons, Menu image.Rectangle
+	// Strip is what an app has of its own between the tools and the paper; empty for none.
+	Strip image.Rectangle
+	// Tall is how many units the page is tall and First how far down its first line is.
+	Tall, First float64
 }
 
 // For is the geometry on a screen of g whose corner menu is at menu.
 func For(g screens.Geometry, menu image.Rectangle) Geometry {
 	const noteHeight, pasteWide, pasteTall, buttonTall = 90, 300, 100, 88
-	n := Geometry{Width: g.Width, Height: g.Height, Menu: menu}
+	n := Geometry{Width: g.Width, Height: g.Height, Menu: menu, Tall: ink.Height, First: firstRow}
 	each := func(i int) int { return margin + i*n.room()/BarTools }
 	for i := range BarTools {
 		n.Bar = append(n.Bar, image.Rect(each(i), 0, each(i+1), barHeight))
@@ -74,13 +78,33 @@ func For(g screens.Geometry, menu image.Rectangle) Geometry {
 	n.Area = image.Rect(0, barHeight, g.Width, g.Height-bookFootH)
 	n.Foot = image.Rect(0, n.Area.Max.Y, g.Width, g.Height)
 	n.Scale = float64(g.Width) / ink.Width
-	n.Lower = max(0, ink.Height-float64(n.Area.Dy())/n.Scale)
+	n.Lower = n.lower()
 	n.Panel = image.Rect(margin, barHeight+bookFootIn, n.right(), n.Area.Max.Y-bookFootIn)
 	n.Note = screens.Rect(margin, barHeight+bookFootIn, n.room(), noteHeight)
 	n.Paste = screens.Rect((g.Width-pasteWide)/2, n.Area.Max.Y-bookFootIn-pasteTall, pasteWide, pasteTall)
 	n.Buttons = image.Rect(margin, n.Foot.Min.Y+bookFootIn, menu.Min.X-screens.MenuMargin, n.Foot.Min.Y+bookFootIn+buttonTall)
 	return n
 }
+
+// Under is g with a strip of an app's own, tall pixels high, between the tools and the paper.
+// The page is then page units tall with its first line first units down; it has no title,
+// since the strip says what it is of.
+func (g Geometry) Under(tall int, page, first float64) Geometry {
+	down := image.Pt(0, tall)
+	g.Strip = image.Rect(0, g.Area.Min.Y, g.Width, g.Area.Min.Y+tall)
+	g.Area.Min.Y += tall
+	g.Panel.Min.Y += tall
+	g.Note = g.Note.Add(down)
+	g.Tall, g.First = page, first
+	g.Lower = g.lower()
+	return g
+}
+
+// lower is the first unit that the lower half of the page shows.
+func (g Geometry) lower() float64 { return max(0, g.Tall-float64(g.Area.Dy())/g.Scale) }
+
+// Lines are where the page's lines are from one height of it to another.
+func (g Geometry) Lines(from, to float64) []float64 { return rows(g.First, rowStep, from, to) }
 
 func (g Geometry) right() int { return g.Width - margin }
 func (g Geometry) room() int  { return g.Width - margin - margin }

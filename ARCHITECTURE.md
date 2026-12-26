@@ -25,8 +25,13 @@ domain/news               Feed (with its publisher), Same and its checks, Headli
 domain/freshness          when data has grown stale: StaleAfterCycles, Stale
 domain/text               FitWords, WrapWords, BreakWords (a word wider than its line, split)
 domain/choice             things turned on and off, kept as the names off; the last one on stays (Usable, Toggle, On)
-domain/letters            finding by letters: Fold (small letters, no accents), Find (by the start of any word),
-                          Entered (what typing makes of a line)
+domain/letters            finding by letters: Fold (small letters, no accents, a letter such as æ as the two it is
+                          entered by), Find (by the start of any word), Entered (what typing makes of a line)
+domain/dates              Date, a day with no time or zone
+domain/geography          a map whatever is told on it: the Rings round its lands on one grid, what a Land holds, what
+                          of it is in a box, a place on it for a mark (Inside); the Extent mapped, a View of it and the
+                          Frame that turns places into pixels
+domain/passage            whole sentences of an article with its revision
 domain/surface            the two layouts, Landscape and Portrait; Drag, a finger or pen from its touch to its lift
 domain/article            an encyclopaedia's article: Topic, its Parts and Pictures with their credits, Entry (its line
                           in a list); WithoutAside and Drawable, the words left out as it is shown
@@ -44,6 +49,8 @@ application/atlas         what an atlas's desk does whatever it is of: the page 
                           says; Topic, a subject as an app hands it over
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
                           each, undo, selection, saving beside the writing
+application/journal       dated entries of an app's own kind (Entry), the latest first: kept, changed, removed with their
+                          notebooks, copied as a table; the words that say what came of it
 application/stamp         how dates and times are written; the update line, Updated
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/reading       articles fetched once, kept with their pictures (Stock) and worded with their credits
@@ -61,12 +68,16 @@ infrastructure/pace       an HTTP transport that parts requests to one host, wai
 infrastructure/wikipedia  reading.Source: an article from one request for its words and one for its pictures, equations
                           from their MathML, a map or a drawing in another language left out; At reads one at a
                           revision; Survey checks many titles; Holds checks
-                          sentences against an article word for word, Tell shows the ones to pick from
+                          sentences against an article word for word, Check those of many passages against
+                          their revisions, Tell shows the ones to pick from; Pinned, articles at one revision
 infrastructure/wikibox    Wikipedia's wikitext at recorded revisions: its templates, its boxes of figures and its
                           sentences, for a command that makes an app's data (Pages, Named, Plain, Check)
 infrastructure/packing    the one format built-in data is written and read in (Writer, Reader): counts capped
 infrastructure/pinned     a published file read only as the version its SHA-256 names; for the commands that make
                           an app's data, never an app
+infrastructure/rings      a map's rings in a file of built-in data (Pack, Unpack); for the commands that make one, the
+                          lands of a published GeoJSON file put on the grid, each different ring once (Table,
+                          Features, Collect)
 infrastructure/cif        a file of the Crystallography Open Database read into a solid.Cell with who published it
                           (Read); one whose own notice does not place it in the public domain is refused; for the
                           commands that make an app's data
@@ -86,7 +97,8 @@ infrastructure/webjson    a web service asked for JSON: body capped, status chec
 infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; drags too for an app that asks; for
                           one that is written on, the pen's movements, parts of a frame and the ultra fast mode
 infrastructure/notebooks  handwritten pages kept, a file for each thing written about under a name the app gives; a
-                          damaged one is set aside
+                          damaged one is set aside; ByNumber names them by the numbers of a journal's entries
+infrastructure/table      a journal's copy, a CSV file, written whole and read back (File)
 infrastructure/strokes    ink as the files that hold it have it
 infrastructure/marker     the pen's pressure, tilt and eraser end, read from its own device (Open, Nib)
 infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
@@ -103,6 +115,8 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
                           the fonts hold a letter; Over, more drawn on a frame already drawn; Together, work shared
                           between the cores, with Strips to share a frame out; Shared, shapes drawn into
                           eight strips at once, the same pixels whatever the machine
+ui/plot                   many-sided shapes filled and outlined quickly, in bands on every core (Band); a map's rings as a
+                          frame draws them (Trace), the mark of a place (Mark), names where their lands are widest (Names)
 ui/album                  an app's built-in pictures at the sizes they are drawn, a page's scaled side by side
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/writing                a notebook on the screen: where a page and its tools sit (Geometry), how they are drawn
@@ -110,7 +124,10 @@ ui/writing                a notebook on the screen: where a page and its tools s
 ui/atlas                  what every atlas's screens share: where it sits (Geometry), what a tap asks for (Act, an app's
                           own from Own), the frames of the menu, lists, search, notes, articles and every figure of a
                           thing (Painter), the head, foot, words, rows, buttons and
-                          dashed lines of a page of an app's own (Sheet)
+                          dashed lines of a page of an app's own (Sheet), its strip of buttons and
+                          the turning of its lists (Button, Place), whole passages that take what
+                          room there is (Passage), everything held of a thing (Sheets) and its
+                          photographs with their credits (Photographs)
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by
@@ -126,7 +143,7 @@ testkit                   a test HTTP server recording what it was asked; Golden
                           against its golden image (-update redraws it); Screen, a fake screen that
                           taps, drags, turns and closes; Frame and Sees, frames told apart by words; Holds, a
                           count of what holds it awake; Web and Library, a stand-in Wikipedia and shelf;
-                          Notebooks, kept in memory; Kept, a store in memory; Places, where the last frame drawn
+                          Notebooks, kept in memory, Numbered for a journal's; Table, the last copy made; Kept, a store in memory; Places, where the last frame drawn
                           answers a tap; Log
 testkit/atlaskit          an atlas under test: its frames say what was drawn (Saying), a tablet to tap it on (Rig),
                           its pages held to their words and places (Fit); small is an atlas made up for the tests here
@@ -218,6 +235,19 @@ The desk keeps the app's page by pointer, so a page of any shape is saved as the
 JSON. A bookmark is mended by its topic before it is shown, since a later version may no
 longer have what it was of.
 
+`Desk.Unwrite` removes the notebook of a key with all the desk holds of it, so that a
+journal whose entries are pages of an atlas can take one out: its app hands `journal.Open` a
+`Notebooks` that turns an entry's number into its key.
+
+### 2.7 A map
+
+An app gives a `geography.Extent` (the edges of its map, how it is squeezed, how far it
+zooms) and its `Rings`. `Extent.On` makes a `Frame` of a view. `plot.Trace` turns the rings
+of each land into a shape of pixels, `plot.Bands` shares the map between the cores and each
+`Band` fills and outlines the shapes in order. `Fill` answers the longest run inside each
+shape, which is where `plot.Names` writes its name. What a land is and when it was one is the
+app's own: InkEpoch's years stay there.
+
 ## 3. Decisions
 
 | Decision | Chosen | Over | Because |
@@ -232,6 +262,8 @@ longer have what it was of.
 | The atlases' shell | a generic desk over the app's own page type, with a topic for each subject | one page type for every atlas; a copy in each app | each app's page is a plain struct whose saved bookmarks stay as they are; a fix to the shell reaches both |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Crystals | `domain/solid`, `infrastructure/cif` and `ui/solids`, moved here from InkMatter | a copy in InkGem | both draw cells from the same database; a named `Structure` keeps its own exact places, since rounding the cosine of 90° changed which of two balls at one depth was drawn first (measured) |
+| Maps | `domain/geography`, `infrastructure/rings` and `ui/plot`, moved here from InkEpoch | a copy in the next app with a map | both fill the same kind of shapes; the edges and the zoom are the app's to give |
+| Journals | a generic store over the app's own entry type | one entry type for every app; a copy | what an app writes of a thing is its own; WildFolio's file stays as it is on readers' tablets |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 
 ---

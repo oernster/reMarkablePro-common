@@ -41,8 +41,12 @@ type Head struct {
 
 // Row is a figure with its name; Note is a smaller line beside the name, such as
 // the form it is of. Short is the value with less said, for where the whole does
-// not fit.
-type Row struct{ Label, Note, Value, Short string }
+// not fit. One that is a Head names what the rows under it hold for: Label stands bold over
+// Note, neither with a value.
+type Row struct {
+	Label, Note, Value, Short string
+	Head                      bool
+}
 
 // Plain is a row with nothing beside its name.
 func Plain(label, value string) Row { return Row{Label: label, Value: value, Short: value} }
@@ -98,12 +102,18 @@ func written(t Thing, b ink.Book) Written {
 	if n := b.Written(); n > 1 {
 		w.Pages = fmt.Sprintf("%d pages", n)
 	}
+	w.Strokes = FirstWritten(b)
+	return w
+}
+
+// FirstWritten are the strokes that show of the first page of b with any.
+func FirstWritten(b ink.Book) (out []ink.Stroke) {
 	for _, p := range b.Pages {
-		if len(w.Strokes) == 0 {
-			p.Seen(func(s ink.Stroke) { w.Strokes = append(w.Strokes, s) })
+		if len(out) == 0 {
+			p.Seen(func(s ink.Stroke) { out = append(out, s) })
 		}
 	}
-	return w
+	return out
 }
 
 // mostLetters is the longest a search may be.

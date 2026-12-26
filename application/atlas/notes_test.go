@@ -58,6 +58,7 @@ func TestNotes(t *testing.T) {
 	const all = "High water, Tide, 1 page; Mercury, Planet, 1 page"
 	same(t, "all", written(d), all)
 	same(t, "its writing", len(d.Notes()[0].Strokes), 1)
+	same(t, "the tools an app's own notebooks have", d.Kit().Tools(), d.Write().Tools())
 
 	again := small.Reopen(d.Kept, d.Books)
 	same(t, "after a restart", written(again), all)
@@ -89,6 +90,26 @@ func TestNotesOfOtherSorts(t *testing.T) {
 	d.Move(1)
 	same(t, "one that cannot be read", d.NotesLabel(), "Notes")
 	same(t, "the log", d.Log.Says("reading a notebook"), true)
+}
+
+// A notebook removed is gone from the list and from its thing at once, though
+// both had read it; one that cannot be removed stays.
+func TestANotebookIsRemoved(t *testing.T) {
+	t.Parallel()
+	d := small.Open()
+	for i := range 2 {
+		d.Look(i)
+		writes(t, d)
+	}
+	same(t, "both", written(d), "Venus, Planet, 1 page; Mercury, Planet, 1 page")
+	d.Books.Set(nil, nil, testkit.ErrDown)
+	same(t, "one that stays", d.Unwrite("planet-2"), testkit.ErrDown)
+	same(t, "still there", d.NotesLabel(), "Notes 1")
+	d.Books.Set(nil, nil, nil)
+	same(t, "one that goes", d.Unwrite("planet-2"), nil)
+	same(t, "the control", d.NotesLabel(), "Notes")
+	same(t, "the list", written(d), "Mercury, Planet, 1 page")
+	same(t, "what is kept of it", strings.Join(d.Kept.State.Written, " "), "planet-1")
 }
 
 // The pen is found as it was left.

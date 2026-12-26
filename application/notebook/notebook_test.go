@@ -178,6 +178,18 @@ func TestTheEraser(t *testing.T) {
 	}
 }
 
+// An app may tell something of its own in the note's place; a save that goes well takes it off.
+func TestTelling(t *testing.T) {
+	t.Parallel()
+	n := NewKit(nil, func(Tools) {}, &testkit.Log{}).Jot(nil)
+	if n.Tell("The app says so."); n.Note() != "The app says so." {
+		t.Errorf("it says %q", n.Note())
+	}
+	if !n.Saved(nil) || n.Note() != "" {
+		t.Errorf("it still says %q", n.Note())
+	}
+}
+
 func TestUndoAndRedo(t *testing.T) {
 	t.Parallel()
 	_, n := written(t)

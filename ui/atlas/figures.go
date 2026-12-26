@@ -51,8 +51,9 @@ type put struct {
 	title           string
 	row             atlas.Row
 	// notes and values go on lines of their own where they do not fit beside the
-	// name.
-	notes, values []string
+	// name. heads are the lines of a head; in is how far in a row under one starts.
+	notes, values, heads []string
+	in                   int
 }
 
 // FiguresStep is from one figure to the next where there is room for them.
@@ -61,6 +62,8 @@ const FiguresStep = 61
 const (
 	sheetHead = 74
 	noteStep  = 44 // from a line of a note to the next
+	headIn    = 30 // how far in the rows under a head stand
+	headAir   = 24 // what a head takes over its lines
 	sheetPx   = SmallPx
 )
 
@@ -78,9 +81,13 @@ func (s *Sheet) laid(groups []atlas.Group, columns []Column, foot, step int) (ou
 		y = columns[column].TitleY
 	}
 	for _, g := range groups {
+		in := 0
 		for i, r := range g.Rows {
-			p := put{row: r}
-			if room := columns[0].Room; !s.beside(r, room, sheetPx) {
+			p := put{row: r, in: in}
+			if room := columns[0].Room - in; r.Head {
+				in, p.in = headIn, 0
+				p.heads, p.notes = s.headed(r, columns[0].Room)
+			} else if !s.beside(r, room, sheetPx) {
 				if s.left(r, room, sheetPx) < 0 {
 					p.notes, p.row.Note = s.Broken(r.Note, room, notePx, canvas.Sans), ""
 				}
@@ -89,18 +96,36 @@ func (s *Sheet) laid(groups []atlas.Group, columns []Column, foot, step int) (ou
 				}
 			}
 			tall := step*(1+len(p.values)) + noteStep*len(p.notes)
+			under := 0 // a head never stands without a row under it
+			if r.Head {
+				tall = headAir + noteStep*(len(p.heads)+len(p.notes))
+				if i+1 < len(g.Rows) {
+					under = step
+				}
+			}
 			if i == 0 {
-				fits(sheetHead + tall)
+				fits(sheetHead + tall + under)
 				out = append(out, put{page: page, column: column, y: y, title: g.Title})
 				y += sheetHead
 			}
-			fits(tall)
+			fits(tall + under)
 			p.page, p.column, p.y = page, column, y
 			out = append(out, p)
 			y += tall
 		}
 	}
 	return out, page + 1
+}
+
+// headed are the lines of a head and of what stands under it.
+func (s *Sheet) headed(r atlas.Row, room int) (heads, notes []string) {
+	if r.Label != "" {
+		heads = s.Broken(r.Label, room, sheetPx, canvas.SansBold)
+	}
+	if r.Note != "" {
+		notes = s.Broken(r.Note, room, notePx, canvas.Sans)
+	}
+	return heads, notes
 }
 
 // PagesOf is how many pages groups take down columns, step apart.
@@ -129,6 +154,11 @@ func (s *Sheet) Grouped(groups []atlas.Group, columns []Column, foot, step, page
 			s.StyledText(r.title, c.X+inside, r.y+titleDown, KeyPx, canvas.SansBold, theme.White, canvas.Start)
 			continue
 		}
+		if r.row.Head {
+			s.head(r, c)
+			continue
+		}
+		c.X, c.Room = c.X+r.in, c.Room-r.in
 		s.name(r.row, image.Pt(c.X, r.y+down), c.Room, sheetPx)
 		y := r.y + down
 		if r.values == nil {
@@ -146,4 +176,18 @@ func (s *Sheet) Grouped(groups []atlas.Group, columns []Column, foot, step, page
 		s.Fill(image.Rect(c.X, y+ruleDown-down, c.X+c.Room, y+ruleDown-down+2), theme.Line)
 	}
 	return pages
+}
+
+// head draws the lines of a head with those of its note under them.
+func (s *Sheet) head(r put, c Column) {
+	const air = 16 // under the last of them
+	y := r.y + headAir - air
+	for _, l := range r.heads {
+		y += noteStep
+		s.Label(l, image.Pt(c.X, y), c.Room, sheetPx, canvas.SansBold, canvas.Start)
+	}
+	for _, l := range r.notes {
+		y += noteStep
+		s.Label(l, image.Pt(c.X, y), c.Room, notePx, canvas.Sans, canvas.Start)
+	}
 }

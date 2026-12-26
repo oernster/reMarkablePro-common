@@ -38,6 +38,9 @@ const (
 	HideLayer                    // the layer to hide, else show
 	DoLayer                      // what to do with the layer written on
 	PickPaper                    // the paper
+
+	// Own is the first of an app's own, which Pad.Own answers.
+	Own Act = 100
 )
 
 // Spot is a place on a frame that answers a tap.
@@ -60,7 +63,7 @@ type Painter struct {
 }
 
 // New is a painter drawing in g with fonts.
-func New(g Geometry, fonts *canvas.Fonts) *Painter { return &Painter{g, fonts} }
+func New(g Geometry, fonts *canvas.Fonts) *Painter { return &Painter{g: g, fonts: fonts} }
 
 // Geometry is where everything sits.
 func (p *Painter) Geometry() Geometry { return p.g }

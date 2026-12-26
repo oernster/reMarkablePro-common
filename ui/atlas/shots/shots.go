@@ -49,5 +49,12 @@ func (n *Notebooks) Write(key string, b ink.Book) error {
 	return nil
 }
 
+// Remove forgets the notebook under key.
+func (n *Notebooks) Remove(key string) error {
+	delete(n.kept, key)
+	n.names = slices.DeleteFunc(n.names, func(name string) bool { return name == key })
+	return nil
+}
+
 // Names are the notebooks in the order they were first written in.
 func (n *Notebooks) Names() []string { return slices.Clone(n.names) }

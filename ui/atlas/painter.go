@@ -24,10 +24,12 @@ var menuButtons = [MenuButtons]string{
 
 // Firsts are the ways back to the first pages, by a subject's number: Control is the
 // one that goes from a page of it to the one it opens on, Act the one that
-// goes back from every figure of a thing to its first page.
+// goes back from every figure of a thing to its first page. Onward are the ways on
+// from the page a subject opens on to another subject, for those that have one.
 type Firsts struct {
 	Control map[int]Control
 	Act     map[int]Act
+	Onward  map[int]Control
 }
 
 // Painter draws the frames every atlas has in one layout's geometry.
@@ -129,6 +131,9 @@ func (p *Painter) on(c canvas.Canvas) *Sheet {
 // Blank is a frame with nothing on it.
 func (p *Painter) Blank() *Sheet { return p.on(canvas.NewWhite(p.fonts, p.g.Width, p.g.Height)) }
 
+// Over is a sheet drawing on a frame there is already or on a part of it.
+func (p *Painter) Over(img *image.RGBA) *Sheet { return p.on(canvas.Over(p.fonts, img)) }
+
 // MenuAlone draws the corner menu's button alone along the foot and answers the
 // frame.
 func (s *Sheet) MenuAlone() Drawn {
@@ -143,11 +148,23 @@ const ruleWidth = 3
 func (p *Painter) Headed(title string) *Sheet { return p.HeadedOver(title, p.about.Title) }
 
 // HeadedOver is Headed with words of its own under the title.
-func (p *Painter) HeadedOver(title, under string) *Sheet {
+func (p *Painter) HeadedOver(title, under string) *Sheet { return p.headed(title, under, "") }
+
+// headed is HeadedOver with room left beside the title for the word for the page's kind of figure.
+func (p *Painter) headed(title, under, kind string) *Sheet {
+	const air = 20 // between the title and that word
 	s := p.Blank()
+	beside := KindLeft + s.WidthOf(kind, KindPx, canvas.Sans) + air
+	if !s.g.Wide() {
+		beside = KindRight + s.WidthOf(kind, SmallPx, canvas.Sans) + air
+	}
+	px := TitlePx
+	if kind != "" {
+		px = s.Fitting(title, s.g.Width-beside-beside, canvas.SerifBold, TitlePx, SmallPx)
+	}
 	mid := s.g.Width / 2
 	s.Middled(p.icon, s.g.Icon)
-	s.StyledText(title, mid, TitleY, TitlePx, canvas.SerifBold, theme.Black, canvas.Middle)
+	s.StyledText(title, mid, TitleY, px, canvas.SerifBold, theme.Black, canvas.Middle)
 	s.StyledText(under, mid, AppNameY, AppNamePx, canvas.SerifItalic, theme.Black, canvas.Middle)
 	s.Fill(image.Rect(0, HeadRule, s.g.Width, HeadRule+ruleWidth), theme.Black)
 	return s
@@ -155,7 +172,7 @@ func (p *Painter) HeadedOver(title, under string) *Sheet {
 
 // Head is Headed with the word for the page's kind of figure.
 func (p *Painter) Head(of atlas.Head) *Sheet {
-	s := p.Headed(of.Title)
+	s := p.headed(of.Title, p.about.Title, of.Kind)
 	if s.g.Wide() {
 		s.StyledText(of.Kind, KindLeft, KindY, KindPx, canvas.Sans, theme.Black, canvas.Start)
 	} else {
@@ -168,6 +185,9 @@ func (p *Painter) Head(of atlas.Head) *Sheet {
 func (s *Sheet) Finish(of atlas.Head) Drawn {
 	if of.Inner {
 		return s.Controls(of, Contents, s.p.firsts.Control[of.Subject])
+	}
+	if on, ok := s.p.firsts.Onward[of.Subject]; ok {
+		return s.Controls(of, Contents, on)
 	}
 	return s.Controls(of, Contents)
 }
@@ -196,10 +216,16 @@ func (s *Sheet) Along(of ...Control) Drawn {
 	for i, c := range of {
 		labels[i] = c.Label
 	}
-	draw := func(c canvas.Canvas, i int, _ bool) { of[i].Sign(c) }
+	draw := func(c canvas.Canvas, i int, _ bool) {
+		if of[i].Sign != nil {
+			of[i].Sign(c)
+		}
+	}
 	s.Foot(s.p.screens, screens.Foot{Labels: labels, Sign: draw, Left: Margin, Top: s.g.NavY, Menu: s.g.MenuControl}, screens.NoControl, Go, Menu)
 	for i, c := range of { // what each is among the layout's, not its place
-		s.Spots[before+i].At = c.Nav
+		if s.Spots[before+i].At = c.Nav; c.Act != 0 {
+			s.Spots[before+i].Act, s.Spots[before+i].At = c.Act, c.At
+		}
 		if i > 0 && s.Spots[before+i].Box.Min.X-s.Spots[before+i-1].Box.Max.X < least {
 			s.Cut = append(s.Cut, "the foot at "+c.Label)
 		}

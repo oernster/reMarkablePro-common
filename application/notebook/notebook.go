@@ -124,6 +124,10 @@ func (n *Notebook) Pages() int    { return len(n.book.Pages) }
 // Note is what the reader has to know, if anything.
 func (n *Notebook) Note() string { return n.note }
 
+// Tell puts something of the app's own in the note's place, until the notebook is next saved
+// or fails to be.
+func (n *Notebook) Tell(note string) { n.note = note }
+
 // Tools are those in hand.
 func (n *Notebook) Tools() Tools {
 	if n.jots {
