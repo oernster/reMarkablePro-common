@@ -68,6 +68,7 @@ type faceKey struct {
 type Fonts struct {
 	fonts []*opentype.Font
 	faces map[faceKey]font.Face
+	spare *image.RGBA // a frame done with, for the next white one
 }
 
 // NewFonts parses the embedded fonts. A failure is a build defect, since the
@@ -121,9 +122,18 @@ func New(f *Fonts, width, height int) Canvas {
 	return Canvas{Img: image.NewRGBA(image.Rect(0, 0, width, height)), fonts: f}
 }
 
+// Again hands back a frame nothing will look at any more: the next white one of its size
+// is drawn on it. A frame is 14 MB, so a run that draws thousands spends most of its time
+// making them otherwise.
+func (f *Fonts) Again(frame *image.RGBA) { f.spare = frame }
+
 // NewWhite starts a white frame of width by height, the ground of a screen.
 func NewWhite(f *Fonts, width, height int) Canvas {
-	c := New(f, width, height)
+	c := Canvas{Img: f.spare, fonts: f}
+	if f.spare == nil || f.spare.Rect != image.Rect(0, 0, width, height) {
+		c = New(f, width, height)
+	}
+	f.spare = nil
 	c.Fill(c.Img.Bounds(), theme.White)
 	return c
 }

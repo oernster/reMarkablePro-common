@@ -8,7 +8,7 @@
 #   gate.sh <root> <name> <format folders> -- <floored packages>
 #
 #   root      the repository to check
-#   name      names the temporary coverage file
+#   name      names the folder of temporary files
 #   format    the folders gofmt checks, relative to root
 #   floored   the packages held at the floor, relative to root
 set -euo pipefail
@@ -33,22 +33,31 @@ step 'gofmt'
 unformatted=$(gofmt -l "${format[@]}")
 [ -z "$unformatted" ] || fail "not gofmt-clean: $unformatted"
 
-step 'go vet (this machine)'
-go vet ./... || fail 'go vet'
+# Everything but the formatting takes no notice of the rest, so it all runs at once.
+# Each step's words are kept and shown in its turn.
+kept=$(mktemp -d "${TMPDIR:-/tmp}/$name-gate.XXXXXX")
+trap 'rm -rf "$kept"' EXIT
+profile="$kept/cover.out"
+go vet ./... > "$kept/vet" 2>&1 & vet=$!
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet ./... > "$kept/arm" 2>&1 & arm=$!
+go run honnef.co/go/tools/cmd/staticcheck@latest ./... > "$kept/static" 2>&1 & static=$!
+go test -count=1 ./... > "$kept/tests" 2>&1 & tests=$!
+go test -count=1 -coverprofile="$profile" "${floored[@]}" > "$kept/cover" 2>&1 & cover=$!
 
-step 'go vet (linux/arm64, the tablet)'
-GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet ./... || fail 'go vet linux/arm64'
-
-step 'staticcheck'
-go run honnef.co/go/tools/cmd/staticcheck@latest ./... || fail 'staticcheck'
-
-step 'tests'
-go test -count=1 ./... || fail 'tests'
-
-step "coverage floor ($floor%) on ${floored[*]}"
-profile=$(mktemp "${TMPDIR:-/tmp}/$name.cov.XXXXXX")
-trap 'rm -f "$profile"' EXIT
-go test -count=1 -coverprofile="$profile" "${floored[@]}" > /dev/null || fail 'coverage run'
+failed=''
+ended() { # title, words kept, process
+    local code=0
+    wait "$3" || code=$?
+    step "$1"
+    if [ "$2" != cover ] || [ "$code" -ne 0 ]; then cat "$kept/$2"; fi
+    [ "$code" -eq 0 ] || failed="$failed$1; "
+}
+ended 'go vet (this machine)' vet "$vet"
+ended 'go vet (linux/arm64, the tablet)' arm "$arm"
+ended 'staticcheck' static "$static"
+ended 'tests' tests "$tests"
+ended "coverage floor ($floor%) on ${floored[*]}" cover "$cover"
+[ -z "$failed" ] || fail "${failed%; }"
 report=$(go tool cover -func="$profile")
 total=$(printf '%s\n' "$report" | awk '/^total:/ { sub(/%$/, "", $NF); print $NF }')
 if awk -v t="$total" -v f="$floor" 'BEGIN { exit !(t < f) }'; then

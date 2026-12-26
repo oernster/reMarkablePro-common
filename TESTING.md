@@ -17,8 +17,9 @@ On macOS and Linux, `./test.sh` runs the same gate through `gate.sh`.
 
 `test.ps1` runs `gate.ps1`, the gate every reMarkablePro repository runs
 from its own `test.ps1`, naming the folders to format, the packages held at
-the floor and a name for its coverage file. It runs these in order,
-stopping at the first failure:
+the floor and a name for its coverage file. The formatting is
+checked first and stops it; the rest run at the same time, each told in this
+order. Any failure fails the gate:
 
 1. `gofmt -l` over the folders named (here the whole module): nothing may
    be listed.

@@ -7,7 +7,7 @@
 #   -Root     the repository to check
 #   -Format   the folders gofmt checks, relative to Root
 #   -Floored  the packages held at the floor, relative to Root
-#   -Name     names the temporary coverage file
+#   -Name     names the folder of temporary files
 param(
     [Parameter(Mandatory)][string]$Root,
     [Parameter(Mandatory)][string[]]$Format,
@@ -28,33 +28,37 @@ Step 'gofmt'
 $unformatted = gofmt -l @Format
 if ($unformatted) { Fail "not gofmt-clean: $unformatted" }
 
-Step 'go vet (this machine)'
-go vet ./...
-if ($LASTEXITCODE -ne 0) { Fail 'go vet' }
-
-Step 'go vet (linux/arm64, the tablet)'
-$env:GOOS = 'linux'; $env:GOARCH = 'arm64'; $env:CGO_ENABLED = '0'
-try {
-    go vet ./...
-    if ($LASTEXITCODE -ne 0) { Fail 'go vet linux/arm64' }
-} finally {
-    Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED
+# Everything but the formatting takes no notice of the rest, so it all runs at once.
+# Each step's words are kept and shown in its turn.
+$kept = Join-Path ([IO.Path]::GetTempPath()) "$Name-gate-$PID"
+New-Item -ItemType Directory -Force $kept | Out-Null
+$profile = Join-Path $kept 'cover.out'
+$go = (Get-Command go).Source
+function Begin($title, $file, $words) {
+    $p = Start-Process $go -ArgumentList $words -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $kept "$file.txt") -RedirectStandardError (Join-Path $kept "$file.err")
+    $null = $p.Handle  # without it the exit code is lost
+    [pscustomobject]@{ Title = $title; File = $file; Run = $p }
 }
-
-Step 'staticcheck'
-go run honnef.co/go/tools/cmd/staticcheck@latest ./...
-if ($LASTEXITCODE -ne 0) { Fail 'staticcheck' }
-
-Step 'tests'
-go test -count=1 ./...
-if ($LASTEXITCODE -ne 0) { Fail 'tests' }
-
-Step "coverage floor ($floor%) on $($Floored -join ', ')"
-$profile = Join-Path ([IO.Path]::GetTempPath()) "$Name.cov"
-go test -count=1 -coverprofile="$profile" @Floored | Out-Null
-if ($LASTEXITCODE -ne 0) { Fail 'coverage run' }
-$report = go tool cover -func="$profile"
-Remove-Item $profile
+try {
+    $steps = @(Begin 'go vet (this machine)' 'vet' 'vet', './...')
+    $env:GOOS = 'linux'; $env:GOARCH = 'arm64'; $env:CGO_ENABLED = '0'
+    try { $steps += Begin 'go vet (linux/arm64, the tablet)' 'arm' 'vet', './...' }
+    finally { Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED }
+    $steps += Begin 'staticcheck' 'static' 'run', 'honnef.co/go/tools/cmd/staticcheck@latest', './...'
+    $steps += Begin 'tests' 'tests' 'test', '-count=1', './...'
+    $steps += Begin "coverage floor ($floor%) on $($Floored -join ', ')" 'cover' (@('test', '-count=1', "-coverprofile=`"$profile`"") + $Floored)
+    $failed = @()
+    foreach ($s in $steps) {
+        $s.Run.WaitForExit()
+        Step $s.Title
+        if ($s.File -ne 'cover' -or $s.Run.ExitCode -ne 0) { Get-Content (Join-Path $kept "$($s.File).txt"), (Join-Path $kept "$($s.File).err") | Write-Host }
+        if ($s.Run.ExitCode -ne 0) { $failed += $s.Title }
+    }
+    if ($failed) { Fail ($failed -join '; ') }
+    $report = go tool cover -func="$profile"
+} finally {
+    Remove-Item -Recurse -Force $kept
+}
 $short = $report | Where-Object { $_ -notmatch '^total:' -and $_ -notmatch '\s100\.0%$' }
 $total = [double](($report | Where-Object { $_ -match '^total:' }) -replace '.*\s([\d.]+)%$', '$1')
 if ($total -lt $floor) {

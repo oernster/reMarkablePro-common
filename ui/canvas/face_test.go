@@ -116,3 +116,28 @@ func TestATallPictureCanKeepMoreOfItsTop(t *testing.T) {
 		}
 	}
 }
+
+// A frame handed back is drawn on again, white all over; one of another size is not.
+func TestAFrameIsDrawnOnAgain(t *testing.T) {
+	t.Parallel()
+	f := fontsFor(t)
+	first := NewWhite(f, 40, 30)
+	first.Fill(first.Img.Bounds(), color.Black)
+	f.Again(first.Img)
+	second := NewWhite(f, 40, 30)
+	if second.Img != first.Img {
+		t.Error("the frame handed back was not drawn on")
+	}
+	for i, v := range second.Img.Pix {
+		if v != 0xff {
+			t.Fatalf("byte %d is %d, want white", i, v)
+		}
+	}
+	if third := NewWhite(f, 40, 30); third.Img == second.Img {
+		t.Error("a frame still in use was drawn on")
+	}
+	f.Again(second.Img)
+	if other := NewWhite(f, 30, 40); other.Img.Rect.Dx() != 30 || other.Img.Rect.Dy() != 40 {
+		t.Errorf("a frame of another size is %v", other.Img.Rect)
+	}
+}
