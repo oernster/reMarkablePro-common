@@ -36,8 +36,8 @@ change here reaches them all at their next build:
 ..\InkBoard\test.ps1
 ```
 
-The others are Inkquirer, CurioVault, InkEpoch, WildFolio, InkCosmos and
-InkMatter, each run the same way.
+The others are Inkquirer, CurioVault, InkEpoch, WildFolio, InkCosmos,
+InkMatter, InkGem and InkFromage, each run the same way.
 
 On macOS and Linux:
 

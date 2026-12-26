@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What's new: reMarkablePro-common</title>
+  <meta name="description" content="reMarkablePro-common is the Go module nine reMarkable Paper Pro apps are built on: the screen client, the drawing, the handwriting, the articles and the guide to preparing the tablet.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="reMarkablePro-common">
+  <meta property="og:title" content="What's new: reMarkablePro-common">
+  <meta property="og:description" content="reMarkablePro-common is the Go module nine reMarkable Paper Pro apps are built on: the screen client, the drawing, the handwriting, the articles and the guide to preparing the tablet.">
+  <meta property="og:image" content="https://ernster.dev/reMarkablePro-common/world-map-landscape.png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "reMarkablePro-common",
+    "programmingLanguage": "Go",
+    "description": "reMarkablePro-common is the Go module nine reMarkable Paper Pro apps are built on: the screen client, the drawing, the handwriting, the articles and the guide to preparing the tablet.",
+    "codeRepository": "https://github.com/oernster/reMarkablePro-common",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "author": {"@type": "Person", "name": "Oliver Ernster", "url": "https://github.com/oernster"}
+  }
+  </script>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
+<script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="./">
+    <img src="icon.svg" alt="reMarkablePro-common icon">
+    <span>reMarkablePro-common</span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link" href="features.html">What it holds</a>
+    <a class="nav-link" href="whats-new.html">What's New</a>
+    <a class="nav-link" href="install.html">Use it</a>
+    <a class="nav-link" href="documents.html">Documents</a>
+    <a class="btn-primary" href="https://github.com/oernster/reMarkablePro-common"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="section-label">What's new</div>
+  <h1 class="section-title">What's new</h1>
+  <p class="section-sub">The release history of reMarkablePro-common, newest first. Each version is named as it shipped.</p>
+  <div class="changelog-grid">
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.10.0</div>
+      <h3>Dates, maps, tables and a journal</h3>
+      <ul>
+        <li>Moving to the next thing with the arrows now opens its first page. The page number of the last thing was kept, in the atlases built on the shared loop</li>
+        <li>New shared pieces: dates before and after year 1, maps with countries, tables of data, a journal written by hand, strips of buttons above the pen's page and pages of photographs</li>
+        <li>An app that uses this version needs building again; nothing on the tablet changes until then</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.9.2</div>
+      <h3>One more French map left out</h3>
+      <ul>
+        <li>The map of where quartz is mined, in the article on amethyst, is no longer shown. Its words are in French though its record describes it in English</li>
+        <li>The VERSION file holds the version again; in 1.9.1 it was empty. The tests now refuse an empty one</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.9.1</div>
+      <h3>Articles in English only</h3>
+      <ul>
+        <li>A map or a drawing with its words in another language, such as the French map in the article on sapphire, is no longer shown. Photographs, old maps and maps with no words stay</li>
+        <li>Articles kept by an earlier version are fetched again the next time they are opened, which needs Wi-Fi once</li>
+        <li>InkGem 1.0.0 needs this version. The other apps gain it when they are next built</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.9.0</div>
+      <h3>Everything an atlas needs</h3>
+      <ul>
+        <li>The frame of an atlas: its desk, bookmarks, notes, search, lists, the page of every figure and the loop that runs them</li>
+        <li>Numbers kept as their sources write them, quoted sentences of Wikipedia and its boxes of figures, the colours of light</li>
+        <li>The atoms of a crystal: read from the files of the Crystallography Open Database, checked by their density and drawn from any side</li>
+        <li>A number pad for figures, dashed lines and a line of credit for a museum's photograph</li>
+        <li>InkGem 1.0.0 and InkMatter 1.2.1 need this version. The other apps work with it unchanged</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.8.0</div>
+      <h3>Quicker checks</h3>
+      <ul>
+        <li>The gate runs its vets, staticcheck, tests and coverage at the same time once the formatting is clean. Nothing is checked less</li>
+        <li>A test that draws many pages can reuse a page's memory, through Again on the fonts</li>
+        <li>InkMatter 1.2.0 needs this version. The other apps work with it unchanged</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.7.0</div>
+      <h3>Every core draws</h3>
+      <ul>
+        <li>A page of many shapes can be drawn in strips, one on each core at the same time, through Shared on the canvas. InkMatter's page of towers takes about half as long with it</li>
+        <li>Sharing work between the cores moved here from InkEpoch, whose maps have always been drawn that way: Together and Strips</li>
+        <li>InkEpoch 1.0.5 and InkMatter 1.1.0 need this version. The other apps work with it unchanged</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.6.0</div>
+      <h3>The notebook</h3>
+      <ul>
+        <li>The notebook moved here from WildFolio, so another app can be written in with the same code: nine pens, a rubber, selection, layers, undo and saving</li>
+        <li>An article asked for is fetched to its last picture while a menu, a notebook or another screen is open. The fetch used to stop part way and keep the tablet awake until that screen closed. An app has the fix once it is built again with this version</li>
+        <li>For tests: notebooks kept in memory and the places the last frame answers a tap in</li>
+        <li>For pictures: sample words written by hand</li>
+        <li>WildFolio 1.0.2 needs this version. The other apps work with it unchanged</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.5.0</div>
+      <h3>Each story told once</h3>
+      <ul>
+        <li>Headlines newest first now hold each story once. A story is a repeat when it has the link or the description of one already told, else the same title published less than 12 hours apart. Capitals and spacing make no difference</li>
+        <li>An app that lays its stories out itself can use the same rule: news.Told</li>
+        <li>For anyone calling it: news.NewestFirstBy no longer takes a limit</li>
+        <li>The guides name all seven apps</li>
+        <li>InkBoard 1.1.1 and Inkquirer 1.1.1 need this version. The other apps work with it unchanged</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.4.0</div>
+      <h3>Tools for built-in data</h3>
+      <ul>
+        <li>Data built into an app has one format (packing), a check on each source's SHA-256 (pinned) and a place to keep a server's answers between runs (answers)</li>
+        <li>Pictures built into an app go through one set of rules: a licence that lets them be passed on, a named maker and a smaller copy (freepicture). ui/album shows them</li>
+        <li>ui/spots records the places on a page that answer a tap as they are drawn</li>
+        <li>Sentences quoted from a Wikipedia article can be picked and checked against its text</li>
+        <li>An article with a picture that has no details on Wikimedia Commons can be read. It used to fail whole</li>
+        <li>About shrinks its text until it ends above the Back button</li>
+        <li>A fresh copy of the source on Windows builds. It could stop at the formatting check before</li>
+        <li>InkCosmos 1.0.0 needs this version</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.3.0</div>
+      <h3>Written on with the pen</h3>
+      <ul>
+        <li>An app can be written on with the pen: its movements, pressure, tilt and eraser end reach the app. Only the part of the page that changed is drawn again, in the quick mode that keeps up with ink</li>
+        <li>While the pen is writing, a finger can still tap a button beside a resting hand</li>
+        <li>Letter keys, finding by the first letters of any word and the fetching of an article, once for every app that uses them. They came from InkEpoch</li>
+        <li>An article can be read as it stood at a chosen revision</li>
+        <li>A whole number with a fraction in an article reads 1 1/2 where it used to read 11/2</li>
+        <li>Pictures can be shown whole; square panels and pictures at their own size are drawn faster</li>
+        <li>WildFolio 1.0.0, CurioVault 1.0.1 and InkEpoch 1.0.1 need this version. InkBoard and Inkquirer 1.1.0 work with it unchanged</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.2.0</div>
+      <h3>Wikipedia and dragging</h3>
+      <ul>
+        <li>Wikipedia articles are fetched at a gentle pace, kept with their pictures and read page by page with their credits. The code came from CurioVault and both apps now use it</li>
+        <li>An app can follow a finger or pen dragged across the screen</li>
+        <li>The controls along the foot of a page, the start of an app and the file holding what it remembers, each once for the apps that use them</li>
+        <li>About can credit the sources an app draws on</li>
+        <li>Frames reach the screen sooner: they are prepared on all four cores</li>
+        <li>InkEpoch 1.0.0 needs this version</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.1.0</div>
+      <h3>Work on time while the tablet sleeps</h3>
+      <ul>
+        <li>An app can wake the tablet when work falls due and keep it awake until the work is done. The hold ends by itself within 30 seconds if the app stops</li>
+        <li>Ages are worked out from the clock, so they count the time the tablet spent asleep</li>
+        <li>Pictures can be kept on the tablet, cut to fit their place and keep more of the top when they are tall</li>
+        <li>Story pages can carry headings and leave room for a picture still being fetched</li>
+        <li>The pure colours that show well on the panel, the rule for black or white text on them, on and off choices, the page bar and the screen shown after a fault, each once for every app</li>
+        <li>SETUP.md says what to do after a reMarkable software update</li>
+        <li>InkBoard and The Inkquirer 1.1.0 and CurioVault 1.0.0 need this version</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.0.0</div>
+      <h3>The first release</h3>
+      <ul>
+        <li>A catalogue of 32 feeds from 11 publishers, in eight categories</li>
+        <li>Stories read from their pages with each picture and caption in its place; the feed's summary, with the reason, where a page cannot be read</li>
+        <li>A client for AppLoad's window that draws in full colour and follows the tablet as it turns</li>
+        <li>The corner menu, choice screens, story pages, About and licence screens, in both layouts</li>
+        <li>SETUP.md: from an untouched tablet to a running app, starting with a backup of your documents</li>
+        <li>An autostart that brings AppLoad back after every restart. If the tablet's interface crashes with it, the stock one is put back. It starts only on the software version it was installed for, so run it again after a reMarkable update</li>
+        <li>The build, deploy and test scripts both apps run, for Windows, Linux and macOS. The Linux and macOS scripts have not yet been run on those systems</li>
+      </ul>
+    </div>
+
+  </div>
+  <div class="changelog-more">
+    <a class="btn-secondary" href="https://github.com/oernster/reMarkablePro-common/releases">View all releases on GitHub</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <a class="footer-brand" href="./">
+        <img src="icon.svg" alt="reMarkablePro-common">
+        <span>reMarkablePro-common</span>
+      </a>
+      <nav class="footer-links">
+        <a href="./">Home</a>
+        <a href="features.html">What it holds</a>
+        <a href="whats-new.html">What's New</a>
+        <a href="install.html">Use it</a>
+        <a href="documents.html">Documents</a>
+        <a href="https://github.com/oernster/reMarkablePro-common"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
+        <a href="https://ernster.dev/Inkquirer/">Inkquirer, the newspaper</a>
+        <a href="https://ernster.dev/InkBoard/">InkBoard, the dashboard</a>
+        <a href="https://ernster.dev/CurioVault/">CurioVault, the encyclopaedia</a>
+        <a href="https://ernster.dev/InkEpoch/">InkEpoch, the historical atlas</a>
+        <a href="https://ernster.dev/InkCosmos/">InkCosmos, the atlas of the universe</a>
+        <a href="https://ernster.dev/InkMatter/">InkMatter, the atlas of matter</a>
+        <a href="https://ernster.dev/InkGem/">InkGem, the atlas of gemstones</a>
+        <a href="https://ernster.dev/InkFromage/">InkFromage, the atlas of cheese</a>
+        <a href="https://ernster.dev/WildFolio/">WildFolio, the field guide</a>
+        <a href="https://paperdev.ink/">All the apps</a>
+        <a href="https://github.com/oernster/reMarkablePro-common/blob/main/LICENSE">Licence (GPL-3.0)</a>
+        <a href="https://ernster.dev">More of my work</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>The module is free and open source under GPL-3.0. The DejaVu fonts carry their own licence.
+      It is not connected with reMarkable AS.
+      &copy; Oliver Ernster</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
