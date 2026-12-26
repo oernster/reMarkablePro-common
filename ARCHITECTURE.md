@@ -29,7 +29,11 @@ domain/letters            finding by letters: Fold (small letters, no accents), 
 domain/surface            the two layouts, Landscape and Portrait; Drag, a finger or pen from its touch to its lift
 domain/article            an encyclopaedia's article: Topic, its Parts and Pictures with their credits, Entry (its line
                           in a list); WithoutAside and Drawable, the words left out as it is shown
+domain/ink                handwriting: nine pens and how wide each draws; strokes moved, resized, turned and made
+                          straight; a Page of layers with what is rubbed out or circled; a Book of pages
 application/logging       the Logger port
+application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
+                          each, undo, selection, saving beside the writing
 application/stamp         how dates and times are written; the update line, Updated
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/reading       articles fetched once, kept with their pictures (Stock) and worded with their credits
@@ -65,13 +69,16 @@ infrastructure/webjson    a web service asked for JSON: body capped, status chec
                           longer answers)
 infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; drags too for an app that asks; for
                           one that is written on, the pen's movements, parts of a frame and the ultra fast mode
+infrastructure/notebooks  handwritten pages kept, a file for each thing written about under a name the app gives; a
+                          damaged one is set aside
+infrastructure/strokes    ink as the files that hold it have it
 infrastructure/marker     the pen's pressure, tilt and eraser end, read from its own device (Open, Nib)
 infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
                           kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
 ui/theme                  black, white, red and the other pure hues the panel shows vivid; On, the black or
-                          white with the higher contrast on a colour
+                          white with the higher contrast on a colour; the inks a notebook writes in
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
                           Within draws a frame laid out for the whole image smaller, at a scale from an origin
                           (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top);
@@ -79,6 +86,9 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
                           the fonts hold a letter; Over, more drawn on a frame already drawn
 ui/album                  an app's built-in pictures at the sizes they are drawn, a page's scaled side by side
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
+ui/writing                a notebook on the screen: where a page and its tools sit (Geometry), how they are drawn
+                          (Painter) and the loop that writes on them (Pad); Inking, the pen's part of it alone
+ui/scrawl                 sample words written by hand, for the pictures an app is shown by
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/screens                the shared screens: geometry, painting, the loops
 ui/reader                 an open article: Loader reads its pictures beside an app's run loop, Article lays it out for
@@ -88,7 +98,8 @@ archtest                  the structural guards, for this module and the apps
 testkit                   a test HTTP server recording what it was asked; Golden, a frame checked
                           against its golden image (-update redraws it); Screen, a fake screen that
                           taps, drags, turns and closes; Frame and Sees, frames told apart by words; Holds, a
-                          count of what holds it awake; Web and Library, a stand-in Wikipedia and shelf; Log
+                          count of what holds it awake; Web and Library, a stand-in Wikipedia and shelf;
+                          Notebooks, kept in memory; Places, where the last frame drawn answers a tap; Log
 tests/structural          runs the guards over this tree
 ```
 
@@ -139,6 +150,11 @@ mode, in which ink keeps up with the pen. AppLoad stops reading for a second aft
 change of mode (measured), so an app changes it only as it opens or leaves a page. Ink
 taken away is best shown a few times a second: told of every movement, the fast mode
 leaves bits of it behind (seen).
+
+WildFolio and InkMatter write in the same notebook: `application/notebook` holds what a
+tool does, `ui/writing` the page and its loop. An app opens one with a name and a place to
+read and write it; `Pad` runs until the page is left. Only the part of the page that
+changed is drawn again, from the strokes themselves.
 
 ### 2.4 Reading Wikipedia
 

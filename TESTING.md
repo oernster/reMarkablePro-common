@@ -56,6 +56,10 @@ listed is dropped. `domain/article` checks that the first aside in an
 opening and letters the font lacks are left out and that the main picture is
 not shown twice; `domain/surface` that a drag is as long as its straight line.
 
+`domain/ink`: how wide each pen draws; a rubber splitting a line in two; what is inside a
+loop; moving, resizing, mirroring and turning; which strokes become a shape and which stay
+as written; layers and pages.
+
 ### The use cases hold under failure
 
 `application/story` composes a story from a fake source that fails, finds no
@@ -71,6 +75,9 @@ whole feeds compared again, that was seen to fail.
 
 `application/reading` fetches an article once and keeps it with its pictures;
 it words one with its credits.
+
+`application/notebook`: every tool, undo and redo of each change, what is pasted where and
+what is said when a notebook cannot be read or saved.
 
 ### AppLoad comes back safely
 
@@ -106,7 +113,16 @@ finds the article and the picture there with one request made in all.
 
 `ui/reader` reads an article's pictures a group at a time, ignores a load given
 up and turns pages; the line under a title is its description in black, else a
-note in red.
+note in red. An article asked for is fetched to its last picture and the tablet let
+sleep, even while another screen takes no answers.
+
+### Writing is shown as it is and kept
+
+`infrastructure/notebooks` reads a notebook back as written; a damaged file is set aside
+and its name never given to another. `ui/writing` draws a page part by part as it is drawn
+whole; ink is solid, a highlighter lies beneath and nothing is cut with any tool's choices
+open. Its loop runs on a fake screen: the pen writes, rubs out, circles, is held still and
+taps the tools; ink is saved by itself, on leaving and as the window closes.
 
 ### The adapters read the real formats
 

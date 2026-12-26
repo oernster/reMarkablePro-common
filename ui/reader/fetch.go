@@ -28,7 +28,9 @@ type Fetcher struct {
 	log   logging.Logger
 
 	title, says string
-	fetched     chan Fetched
+	// fetched has room for every answer about the article last asked for, so the
+	// work never waits for a loop that is busy with another screen.
+	fetched chan Fetched
 	// leave gives up the article before, whose pictures may still be coming.
 	leave context.CancelFunc
 }
@@ -54,9 +56,13 @@ const (
 	Faulted
 )
 
+// mostAnswers are given about one article: how fetching it went, then a panic
+// among its pictures.
+const mostAnswers = 2
+
 // NewFetcher fetches into stock, keeping the tablet awake meanwhile.
 func NewFetcher(stock reading.Stock, awake func() (release func()), log logging.Logger) *Fetcher {
-	return &Fetcher{stock: stock, awake: awake, log: log, fetched: make(chan Fetched), leave: func() {}}
+	return &Fetcher{stock: stock, awake: awake, log: log, leave: func() {}}
 }
 
 // Ask has the article titled title fetched, giving up the one before; one
@@ -67,17 +73,18 @@ func (f *Fetcher) Ask(ctx context.Context, title string) {
 	}
 	f.leave()
 	f.title, f.says = title, SaysFetching
+	f.fetched = make(chan Fetched, mostAnswers)
 	ctx, f.leave = context.WithCancel(ctx)
-	go f.fetch(ctx, title)
+	go f.fetch(ctx, title, f.fetched)
 }
 
 // fetch runs beside the loop and touches only the ports.
-func (f *Fetcher) fetch(ctx context.Context, title string) {
+func (f *Fetcher) fetch(ctx context.Context, title string, to chan<- Fetched) {
 	defer f.awake()()
 	answer := func(got Fetched) {
 		got.Title = title
 		select {
-		case f.fetched <- got:
+		case to <- got:
 		case <-ctx.Done():
 		}
 	}
@@ -94,7 +101,8 @@ func (f *Fetcher) fetch(ctx context.Context, title string) {
 	}
 }
 
-// Fetched answers once for each article fetched; hand it to Took.
+// Fetched answers once for the article last asked for; hand it to Took. Ask for
+// it anew each time round the loop.
 func (f *Fetcher) Fetched() <-chan Fetched { return f.fetched }
 
 // Took is what an answer comes to; a failure is logged.

@@ -45,7 +45,9 @@ type Loader struct {
 	pics map[Want]image.Image
 	// asked are the ones being read by the load under way, whose answers
 	// carry its run.
-	asked  map[Want]bool
+	asked map[Want]bool
+	// loaded has room for every batch of that load, so the reading never waits
+	// for a loop that is busy with another screen.
 	loaded chan Batch
 	run    int
 	stop   context.CancelFunc
@@ -53,7 +55,7 @@ type Loader struct {
 
 // NewLoader reads pictures with read, keeping the tablet awake meanwhile.
 func NewLoader(read func(ctx context.Context, w Want) (image.Image, error), awake func() (release func()), log logging.Logger) *Loader {
-	return &Loader{read: read, awake: awake, log: log, pics: map[Want]image.Image{}, loaded: make(chan Batch)}
+	return &Loader{read: read, awake: awake, log: log, pics: map[Want]image.Image{}}
 }
 
 // At is the picture w names if it is at hand; tried reports whether it has
@@ -63,7 +65,8 @@ func (l *Loader) At(w Want) (img image.Image, tried bool) {
 	return img, tried
 }
 
-// Loaded answers each batch read; hand it to Took.
+// Loaded answers each batch of the load under way; hand it to Took. Ask for it
+// anew each time round the loop.
 func (l *Loader) Loaded() <-chan Batch { return l.loaded }
 
 // Load has the pictures of groups read, a group at a time, dropping those no
@@ -108,13 +111,14 @@ func (l *Loader) Load(ctx context.Context, held map[Want]bool, groups ...[]Want)
 	}
 	ctx, l.stop = context.WithCancel(ctx)
 	if len(todo) > 0 {
-		go l.readAll(ctx, l.run, todo, l.awake())
+		l.loaded = make(chan Batch, len(todo))
+		go l.readAll(ctx, l.run, todo, l.loaded, l.awake())
 	}
 }
 
 // readAll reads each group's pictures at once and answers a group at a time,
 // then lets the tablet sleep.
-func (l *Loader) readAll(ctx context.Context, run int, groups [][]Want, release func()) {
+func (l *Loader) readAll(ctx context.Context, run int, groups [][]Want, to chan<- Batch, release func()) {
 	defer release()
 	for _, g := range groups {
 		got := make([]image.Image, len(g))
@@ -143,11 +147,10 @@ func (l *Loader) readAll(ctx context.Context, run int, groups [][]Want, release 
 			b.Pics[w] = got[i]
 			b.Fault += faults[i]
 		}
-		select {
-		case l.loaded <- b:
-		case <-ctx.Done():
+		if ctx.Err() != nil {
 			return
 		}
+		to <- b
 	}
 }
 

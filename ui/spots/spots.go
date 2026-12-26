@@ -95,6 +95,21 @@ func (s *Sheet[A]) Button(r image.Rectangle, label string, on bool, act A, at in
 	s.Spot(r, act, at)
 }
 
+// Choice is a button of a row.
+type Choice[A any] struct {
+	Label string
+	On    bool
+	Act   A
+	At    int
+}
+
+// Row draws choices w wide and apart from each other, from the left of r.
+func (s *Sheet[A]) Row(r image.Rectangle, w, apart int, of ...Choice[A]) {
+	for i, c := range of {
+		s.Button(screens.Rect(r.Min.X+i*(w+apart), r.Min.Y, w, r.Dy()), c.Label, c.On, c.Act, c.At)
+	}
+}
+
 // Arrow draws an arrow that asks for act; one that leads nowhere is grey and
 // does not answer.
 func (s *Sheet[A]) Arrow(r image.Rectangle, points int, leads bool, act A, at int) {
