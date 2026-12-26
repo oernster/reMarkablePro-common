@@ -126,10 +126,10 @@ func TestAboutNamesTheVersionFirst(t *testing.T) {
 	}
 	g := For(surface.Landscape, 2)
 	c := canvas.NewWhite(fonts, g.Width, g.Height)
-	if lines := aboutLines(c, g.StoryBody.Dx(), "1.0.0", nil); lines[0].text != "Version 1.0.0" || lines[1].text != Author {
+	if lines := aboutLines(c, g.StoryBody.Dx(), aboutCreditPx, "1.0.0", nil); lines[0].text != "Version 1.0.0" || lines[1].text != Author {
 		t.Errorf("with a version: %q then %q", lines[0].text, lines[1].text)
 	}
-	if lines := aboutLines(c, g.StoryBody.Dx(), "", []Credit{{"Sample", "its terms"}}); lines[0].text != Author || lines[len(lines)-1].text != "Sample: its terms" {
+	if lines := aboutLines(c, g.StoryBody.Dx(), aboutCreditPx, "", []Credit{{"Sample", "its terms"}}); lines[0].text != Author || lines[len(lines)-1].text != "Sample: its terms" {
 		t.Errorf("with none: %q first, %q last", lines[0].text, lines[len(lines)-1].text)
 	}
 }
@@ -183,6 +183,35 @@ func TestNewAboutReadsTheNameAndTheLogo(t *testing.T) {
 	}
 }
 
+// An app with many sources has them in smaller words rather than over Back; one
+// with none keeps the full size.
+func TestAboutShrinksItsTextToEndAboveBack(t *testing.T) {
+	t.Parallel()
+	fonts, err := canvas.NewFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	many := []Credit{
+		{"Sample places of the planets", "free to pass on"}, {"Sample planets of other stars, from an archive", "its acknowledgement is on a page of its own"},
+		{"Sample stars from a database", "CC BY-SA 4.0"}, {"Sample pictures from a library", "each one's maker and licence are under it"}, {"Sample words", "CC BY-SA 4.0"},
+	}
+	for _, l := range []surface.Layout{surface.Landscape, surface.Portrait} {
+		g := For(l, 2)
+		c := canvas.NewWhite(fonts, g.Width, g.Height)
+		lines, base := g.aboutText(c, "10.10.10", many)
+		last := len(lines) - 1
+		if px := lines[last].px; px >= aboutCreditPx || px < aboutLeastPx {
+			t.Errorf("layout %v: the credits are %d px", l, px)
+		}
+		if base[last]+aboutGap > g.AboutBack.Min.Y {
+			t.Errorf("layout %v: the last line at %d is too near Back at %d", l, base[last], g.AboutBack.Min.Y)
+		}
+		if lines, _ := g.aboutText(c, "10.10.10", nil); lines[0].px != aboutPx || lines[len(lines)-1].px != aboutCreditPx {
+			t.Errorf("layout %v: with room to spare the words are %d and %d px", l, lines[0].px, lines[len(lines)-1].px)
+		}
+	}
+}
+
 func TestAboutDrawsTheLogoAndKeepsItsTextAboveBack(t *testing.T) {
 	t.Parallel()
 	fonts, err := canvas.NewFonts()
@@ -199,13 +228,12 @@ func TestAboutDrawsTheLogoAndKeepsItsTextAboveBack(t *testing.T) {
 	for _, l := range []surface.Layout{surface.Landscape, surface.Portrait} {
 		g := For(l, 2)
 		c := canvas.NewWhite(fonts, g.Width, g.Height)
-		lines := aboutLines(c, g.StoryBody.Dx(), pic.Version, pic.Credits)
+		lines, base := g.aboutText(c, pic.Version, pic.Credits)
 		for _, line := range lines {
 			if strings.HasSuffix(line.text, text.Ellipsis) || c.TextWidth(line.text, line.px, line.bold) > g.StoryBody.Dx() {
 				t.Errorf("layout %v: %q is cut or too wide", l, line.text)
 			}
 		}
-		base := g.aboutBaselines(lines)
 		if last := base[len(base)-1]; last >= g.AboutBack.Min.Y {
 			t.Errorf("layout %v: the last line at %d reaches Back at %d", l, last, g.AboutBack.Min.Y)
 		}
