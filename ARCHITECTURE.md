@@ -28,7 +28,8 @@ domain/choice             things turned on and off, kept as the names off; the l
 domain/letters            finding by letters: Fold (small letters, no accents, a letter such as æ as the two it is
                           entered by), Find (by the start of any word), Entered (what typing makes of a line)
 domain/dates              Date, a day with no time or zone; Turn, which of many has its turn on it; Century, that
-                          of a year; Pace, a line of time that gives some years more room than others
+                          of a year; Since, the days between two; Pace, a line of time that gives some years more
+                          room than others
 domain/cited              the words, sources and pictures of others that an atlas shows
 domain/keyed              a list of things that are found by their IDs; Names, a set of them kept as one string;
                           Into, one more put among a few of them
@@ -37,6 +38,8 @@ domain/outlines           a mechanism as it is drawn: its Parts as filled outlin
 domain/geography          a map whatever is told on it: the Rings round its lands on one grid, what a Land holds, what
                           of it is in a box, a place on it for a mark (Inside); the Extent mapped, a View of it and the
                           Frame that turns places into pixels
+domain/countries          the countries of the world on such a map (Outlines): which is at a place (At) or near one
+                          (Near), where the main part of one is without its lands across the sea (Main)
 domain/surface            the two layouts, Landscape and Portrait; Drag, a finger or pen from its touch to its lift
 domain/article            an encyclopaedia's article: Topic, its Parts and Pictures with their credits, Entry (its line
                           in a list); WithoutAside and Drawable, the words left out as it is shown
@@ -54,7 +57,8 @@ application/credits       who made what an atlas shows, in words: the line under
                           sources give one page (Shared); which article is about a thing (Article)
 application/atlas         what an atlas's desk does whatever it is of: the page showing, moving, bookmarks, what is
                           written about each thing, the search's names, the sources (Desk, State); the words every atlas
-                          says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over; what a list of a
+                          says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over; a map of the
+                          countries with a number on each (MapChart) and the country a tap opens; what a list of a
                           museum's objects says (Exhibit), choices ordered under a Heading, what happened under its
                           lines of time (Times), the pages one leads to (Ways), names cut to a length (Shortened), where a copy is (Copied)
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
@@ -93,6 +97,8 @@ infrastructure/clock      the tablet's day (Today)
 infrastructure/rings      a map's rings in a file of built-in data (Pack, Unpack); for the commands that make one, the
                           lands of a published GeoJSON file put on the grid, each different ring once (Table,
                           Features, Collect)
+infrastructure/countries  the map of the countries built in (Load), from Natural Earth at a version its SHA-256
+                          names; made by cmd/packcountries (Make), which draws Crimea as part of Ukraine
 infrastructure/cif        a file of the Crystallography Open Database read into a solid.Cell with who published it
                           (Read); one whose own notice does not place it in the public domain is refused; for the
                           commands that make an app's data
@@ -125,7 +131,8 @@ infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
 infrastructure/pngfile    a picture a command draws written to a file (Save)
 ui/theme                  black, white, red and the other pure hues the panel shows vivid; On, the black or
-                          white with the higher contrast on a colour; the inks a notebook writes in
+                          white with the higher contrast on a colour; the inks a notebook writes in;
+                          Tints, the colours of a map's countries by how many things each has
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
                           Within draws a frame laid out for the whole image smaller, at a scale from an origin
                           (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top),
@@ -135,7 +142,8 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
                           between the cores, with Strips to share a frame out; Shared, shapes drawn into
                           eight strips at once, the same pixels whatever the machine
 ui/plot                   many-sided shapes filled and outlined quickly, in bands on every core (Band); a map's rings as a
-                          frame draws them (Trace), the mark of a place (Mark), names where their lands are widest (Names)
+                          frame draws them (Trace), the mark of a place (Mark), names where their lands are widest (Names), the place
+                          in a shape for a number to stand (Middle)
 ui/album                  an app's built-in pictures at the sizes they are drawn, a page's scaled side by side
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/writing                a notebook on the screen: where a page and its tools sit (Geometry), how they are drawn
@@ -152,7 +160,9 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           place that leads on (Linked) and a row of those under See also (Leads), a mechanism's stage in
                           its place (Works), a museum's record row by row (Record), a few things side by side under
                           their photographs (Abreast), one asked for out of many (Picking), what happened under lines
-                          of time (Times, Paced), an arrow along a line of points (Way), a numbered part (Numbered)
+                          of time (Times, Paced), an arrow along a line of points (Way), a numbered part (Numbered); a map of the
+                          countries filled (Mapped), numbered (MapNumbers), one with a thick line round it
+                          (Encircled), a part of it framed (Part) and the key to its colours (TintKey)
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by
@@ -173,6 +183,7 @@ testkit                   a test HTTP server recording what it was asked; Golden
 testkit/atlaskit          an atlas under test: its frames say what was drawn (Saying), a tablet to tap it on (Rig),
                           its pages held to their words and places (Fit), what is wrong with
                           words and photographs built in (Faults, Unfit, Untidy); small is an atlas made up for the tests here
+cmd/packcountries         makes the map of the countries from its published source
 tests/structural          runs the guards over this tree
 ```
 
@@ -274,6 +285,13 @@ of each land into a shape of pixels, `plot.Bands` shares the map between the cor
 shape, which is where `plot.Names` writes its name. What a land is and when it was one is the
 app's own: InkEpoch's years stay there.
 
+The countries of today are here, since InkFromage and Chronarium both show them.
+`countries.Load` answers their `Outlines`; an app adds a `MapChart` with how many things each
+country has, `Tints` that say what each colour stands for and draws it with `Mapped` and
+`MapNumbers` on its `Sheet`. `MapChart.Tapped` says which country a tap opens. The code of a
+country too narrow for its number is answered (as is one with no room left for it) so that the
+app can list it in words.
+
 ## 3. Decisions
 
 | Decision | Chosen | Over | Because |
@@ -289,6 +307,8 @@ app's own: InkEpoch's years stay there.
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Crystals | `domain/solid`, `infrastructure/cif` and `ui/solids`, moved here from InkMatter | a copy in InkGem | both draw cells from the same database; a named `Structure` keeps its own exact places, since rounding the cosine of 90° changed which of two balls at one depth was drawn first (measured) |
 | Maps | `domain/geography`, `infrastructure/rings` and `ui/plot`, moved here from InkEpoch | a copy in the next app with a map | both fill the same kind of shapes; the edges and the zoom are the app's to give |
+| The countries | one file built into this module, moved here from InkFromage | a copy in each app | two apps show the same countries; a border put right is right in both |
+| Crimea | drawn as part of Ukraine | the source, which draws who holds a border | the United Nations has it so; every app that shows the map says it in its sources |
 | Journals | a generic store over the app's own entry type | one entry type for every app; a copy | what an app writes of a thing is its own; WildFolio's file stays as it is on readers' tablets |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 

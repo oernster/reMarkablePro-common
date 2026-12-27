@@ -29,6 +29,12 @@ func (d Date) Compare(o Date) int { return d.time().Compare(o.time()) }
 // After reports whether d comes after o.
 func (d Date) After(o Date) bool { return d.Compare(o) > 0 }
 
+// Since is how many days d comes after o; below 0 for before.
+func (d Date) Since(o Date) int {
+	const day = 24 * 60 * 60
+	return int((d.time().Unix() - o.time().Unix()) / day)
+}
+
 // AddDays is the day n days after d.
 func (d Date) AddDays(n int) Date { return Of(d.time().AddDate(0, 0, n)) }
 

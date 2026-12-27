@@ -128,3 +128,16 @@ func TestAViewIsHeldWithinItsExtent(t *testing.T) {
 		t.Errorf("got %+v", v)
 	}
 }
+
+// An extent has what is within its edges; the middle of a box is a place.
+func TestWhatAnExtentHas(t *testing.T) {
+	t.Parallel()
+	for p, want := range map[Place]bool{rome: true, {180, 85}: true, {0, 86}: false, {0, -61}: false, {181, 0}: false, {-181, 0}: false} {
+		if world.Has(p) != want {
+			t.Errorf("%v is within: %v", p, !want)
+		}
+	}
+	if m := degrees(10, 40, 20, 50).Middle(); m != (Place{15, 45}) {
+		t.Errorf("the middle is %v", m)
+	}
+}

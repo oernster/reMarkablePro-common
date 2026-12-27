@@ -15,6 +15,9 @@ func TestDates(t *testing.T) {
 	if got, want := d.AddDays(1), (Date{Year: 2026, Month: time.February, Day: 1}); got != want || !got.After(d) || d.After(d) {
 		t.Errorf("a day on is %v, want %v", got, want)
 	}
+	if got := d.AddDays(400).Since(d); got != 400 || d.Since(d.AddDays(150000)) != -150000 {
+		t.Errorf("it comes %d days after", got)
+	}
 	if got := d.Format("2 Jan 2006"); got != "31 Jan 2026" {
 		t.Errorf("written %q", got)
 	}

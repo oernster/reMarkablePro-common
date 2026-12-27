@@ -26,6 +26,18 @@ func abs(v float32) float32 { return max(v, -v) }
 // Line is a closed line through its dots.
 type Line []Dot
 
+// Box is the whole pixels round a line.
+func (l Line) Box() (r image.Rectangle) {
+	for i, d := range l {
+		at := image.Rect(int(d.X), int(d.Y), int(d.X)+1, int(d.Y)+1)
+		if i == 0 {
+			r = at
+		}
+		r = r.Union(at)
+	}
+	return r
+}
+
 // Shape is land: outlines and holes in any order.
 type Shape []Line
 

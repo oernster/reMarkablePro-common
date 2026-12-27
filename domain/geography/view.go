@@ -29,6 +29,11 @@ func (e Extent) Whole() View {
 	return View{Middle: Place{(e.West + e.East) / half, (e.South + e.North) / half}}
 }
 
+// Has reports whether p is within e.
+func (e Extent) Has(p Place) bool {
+	return p.Lon >= e.West && p.Lon <= e.East && p.Lat >= e.South && p.Lat <= e.North
+}
+
 // Usable is v held within what a view of e can be, for one read from a file.
 func (e Extent) Usable(v View) View {
 	if math.IsNaN(v.Middle.Lon) || math.IsNaN(v.Middle.Lat) {
@@ -128,8 +133,7 @@ func (e Extent) Dragged(f Frame, x, y int) View {
 
 // Round is the closest view of a map of width by height with all of b on it.
 func (e Extent) Round(b Box, width, height int) View {
-	x, y := b.middle()
-	middle := Place{x / UnitsPerDegree, y / UnitsPerDegree}
+	middle := b.Middle()
 	for zoom := e.MostZoom; zoom > 0; zoom-- {
 		if f := e.On(View{Middle: middle, Zoom: zoom}, width, height); f.Box().Holds(b) {
 			return f.View

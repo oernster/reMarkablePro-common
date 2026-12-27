@@ -5,8 +5,8 @@ The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
 the historical atlas (`InkEpoch`), the tour of the universe (`InkCosmos`), the
 handbook of matter (`InkMatter`), the cabinet of gemstones (`InkGem`), the cheese
 lover's companion (`InkFromage`), the museum of timekeeping (`Chronarium`), the story of writing
-instruments (`Scribarium`) and the
-field guide (`WildFolio`). One copy of the
+instruments (`Scribarium`), the gallery of light (`Luminarium`), the portrait of the human body
+(`Anatomica`) and the field guide (`WildFolio`). One copy of the
 news feeds, the story and article readers, the screen client and the shared
 screens, so the apps cannot drift apart. Its site is [ernster.dev/reMarkablePro-common](https://ernster.dev/reMarkablePro-common/).
 
@@ -16,7 +16,7 @@ Someone building or changing one of those apps from source.
 
 ## Who it is not for
 
-Anyone looking for an app to install: this is a library with no program of its
+Anyone looking for an app to install: this is a library with no app of its
 own. It is not published as a versioned Go module either; each app reaches it
 as a sibling clone through a `replace` directive, which the app's own
 scripts make the first time they run.
@@ -37,6 +37,7 @@ scripts make the first time they run.
 - **Handwriting:** a notebook with nine pens, a rubber, selection, layers, undo and saving,
   for an app that is written in.
 - **Drawing:** a canvas on `golang.org/x/image` with DejaVu Sans and DejaVu Serif embedded.
+- **Maps:** the countries of the world, filled by how many things each has and numbered.
 - **Shared screens:** the corner menu, the choice screens and the story pages,
   with the loops that run them and their geometry in both layouts.
 - **The guards:** the structural checks every app runs over its own tree.
@@ -77,4 +78,6 @@ file the apps do not point it at.
 ## Licence
 
 GPL-3.0; see [LICENSE](LICENSE). The DejaVu fonts carry their own licence,
-`ui/canvas/fonts/LICENSE-DejaVu.txt`.
+`ui/canvas/fonts/LICENSE-DejaVu.txt`. The outlines of the countries are from
+[Natural Earth](https://www.naturalearthdata.com), in the public domain, with Crimea drawn as part
+of Ukraine.

@@ -54,6 +54,12 @@ func (b Box) middle() (x, y float64) {
 	return (b.West + b.East) / half, (b.South + b.North) / half
 }
 
+// Middle is the place in the middle of b.
+func (b Box) Middle() Place {
+	x, y := b.middle()
+	return Place{x / UnitsPerDegree, y / UnitsPerDegree}
+}
+
 // crossedBy reports whether the line from p to q passes through b.
 func (b Box) crossedBy(p, q Point) bool {
 	px, py, qx, qy := float64(p.X), float64(p.Y), float64(q.X), float64(q.Y)

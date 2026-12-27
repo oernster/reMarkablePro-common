@@ -37,7 +37,7 @@ change here reaches them all at their next build:
 ```
 
 The others are Inkquirer, CurioVault, InkEpoch, WildFolio, InkCosmos,
-InkMatter, InkGem, InkFromage, Chronarium and Scribarium, each run the same way.
+InkMatter, InkGem, InkFromage, Chronarium, Scribarium, Luminarium and Anatomica, each run the same way.
 
 On macOS and Linux:
 
@@ -55,6 +55,17 @@ Linux: a change to one is made to its twin in the same commit.
 A change to anything the dashboard draws must leave its golden images
 byte-identical unless the change is meant to be seen; the dashboard's
 TESTING.md says how to rewrite them after a deliberate change.
+
+## The map of the countries
+
+`infrastructure/countries/countries.bin` is made by a command, which downloads its source once and
+checks its SHA-256:
+
+```powershell
+go run ./cmd/packcountries
+```
+
+It draws Crimea as part of Ukraine. The goldens of the apps that show the map change with it.
 
 ## Dependencies
 

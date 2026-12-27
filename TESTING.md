@@ -67,7 +67,8 @@ both sides.
 
 `domain/geography`: a land with a hole in it; what a box holds of it, its border out of
 view included; zooming, dragging and the edge of a map of the world and of a part of it; a
-view as the apps' files have it. `domain/dates`: months of different lengths; a date as the
+view as the apps' files have it. `domain/countries`: which country is at a place, at sea the
+nearest that is wanted; the main part of a country with lands across the sea. `domain/dates`: months of different lengths; a date as the
 files have it. `domain/letters`: every letter with a mark in Latin Extended-A and Latin Extended
 Additional folds to plain ones.
 
@@ -136,12 +137,12 @@ sleep, even while another screen takes no answers.
 `application/atlas` runs a desk over a made-up atlas: what each control does, bookmarks kept,
 mended, refused and dropped, notes listed the latest first and found again by what they are
 about, a notebook removed though it was read before, a search by every word, a store or a
-notebook that fails. A test holds the methods of a
+notebook that fails; which country a tap on a map opens. A test holds the methods of a
 topic apart from those of the desk, since an app embeds both.
 
 `ui/atlas` draws each shared frame in both layouts: nothing cut, no two places over each
 other, the page asked for shown; the parts an app builds its own pages of (the strip of buttons,
-passages, sheets, photographs) hold what they are given and tell what they cannot. `ui/atlas/loop` runs that atlas on a fake screen: every control,
+passages, sheets, photographs, maps) hold what they are given and tell what they cannot. `ui/atlas/loop` runs that atlas on a fake screen: every control,
 a turn, an article fetched, late or refused, a note written, a panic in drawing and beside
 the loop.
 
@@ -166,6 +167,8 @@ item's own link were each seen to fail.
 
 `infrastructure/rings` reads back what it packs and refuses damage; from a GeoJSON file it
 keeps a ring met twice once and leaves out a speck; a file that is another version is refused.
+`infrastructure/countries` reads the map built in and refuses a damaged one; Crimea is part of
+Ukraine on it.
 `infrastructure/table` reads a copy back as written, commas, quotes and lines included; a
 file whose rows differ in length or whose quotes do not close is refused.
 
@@ -240,7 +243,7 @@ pressure, tilt and the eraser end from the device's own events.
 ### The shared screens fit and answer
 
 `ui/plot`: fills and outlines cover the pixels they should, neighbours meet with no gap and
-strips drawn apart make the whole; a mark that would be cut is left off; a name is written
+strips drawn apart make the whole; a number stands inside its shape; a mark that would be cut is left off; a name is written
 where it fits and nowhere else.
 
 `ui/solids` draws a cell, a sheet and a molecule from every side and checks that nothing
