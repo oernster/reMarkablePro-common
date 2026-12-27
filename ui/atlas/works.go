@@ -116,9 +116,12 @@ func wound(ring [][2]float64, clockwise bool) [][2]float64 {
 
 // Round draws the line round a ring in one shape: a line at a time took too long for a wheel of
 // a hundred teeth.
-func (s *Sheet) Round(ring [][2]float64, width float64) {
+func (s *Sheet) Round(ring [][2]float64, width float64) { s.Edged(ring, width, theme.Black) }
+
+// Edged is Round in a colour.
+func (s *Sheet) Edged(ring [][2]float64, width float64, col color.Color) {
 	box := canvas.Bounds(ring).Inset(-int(math.Ceil(width)))
-	s.Shape(theme.Black, box, func(p canvas.Pen) {
+	s.Shape(col, box, func(p canvas.Pen) {
 		for i, a := range ring {
 			b := ring[(i+1)%len(ring)]
 			dx, dy := b[0]-a[0], b[1]-a[1]

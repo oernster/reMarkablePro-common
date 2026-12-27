@@ -56,7 +56,7 @@ application/atlas         what an atlas's desk does whatever it is of: the page 
                           written about each thing, the search's names, the sources (Desk, State); the words every atlas
                           says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over; what a list of a
                           museum's objects says (Exhibit), choices ordered under a Heading, what happened under its
-                          lines of time (Times), the pages one leads to (Ways), names cut to a length (Shortened)
+                          lines of time (Times), the pages one leads to (Ways), names cut to a length (Shortened), where a copy is (Copied)
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
                           each, undo, selection, saving beside the writing
 application/journal       dated entries of an app's own kind (Entry), the latest first: kept, changed, removed with their
@@ -116,6 +116,8 @@ infrastructure/notebooks  handwritten pages kept, a file for each thing written 
                           damaged one is set aside; ByNumber names them by the numbers of a journal's entries
 infrastructure/table      a journal's copy, a CSV file, written whole and read back (File)
 infrastructure/strokes    ink as the files that hold it have it; as lines a web page can draw (Lines)
+infrastructure/webcopy    what a reader recorded as one web page that needs nothing but itself, handwriting drawn (Copies);
+                          its data read back (Read)
 infrastructure/marker     the pen's pressure, tilt and eraser end, read from its own device (Open, Nib)
 infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
                           kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
