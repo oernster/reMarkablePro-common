@@ -70,6 +70,13 @@ func (s *Screen) Show(img *image.RGBA) error {
 	return s.ShowErr
 }
 
+// Frames is how many whole frames were shown so far.
+func (s *Screen) Frames() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.frames)
+}
+
 // Layout is the way the screen is held.
 func (s *Screen) Layout() surface.Layout {
 	s.mu.Lock()

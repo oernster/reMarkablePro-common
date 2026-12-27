@@ -36,6 +36,16 @@ func NewPhotographs(from Pictures) *Photographs {
 	return &Photographs{small: of(true, smallHeld), whole: of(false, wholeHeld)}
 }
 
+// Whole is one of them whole, as large as room lets it be and no more than so many times its own
+// size, which it answers as well. It is nil where p has none or it cannot be read.
+func (p *Photographs) Whole(key string, room image.Point, most int) (img image.Image, own image.Point) {
+	if p == nil {
+		return nil, own
+	}
+	img = p.whole.All([]album.Want[string]{{Key: key, Room: room, Most: most}})[0]
+	return img, p.whole.Size(key)
+}
+
 // Shown is what shows a thing in its place: its photograph where one is Held under Key, else
 // what Otherwise draws there, if anything.
 type Shown struct {

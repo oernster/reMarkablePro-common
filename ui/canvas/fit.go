@@ -4,8 +4,6 @@ import (
 	"image"
 	"image/draw"
 
-	xdraw "golang.org/x/image/draw"
-
 	"remarkablepro-common/ui/theme"
 )
 
@@ -54,6 +52,6 @@ func FitFrom(img image.Image, size image.Point, above int) *image.RGBA {
 		top := b.Min.Y + (b.Dy()-h)*above/100
 		crop = image.Rect(b.Min.X, top, b.Max.X, top+h)
 	}
-	xdraw.BiLinear.Scale(out, out.Bounds(), img, crop, draw.Over, nil)
+	scaled(out, img, crop)
 	return out
 }

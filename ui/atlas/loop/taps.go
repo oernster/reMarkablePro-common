@@ -89,8 +89,7 @@ func (l *Loop) answer(ctx context.Context, s atlas.Spot, at image.Point) (gone b
 		l.open(onPage)
 		return l.write(ctx)
 	case atlas.Behind:
-		chose, _ := l.session().Licence(ctx, desk.Figures(), nil, nil)
-		return chose == screens.Gone
+		return l.figures(ctx) == screens.Gone
 	default:
 		l.a.Pages.Tap(l.t.Screen.Layout(), s, at)
 	}
@@ -142,7 +141,7 @@ func (l *Loop) menu(ctx context.Context) (gone bool) {
 	for {
 		c, _ := l.session().MenuWith(ctx, l.t.Info, atlas.MenuAbout, atlas.MenuLicence, nil, nil)
 		if c == atlas.MenuFigures {
-			if c, _ = l.session().Licence(ctx, l.a.Desk.Figures(), nil, nil); c == screens.Back {
+			if c = l.figures(ctx); c == screens.Back {
 				continue
 			}
 		} else if c == atlas.MenuClose {

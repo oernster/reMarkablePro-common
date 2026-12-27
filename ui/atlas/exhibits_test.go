@@ -61,6 +61,24 @@ func TestAnExhibit(t *testing.T) {
 	})
 }
 
+// The bold name of a card keeps its air to the edge on both sides, however long it is.
+func TestANameKeepsItsAir(t *testing.T) {
+	const edge, air = 4, 14
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		for wide := 300; wide < 340; wide++ { // where the name is shrunk to its room
+			s, card := p.Head(head), image.Rect(100, 200, 100+wide, 600)
+			s.Exhibit(card, words.Exhibit{Name: "Wwwwwwwww", Short: "Wwwwwwwww"})
+			d := s.Finish(head)
+			inside := card.Inset(edge)
+			left, right := inside, inside
+			left.Max.X, right.Min.X = card.Min.X+air, card.Max.X-air
+			if n := blackIn(d.Frame, left) + blackIn(d.Frame, right); n > 0 {
+				f.Errorf("in a card %d wide the name has %d dots in its air", wide, n)
+			}
+		}
+	})
+}
+
 // The word for what is no original is white on black; none takes no room.
 func TestANotice(t *testing.T) {
 	over(t, func(_ atlaskit.Fit, p *atlas.Painter) {

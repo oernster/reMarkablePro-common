@@ -315,6 +315,12 @@ func TestPhotographs(t *testing.T) {
 		if small, ok := asked["Feta"]; !small || !ok {
 			f.Error("the small one is not asked for")
 		}
+		if img, own := from.Whole("Brie", image.Pt(100, 100), 2); img.Bounds().Size() != image.Pt(80, 60) || own != image.Pt(40, 30) {
+			f.Errorf("twice its size it is %v of %v", img.Bounds(), own)
+		}
+		if img, own := (*atlas.Photographs)(nil).Whole("Brie", image.Pt(100, 100), 2); img != nil || own != (image.Point{}) {
+			f.Errorf("of none there is %v", own)
+		}
 		s.Photographs(nil, true, false, atlas.Shown{Key: "Feta", Held: true, Box: box(2)})
 		if len(s.Cut) > 0 || !inked(s.Img.SubImage(box(2)).(*image.RGBA)) {
 			f.Error("without photographs nothing is said")

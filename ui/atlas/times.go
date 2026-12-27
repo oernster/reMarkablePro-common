@@ -13,12 +13,14 @@ import (
 
 // Times is where a page of what happened sits: a line of time in each of Rows, their names in
 // Names, then the Cells of the list. First is how wide the date of a cell is, Down how many cells
-// are in a column of the list.
+// are in a column of the list. Where Two is set a name with no room on one line in bold stands on
+// two in a cell with height for them.
 type Times struct {
 	Names       Column
 	Line        Dated
 	Rows, Cells []image.Rectangle
 	First, Down int
+	Two         bool
 }
 
 // afterLine is left free at the end of a line of time, so that its last mark is whole.
@@ -63,7 +65,7 @@ func (s *Sheet) Times(at Times, of atlas.Times, page int, choose, see Act) Place
 	s.lines(at, of, of.Rows[place.From:place.To], choose)
 	for i, row := range of.Rows[place.From:place.To] {
 		c := at.Cells[i]
-		s.Happened(c, row, at.First, see)
+		s.happened(c, row, at.First, see, at.Two)
 		if i%at.Down < at.Down-1 {
 			s.Ruled(c.Min.X, c.Max.X, c.Max.Y)
 		}
@@ -122,14 +124,24 @@ func (s *Sheet) lineName(name string, r image.Rectangle, room int, ink color.Col
 	}
 }
 
+// Between a date and what is beside it; the lines of a name on two of them: how far apart, how many,
+// how many with its place.
+const dateAir, nameStep, namePair, nameLines = 16, 34, 2, 3
+
 // Happened draws something that happened in its cell of a list: its date over the sort of event,
 // what it was over where. first is how wide its date is; a longer one moves what is beside it
-// along. A name with no room in bold is in plain letters and may start nearer to its date.
+// along. A name with no room in bold is in plain letters and may start nearer to its date; one with no
+// room in those stands on two lines in a cell with height for them. Where a date is so long that
+// neither does, it stands under the name before the sort of event and the place.
 func (s *Sheet) Happened(r image.Rectangle, of atlas.Happened, first int, see Act) {
+	s.happened(r, of, first, see, false)
+}
+
+// happened is Happened; two says that a name with no room in bold goes on two bold lines first.
+func (s *Sheet) happened(r image.Rectangle, of atlas.Happened, first int, see Act, two bool) {
 	const (
 		upper, lower, all = 43, 82, 100 // how far down each baseline is, in hundredths
 		low, over, under  = 90, 45, 87  // in a cell no higher than low, whose words are smaller
-		air               = 16
 	)
 	top, foot := r.Min.Y+r.Dy()*upper/all, r.Min.Y+r.Dy()*lower/all
 	labelPx, sortPx := LabelPx, AxisPx
@@ -137,17 +149,52 @@ func (s *Sheet) Happened(r image.Rectangle, of atlas.Happened, first int, see Ac
 		labelPx, sortPx = AsidePx, LeastPx
 		top, foot = r.Min.Y+r.Dy()*over/all, r.Min.Y+r.Dy()*under/all
 	}
-	hand, date := canvas.SansBold, s.WidthOf(of.Date, LeastPx, canvas.Sans)+air
+	hand, date, high := canvas.SansBold, s.WidthOf(of.Date, LeastPx, canvas.Sans)+dateAir, r.Dy() >= nameLines*nameStep
+	if !s.fitsBeside(of, date, r.Dx(), high) {
+		s.longDated(r, of, top, foot)
+		s.Spot(r, see, of.At)
+		return
+	}
 	first = max(first, date)
-	if s.WidthOf(of.Label, LeastPx, hand) > r.Dx()-first {
+	if two = two && high && len(s.Broken(of.Label, r.Dx()-first, LeastPx, hand)) == namePair; !two && s.WidthOf(of.Label, LeastPx, hand) > r.Dx()-first {
 		hand = canvas.Sans
 		first = max(date, min(first, r.Dx()-s.WidthOf(of.Label, LeastPx, hand)))
 	}
-	s.Shrunk(of.Date, image.Pt(r.Min.X, top), first-air, canvas.Sans, canvas.Start, KeyPx, LeastPx)
-	s.Shrunk(of.Label, image.Pt(r.Min.X+first, top), r.Dx()-first, hand, canvas.Start, labelPx, LeastPx)
-	sort := s.Fitting(of.Sort, first-air, canvas.SerifItalic, sortPx, LeastPx)
+	s.Shrunk(of.Date, image.Pt(r.Min.X, top), first-dateAir, canvas.Sans, canvas.Start, KeyPx, LeastPx)
+	if lines := s.Broken(of.Label, r.Dx()-first, LeastPx, hand); high && len(lines) == namePair {
+		foot = r.Min.Y + r.Dy()/2 + nameStep + nameStep/nameLines
+		for i, l := range lines {
+			s.Label(l, image.Pt(r.Min.X+first, foot-(namePair-i)*nameStep), r.Dx()-first, LeastPx, hand, canvas.Start)
+		}
+	} else {
+		s.Shrunk(of.Label, image.Pt(r.Min.X+first, top), r.Dx()-first, hand, canvas.Start, labelPx, LeastPx)
+	}
+	sort := s.Fitting(of.Sort, first-dateAir, canvas.SerifItalic, sortPx, LeastPx)
 	end := s.Label(of.Sort, image.Pt(r.Min.X, foot), r.Dx(), sort, canvas.SerifItalic, canvas.Start)
-	x := max(r.Min.X+first, end+air)
+	x := max(r.Min.X+first, end+dateAir)
 	s.Shrunk(of.Place, image.Pt(x, foot), r.Max.X-x, canvas.Sans, canvas.Start, sortPx, LeastPx)
 	s.Spot(r, see, of.At)
+}
+
+// fitsBeside tells whether what happened has room beside a date so wide: on one line or, in a cell
+// that is high, on two with its place under them.
+func (s *Sheet) fitsBeside(of atlas.Happened, date, room int, high bool) bool {
+	if date+s.WidthOf(of.Label, LeastPx, canvas.Sans) <= room {
+		return true
+	}
+	place := max(date, s.WidthOf(of.Sort, LeastPx, canvas.SerifItalic)+dateAir) + s.WidthOf(of.Place, LeastPx, canvas.Sans)
+	return high && place <= room && len(s.Broken(of.Label, room-date, LeastPx, canvas.Sans)) <= namePair
+}
+
+// longDated draws a cell whose date has no room beside what happened. A place with none after the sort
+// of event stands at the end of the line over it.
+func (s *Sheet) longDated(r image.Rectangle, of atlas.Happened, top, foot int) {
+	named := s.Shrunk(of.Label, image.Pt(r.Min.X, top), r.Dx(), canvas.SansBold, canvas.Start, LabelPx, LeastPx) + dateAir
+	x := s.Label(of.Date, image.Pt(r.Min.X, foot), r.Dx(), LeastPx, canvas.Sans, canvas.Start) + dateAir
+	x = s.Label(of.Sort, image.Pt(x, foot), r.Max.X-x, LeastPx, canvas.SerifItalic, canvas.Start) + dateAir
+	if s.WidthOf(of.Place, LeastPx, canvas.Sans) > r.Max.X-x {
+		s.Label(of.Place, image.Pt(r.Max.X, top), r.Max.X-named, LeastPx, canvas.Sans, canvas.End)
+		return
+	}
+	s.Shrunk(of.Place, image.Pt(x, foot), r.Max.X-x, canvas.Sans, canvas.Start, AxisPx, LeastPx)
 }

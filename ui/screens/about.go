@@ -73,6 +73,8 @@ type About struct {
 	Version  string
 	Logo     image.Image
 	Mark     image.Image
+	// Notice is what the app says of itself under its author, a passage each; none for most.
+	Notice []string
 	// Credits are what this app alone ships from others, named after Credits.
 	Credits []Credit
 }
@@ -157,11 +159,14 @@ type aboutLine struct {
 // it the last line is cut with an ellipsis.
 const aboutMaxLines = 2
 
+// noticeMaxLines is that of a piece of an app's Notice, whose words must all be read.
+const noticeMaxLines = 6
+
 // aboutText is the About screen's lines with their baselines, in the largest
 // size that leaves aboutGap above Back.
-func (g Geometry) aboutText(c canvas.Canvas, version string, own []Credit) (lines []aboutLine, base []int) {
+func (g Geometry) aboutText(c canvas.Canvas, version string, own []Credit, notice ...string) (lines []aboutLine, base []int) {
 	for px := aboutCreditPx; px >= aboutLeastPx; px-- {
-		lines = aboutLines(c, g.StoryBody.Dx(), px, version, own)
+		lines = aboutLines(c, g.StoryBody.Dx(), px, version, own, notice...)
 		base = g.aboutBaselines(lines)
 		if base[len(base)-1]+aboutGap <= g.AboutBack.Min.Y {
 			break
@@ -175,14 +180,17 @@ func (g Geometry) aboutText(c canvas.Canvas, version string, own []Credit) (line
 // is one, then the author and the copyright, with a gap before the credits.
 // A credit takes one line where it fits, else its project and its terms
 // take a line each; any piece still too wide wraps.
-func aboutLines(c canvas.Canvas, width, creditPx int, version string, own []Credit) []aboutLine {
+func aboutLines(c canvas.Canvas, width, creditPx int, version string, own []Credit, notice ...string) []aboutLine {
 	leadPx := aboutPx * creditPx / aboutCreditPx
 	var pieces []aboutLine
 	if line := VersionLine(version); line != "" {
 		pieces = append(pieces, aboutLine{text: line, px: leadPx})
 	}
-	pieces = append(pieces, aboutLine{text: Author, px: leadPx}, aboutLine{text: Copyright, px: leadPx},
-		aboutLine{text: CreditsTitle, px: creditPx, bold: true, gap: true})
+	pieces = append(pieces, aboutLine{text: Author, px: leadPx}, aboutLine{text: Copyright, px: leadPx})
+	for i, words := range notice {
+		pieces = append(pieces, aboutLine{text: words, px: creditPx, bold: true, gap: i == 0})
+	}
+	pieces = append(pieces, aboutLine{text: CreditsTitle, px: creditPx, bold: true, gap: true})
 	fits := c.Fits(width, creditPx, false)
 	for _, credit := range slices.Concat(Credits, own) {
 		if whole := credit.Project + creditJoin + credit.Terms; fits(whole) {
@@ -193,7 +201,11 @@ func aboutLines(c canvas.Canvas, width, creditPx int, version string, own []Cred
 	}
 	var out []aboutLine
 	for _, piece := range pieces {
-		for i, line := range text.WrapWords(piece.text, c.Fits(width, piece.px, piece.bold), aboutMaxLines) {
+		most := aboutMaxLines
+		if slices.Contains(notice, piece.text) {
+			most = noticeMaxLines
+		}
+		for i, line := range text.WrapWords(piece.text, c.Fits(width, piece.px, piece.bold), most) {
 			l := piece
 			l.text, l.gap = line, piece.gap && i == 0
 			out = append(out, l)
@@ -213,7 +225,7 @@ func (p *Painter) About(a About) *image.RGBA {
 	if a.Logo != nil {
 		c.Picture(a.Logo, p.g.AboutLogo)
 	}
-	lines, base := p.g.aboutText(c, a.Version, a.Credits)
+	lines, base := p.g.aboutText(c, a.Version, a.Credits, a.Notice...)
 	for i, l := range lines {
 		c.Text(l.text, p.g.Width/2, base[i], l.px, l.bold, theme.Black, canvas.Middle)
 	}

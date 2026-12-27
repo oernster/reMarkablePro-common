@@ -11,6 +11,38 @@ import (
 	"remarkablepro-common/ui/theme"
 )
 
+// A name with no room on one line in bold stands on two where the page asks for it.
+func TestALongNameStandsOnTwoLines(t *testing.T) {
+	const high, down, first, see, long = 78, 4, 270, openThing, "Something with a long name for one line"
+	of := words.Times{
+		Pace: dates.Pace{{From: 1000, To: 2000, Step: 100, Share: 100}}, Lines: []words.TimeLine{{Name: "Europe"}},
+		Rows: []words.Happened{{Year: 1500, Date: "1500", Sort: "sale", Label: long, Place: "London, England"}},
+	}
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		at := p.Shell().Times(1, high, down, first)
+		at.Cells[0].Max = at.Cells[0].Min.Add(image.Pt(860, 120))
+		one, two := p.Head(head), p.Head(head)
+		one.Times(at, of, 0, see, see)
+		at.Two = true
+		two.Times(at, of, 0, see, see)
+		f.Fits("a name on two lines", two.Finish(head))
+		cell := at.Cells[0]
+		ink := func(d atlas.Drawn) (n int) { // in the band over the first of two lines alone
+			for y := cell.Min.Y; y < cell.Min.Y+cell.Dy()/6; y++ {
+				for x := cell.Min.X + first; x < cell.Max.X; x++ {
+					if d.Frame.RGBAAt(x, y) == theme.Black {
+						n++
+					}
+				}
+			}
+			return n
+		}
+		if a, b := ink(one.Finish(head)), ink(two.Finish(head)); b <= a {
+			f.Errorf("the name starts no higher: %d and %d", a, b)
+		}
+	})
+}
+
 // Every line of time and everything listed answers with its own place; the disc of what is listed
 // stands on the line at its year; the page is the one that has what was last looked at.
 func TestTheTimesOfAPage(t *testing.T) {
@@ -57,6 +89,24 @@ func TestTheTimesOfAPage(t *testing.T) {
 		on := image.Pt(line.Min.X+int(of.Pace.At(of.Rows[rows-1].Year)*float64(line.Dx())), row.Min.Y+row.Dy()/2)
 		if got := d.Frame.RGBAAt(on.X, on.Y); got != theme.Yellow {
 			f.Errorf("the disc is %v at %v", got, on)
+		}
+	})
+}
+
+// A date with no room beside what happened stands under it, before the sort and the place.
+func TestALongDateInAList(t *testing.T) {
+	const see, first = openThing, 270
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		s := p.Head(head)
+		cell := image.Rect(60, 300, 1080, 402)
+		long := words.Happened{Date: "the early part of the third century BC", Sort: "dissected", Label: "Two of them open human bodies in one city", Place: "Alexandria, Egypt"}
+		s.Happened(cell, long, first, see)
+		long.Date, long.Label = "between the 4th century BC and the 2nd century AD", "On the body and its parts"
+		s.Happened(cell.Add(image.Pt(0, cell.Dy())), long, first, see)
+		d := s.Finish(head)
+		f.Fits("a long date", d)
+		if low := image.Rect(cell.Min.X+first, cell.Max.Y+60, cell.Min.X+first+first, cell.Max.Y+cell.Dy()); !inked(d.Frame.SubImage(low).(*image.RGBA)) {
+			f.Error("the date is not under what happened")
 		}
 	})
 }

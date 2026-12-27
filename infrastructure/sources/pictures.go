@@ -38,11 +38,13 @@ type had struct{ image.Image }
 func (h had) Picture(context.Context, string) (image.Image, error) { return h.Image, nil }
 
 // Shot is a photograph to be built in: what it is of by its key and what is taken of the copy
-// that is named; an empty Part takes all of it.
+// that is named; an empty Part takes all of it. Room is that of its whole picture where
+// it is looked at more closely than others; none is WholeRoom.
 type Shot struct {
 	Key string
 	cited.Picture
 	Part image.Rectangle
+	Room image.Point
 }
 
 // Photograph makes the two pictures built in of the copy that p names. One smaller
@@ -68,6 +70,9 @@ func Photograph(ctx context.Context, from Bytes, may picture.Limits, within func
 		}
 		img = cut(img, p.Part)
 	}
+	if p.Room == (image.Point{}) {
+		p.Room = WholeRoom
+	}
 	size := img.Bounds().Size()
 	shrunk := func(img image.Image, room image.Point) image.Image {
 		if size.X <= room.X && size.Y <= room.Y {
@@ -78,7 +83,7 @@ func Photograph(ctx context.Context, from Bytes, may picture.Limits, within func
 	for _, one := range []struct {
 		room image.Point
 		into *[]byte
-	}{{WholeRoom, &whole}, {SmallRoom, &small}} {
+	}{{p.Room, &whole}, {SmallRoom, &small}} {
 		maker := freepicture.Maker{Images: had{img}, Room: one.room, Within: shrunk, Quality: pictureQuality}
 		made, err := maker.Make(ctx, article.Picture{Name: p.File, Link: p.Copy, Author: p.Maker, Licence: p.Licence, Width: size.X, Height: size.Y})
 		if err != nil {

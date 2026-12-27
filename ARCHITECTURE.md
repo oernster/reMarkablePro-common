@@ -125,7 +125,8 @@ ui/theme                  black, white, red and the other pure hues the panel sh
                           white with the higher contrast on a colour; the inks a notebook writes in
 ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular, bold) and DejaVu Serif;
                           Within draws a frame laid out for the whole image smaller, at a scale from an origin
-                          (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top);
+                          (bold, italic), the fonts embedded; Fit, a picture cropped to its space (FitFrom keeps more of its top),
+                          scaled along its rows on every core;
                           Inside, the size that shows it whole; Centred, drawing about a box's middle; Has, whether
                           the fonts hold a letter; Over, more drawn on a frame already drawn; Together, work shared
                           between the cores, with Strips to share a frame out; Shared, shapes drawn into

@@ -69,6 +69,11 @@ func TestAPhotographIsMadeOfItsCopy(t *testing.T) {
 			}
 		}
 	}
+	room := image.Pt(1000, 1000)
+	closer, _, err := Photograph(context.Background(), from, limits, shrunk, Shot{Picture: good(link), Room: room})
+	if got, _, bad := image.DecodeConfig(bytes.NewReader(closer)); err != nil || bad != nil || got.Width != room.X || got.Height != room.Y {
+		t.Errorf("one to be looked at closely is made %dx%d, %v, %v", got.Width, got.Height, err, bad)
+	}
 	part := func(r image.Rectangle) ([]byte, error) {
 		whole, _, err := Photograph(context.Background(), from, limits, shrunk, Shot{Picture: good(link), Part: r})
 		return whole, err

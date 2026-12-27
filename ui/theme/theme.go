@@ -42,6 +42,12 @@ var (
 	Line = Idle
 )
 
+// Own is the reader's own point on a chart; Other one that stands beside it.
+var (
+	Own   = Red
+	Other = Yellow
+)
+
 // Edge is the colour of a line round a box of colour c, which shows against it.
 func Edge(c color.RGBA) color.RGBA {
 	if c == Black {

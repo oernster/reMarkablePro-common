@@ -24,11 +24,11 @@ func (d Dated) at(p dates.Pace, year int) float64 {
 
 // yearly is a year as the ends of the line write it.
 func yearly(year int) string {
-	const short = 1000 // a year up to this one may be of either era
+	const short = 1000 // a year before this one may be of either era
 	switch {
 	case year < 0:
 		return strconv.Itoa(-year) + " BC"
-	case year <= short:
+	case year < short:
 		return "AD " + strconv.Itoa(year)
 	}
 	return strconv.Itoa(year)

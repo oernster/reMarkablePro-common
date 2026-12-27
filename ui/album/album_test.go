@@ -43,3 +43,22 @@ func TestAPagesPictures(t *testing.T) {
 		t.Errorf("a page of faults is %v", bad)
 	}
 }
+
+// A whole picture is no more than so many times its own size, which the album answers of any it has
+// drawn.
+func TestAPicturesOwnSize(t *testing.T) {
+	t.Parallel()
+	a := New(func(string) (image.Image, error) { return image.NewRGBA(image.Rect(0, 0, 40, 20)), nil }, 4, &testkit.Log{})
+	if got := a.Size("a"); got != (image.Point{}) {
+		t.Errorf("one never drawn is %v", got)
+	}
+	room := image.Pt(100, 100)
+	for most, want := range map[int]image.Point{0: {X: 100, Y: 50}, 1: {X: 40, Y: 20}, 2: {X: 80, Y: 40}, 3: {X: 100, Y: 50}} {
+		if got := a.All([]Want[string]{{Key: "a", Room: room, Most: most}})[0].Bounds().Size(); got != want {
+			t.Errorf("%d times its size at the most it is %v, not %v", most, got, want)
+		}
+	}
+	if got := a.Size("a"); got != image.Pt(40, 20) {
+		t.Errorf("its own size is %v", got)
+	}
+}

@@ -47,6 +47,7 @@ func (s *Sheet) Notice(notice string, at image.Point) {
 func (s *Sheet) Exhibit(r image.Rectangle, of atlas.Exhibit) image.Rectangle {
 	const (
 		aside, inside            = 9, 10 // from the edge to the words; to the photograph
+		nameAside                = 14    // from the edge to the bold name
 		nameStep, step, wallStep = 38, 36, 34
 		noticeStep, apart        = 40, 12
 		lastUp, over             = 26, 34 // under the last line; from the photograph to the first
@@ -55,17 +56,18 @@ func (s *Sheet) Exhibit(r image.Rectangle, of atlas.Exhibit) image.Rectangle {
 	)
 	s.Card(r)
 	mid, room := r.Min.X+r.Dx()/2, r.Dx()-aside-aside
-	name, namePx := s.InLines(of.Name, room, largest, least, 1)
+	named := r.Dx() - nameAside - nameAside
+	name, namePx := s.InLines(of.Name, named, largest, least, 1)
 	for _, words := range []string{of.Name, of.Short} {
 		if len(name) > 1 {
-			name, namePx = s.InLines(words, room, largest, least, most)
+			name, namePx = s.InLines(words, named, largest, least, most)
 		}
 		if len(name) <= most {
 			break
 		}
 	}
 	if len(name) > most {
-		name, namePx = s.InLines(of.Short, room, LeastPx, LeastPx, most)
+		name, namePx = s.InLines(of.Short, named, LeastPx, LeastPx, most)
 	}
 	wallPx := s.Fitting(of.Museum, room, canvas.Sans, AppNamePx, LeastPx)
 	walls := s.Broken(of.Museum, room, wallPx, canvas.Sans)

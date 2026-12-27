@@ -80,6 +80,7 @@ func (s *Sheet) Picking(from *Photographs, question string, groups []PickGroup, 
 func (s *Sheet) pickCards(from *Photographs, of []Pickable, cards []image.Rectangle, pick Act, first int) {
 	const (
 		inside, aside, namePx = 8, 16, KeyPx
+		nameAside             = 14     // from the name to the edge of the card
 		nameDown, underUp     = 46, 52 // the middle of the name from the top, the first line under it from the foot
 		step, most            = 36, 2
 	)
@@ -93,7 +94,7 @@ func (s *Sheet) pickCards(from *Photographs, of []Pickable, cards []image.Rectan
 		shown[i].Box = photo
 		x := photo.Max.X + aside
 		room := r.Max.X - inside - x
-		s.InTwo(c.Name, image.Pt(x, r.Min.Y+nameDown), room, namePx, canvas.SansBold, canvas.Start)
+		s.InTwo(c.Name, image.Pt(x, r.Min.Y+nameDown), room+inside-nameAside, namePx, canvas.SansBold, canvas.Start)
 		at := x
 		if c.Tag != "" { // it stands before the first line
 			at = s.Tag(c.Tag, image.Pt(x, r.Max.Y-underUp), LeastPx) + aside
