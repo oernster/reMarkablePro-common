@@ -430,7 +430,7 @@ success:
 
 Close an app on the tablet before deploying a new build over it (each has
 Close in its corner menu). Then open AppLoad on the tablet and start the app.
-The other apps, CurioVault, InkEpoch, WildFolio, InkCosmos, InkMatter, InkGem, InkFromage and Chronarium, install
+The other apps, CurioVault, InkEpoch, WildFolio, InkCosmos, InkMatter, InkGem, InkFromage, Chronarium and Scribarium, install
 the same way as The Inkquirer.
 
 If a new build changes an app's icon, AppLoad may go on showing the old one

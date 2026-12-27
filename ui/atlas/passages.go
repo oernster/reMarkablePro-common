@@ -47,7 +47,11 @@ func (s *Sheet) Word(words string, r image.Rectangle) {
 func (s *Sheet) Barred(r image.Rectangle, title string) {
 	const inside, up = 16, 13
 	s.Fill(r, theme.Black)
-	px := s.Fitting(title, r.Dx()-inside-inside, canvas.SansBold, KeyPx, AxisPx)
+	room := r.Dx() - inside - inside
+	px := s.Fitting(title, room, canvas.SansBold, KeyPx, AxisPx)
+	if s.WidthOf(title, px, canvas.SansBold) > room {
+		s.Cut = append(s.Cut, title)
+	}
 	s.Say(title, image.Pt(r.Min.X+inside, r.Max.Y-up), px, canvas.SansBold, theme.White, canvas.Start)
 }
 

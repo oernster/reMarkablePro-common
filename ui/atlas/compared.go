@@ -10,10 +10,12 @@ import (
 )
 
 // Table is where things stand side by side: the names of the rows as wide as Names, the cells
-// of each thing under its column, all of them within Rows.
+// of each thing under its column, all of them within Rows. Air is the most that may stand between
+// two rows where there is room to spare; a size's own at the least.
 type Table struct {
 	Names, Rows image.Rectangle
 	Columns     []image.Rectangle
+	Air         int
 }
 
 // tabled is a size of the words of the table: from line to line and from the last line of a row
@@ -26,24 +28,36 @@ var tables = []tabled{{38, 48, 26}, {36, 45, 22}, {34, 42, 20}, {32, 39, 16}, {3
 // Compared draws the rows as large as their place holds them.
 func (s *Sheet) Compared(rows []atlas.Compared, at Table) {
 	r := at.Rows
-	var lines []tableRow
-	var as tabled
-	tall := 0
-	for _, as = range tables {
-		lines, tall = s.tableRows(rows, at, as)
-		if tall <= r.Dy() {
-			break
-		}
-	}
+	lines, as, tall := s.tabled(rows, at)
 	if tall > r.Dy() {
 		s.Cut = append(s.Cut, "the rows of things side by side")
+	}
+	more := 0 // between two rows
+	if len(rows) > 0 {
+		more = max(0, min(at.Air-as.air, (r.Dy()-tall)/len(rows)))
 	}
 	y := r.Min.Y
 	for i, row := range lines {
 		s.Ruled(r.Min.X, r.Max.X, y)
-		s.tableRow(rows[i], row, at, as, y)
-		y += row.deep*as.step + as.air
+		s.tableRow(rows[i], row, at, as, y+more/2)
+		y += row.deep*as.step + as.air + more
 	}
+}
+
+// Holds reports whether a table has room for some rows in one of its sizes.
+func (s *Sheet) Holds(rows []atlas.Compared, at Table) bool {
+	_, _, tall := s.tabled(rows, at)
+	return tall <= at.Rows.Dy()
+}
+
+// tabled are the rows in the largest size that their place holds; in the least where none does.
+func (s *Sheet) tabled(rows []atlas.Compared, at Table) (lines []tableRow, as tabled, tall int) {
+	for _, as = range tables {
+		if lines, tall = s.tableRows(rows, at, as); tall <= at.Rows.Dy() {
+			break
+		}
+	}
+	return lines, as, tall
 }
 
 // tableRow is a row broken into lines: its name's and those of each cell; deep is the most

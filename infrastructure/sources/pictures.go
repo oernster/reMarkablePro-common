@@ -46,7 +46,7 @@ type Shot struct {
 }
 
 // Photograph makes the two pictures built in of the copy that p names. One smaller
-// than its room is not enlarged.
+// than its room is not enlarged; one that can be seen through stands on white.
 func Photograph(ctx context.Context, from Bytes, may picture.Limits, within func(image.Image, image.Point) image.Image, p Shot) (whole, small []byte, err error) {
 	if at, free := freepicture.Licence(p.Licence); !free || at != p.LicenceAddress {
 		return nil, nil, fmt.Errorf("%w: %s is under %q at %q", ErrSource, p.File, p.Licence, p.LicenceAddress)
@@ -71,7 +71,7 @@ func Photograph(ctx context.Context, from Bytes, may picture.Limits, within func
 	size := img.Bounds().Size()
 	shrunk := func(img image.Image, room image.Point) image.Image {
 		if size.X <= room.X && size.Y <= room.Y {
-			return img
+			return onWhite(img)
 		}
 		return within(img, room)
 	}
@@ -93,6 +93,18 @@ func Photograph(ctx context.Context, from Bytes, may picture.Limits, within func
 func cut(img image.Image, part image.Rectangle) image.Image {
 	out := image.NewRGBA(image.Rectangle{Max: part.Size()})
 	draw.Draw(out, out.Rect, img, part.Min, draw.Src)
+	return out
+}
+
+// onWhite is img where nothing shows through it, else img on white: a JPEG would have black there.
+func onWhite(img image.Image) image.Image {
+	if whole, tells := img.(interface{ Opaque() bool }); tells && whole.Opaque() {
+		return img
+	}
+	b := img.Bounds()
+	out := image.NewRGBA(image.Rectangle{Max: b.Size()})
+	draw.Draw(out, out.Rect, image.White, image.Point{}, draw.Src)
+	draw.Draw(out, out.Rect, img, b.Min, draw.Over)
 	return out
 }
 

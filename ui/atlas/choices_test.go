@@ -46,6 +46,18 @@ func TestOptions(t *testing.T) {
 		if len(s.Cut) != 0 || !inkedIn(s.Img, upper) {
 			f.Errorf("a long name does not stand on two lines, told as %q", s.Cut)
 		}
+		s = p.Blank()
+		s.Option(image.Rect(100, 300, 289, 380), words.Option{Name: "Not known", Count: 21}, openThing)
+		if len(s.Cut) != 0 {
+			f.Errorf("a name that nearly fits is not set closer, told as %q", s.Cut)
+		}
+		for tall, cut := range map[int]int{atlas.OptionTall: 1, 108: 0} { // the taller has room for three lines
+			s = p.Blank()
+			s.Option(image.Rect(100, 300, 580, 300+tall), words.Option{Name: "National Museum of African American History and Culture", Count: 9}, openThing)
+			if len(s.Cut) != cut {
+				f.Errorf("a name of three lines in %d is told as %q", tall, s.Cut)
+			}
+		}
 	})
 }
 

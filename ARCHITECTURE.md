@@ -28,15 +28,15 @@ domain/choice             things turned on and off, kept as the names off; the l
 domain/letters            finding by letters: Fold (small letters, no accents, a letter such as æ as the two it is
                           entered by), Find (by the start of any word), Entered (what typing makes of a line)
 domain/dates              Date, a day with no time or zone; Turn, which of many has its turn on it; Century, that
-                          of a year
+                          of a year; Pace, a line of time that gives some years more room than others
 domain/cited              the words, sources and pictures of others that an atlas shows
-domain/keyed              a list of things that are found by their IDs; Names, a set of them kept as one string
+domain/keyed              a list of things that are found by their IDs; Names, a set of them kept as one string;
+                          Into, one more put among a few of them
 domain/outlines           a mechanism as it is drawn: its Parts as filled outlines at a Stage of its motion, with
                           whether two of them lie over each other (Clash)
 domain/geography          a map whatever is told on it: the Rings round its lands on one grid, what a Land holds, what
                           of it is in a box, a place on it for a mark (Inside); the Extent mapped, a View of it and the
                           Frame that turns places into pixels
-domain/passage            whole sentences of an article with its revision
 domain/surface            the two layouts, Landscape and Portrait; Drag, a finger or pen from its touch to its lift
 domain/article            an encyclopaedia's article: Topic, its Parts and Pictures with their credits, Entry (its line
                           in a list); WithoutAside and Drawable, the words left out as it is shown
@@ -50,10 +50,13 @@ domain/solid              where the atoms of a crystal or a molecule are: a Cell
                           that either is drawn as; Agrees, a density held to its published range
 application/logging       the Logger port
 application/credits       who made what an atlas shows, in words: the line under a page (Line), a source under its words
-                          (Source), a picture's (Picture), those of About these figures (Sources)
+                          (Source), a picture's (Picture), those of About these figures (Sources), what several
+                          sources give one page (Shared); which article is about a thing (Article)
 application/atlas         what an atlas's desk does whatever it is of: the page showing, moving, bookmarks, what is
                           written about each thing, the search's names, the sources (Desk, State); the words every atlas
-                          says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over
+                          says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over; what a list of a
+                          museum's objects says (Exhibit), choices ordered under a Heading, what happened under its
+                          lines of time (Times), the pages one leads to (Ways), names cut to a length (Shortened)
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
                           each, undo, selection, saving beside the writing
 application/journal       dated entries of an app's own kind (Entry), the latest first: kept, changed, removed with their
@@ -143,7 +146,9 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           (Axis), choices under headings (Options), things side by side (Compared), a figure
                           between its arrows (Stepper), words beside a picture and then under it (Flowed), a
                           place that leads on (Linked) and a row of those under See also (Leads), a mechanism's stage in
-                          its place (Works)
+                          its place (Works), a museum's record row by row (Record), a few things side by side under
+                          their photographs (Abreast), one asked for out of many (Picking), what happened under lines
+                          of time (Times, Paced), an arrow along a line of points (Way), a numbered part (Numbered)
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by

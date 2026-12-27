@@ -6,6 +6,7 @@ import (
 	"errors"
 	"image"
 	"image/color"
+	"image/jpeg"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -93,6 +94,29 @@ func TestAPhotographIsMadeOfItsCopy(t *testing.T) {
 		if _, _, err := Photograph(context.Background(), from, limits, shrunk, Shot{Picture: bad}); err == nil {
 			t.Errorf("a photograph with %s is made", name)
 		}
+	}
+}
+
+// TestWhatIsSeenThroughStandsOnWhite holds a see-through picture that is not made smaller to
+// white: it once came out black.
+func TestWhatIsSeenThroughStandsOnWhite(t *testing.T) {
+	t.Parallel()
+	const link = "https://example.com/clear.png"
+	var clear bytes.Buffer
+	if err := png.Encode(&clear, image.NewNRGBA(image.Rect(0, 0, 40, 30))); err != nil {
+		t.Fatal(err)
+	}
+	of := cited.Picture{File: "Clear.png", Maker: "Somebody", Licence: "Public domain", Copy: link, Sum: pinned.Sum(clear.Bytes())}
+	whole, _, err := Photograph(context.Background(), shelf{link: clear.Bytes()}, picture.Limits{Bytes: 1 << 20, Side: 100}, shrunk, Shot{Picture: of})
+	if err != nil {
+		t.Fatal(err)
+	}
+	made, err := jpeg.Decode(bytes.NewReader(whole))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := color.GrayModel.Convert(made.At(20, 15)); got != (color.Gray{Y: 255}) {
+		t.Errorf("what shows nothing is made %v", got)
 	}
 }
 

@@ -42,30 +42,44 @@ func (s *Sheet) Options(title string, at Options, of []atlas.Option, act Act) {
 }
 
 // Option draws one choice with how many things it lists; one that is chosen is white on black.
-// A name too long for one line stands on two.
+// A name too long for one line stands on two or on as many as a taller place holds; one that is
+// too long for those stands closer to the edge and to a smaller number.
 func (s *Sheet) Option(r image.Rectangle, o atlas.Option, act Act) {
 	const (
-		inside, apart, edge, countPx = 16, 12, 3, AxisPx + 2
-		near, most                   = 34, 2 // from line to line of a long name; how many it may have
+		edge      = 3
+		near, few = 34, 2 // from line to line of a long name; how many it may have in any place
 	)
+	type set struct{ inside, apart, countPx int }
+	loose, tight := set{16, 12, AxisPx + 2}, set{13, 7, AxisPx}
 	paper, ink := theme.White, theme.Black
 	if o.On {
 		paper, ink = ink, paper
 	}
 	s.Panel(r, 0, edge, paper, theme.Black)
-	room, y := r.Dx()-inside-inside, r.Min.Y+r.Dy()/2
+	y, count := r.Min.Y+r.Dy()/2, ""
 	if o.Count != atlas.NoCount {
-		count := atlas.Count(o.Count)
-		room -= s.WidthOf(count, countPx, canvas.Sans) + apart
-		s.Say(count, image.Pt(r.Max.X-inside, y+screens.LabelDrop(countPx)), countPx, canvas.Sans, ink, canvas.End)
+		count = atlas.Count(o.Count)
 	}
-	px := s.Fitting(o.Name, room, canvas.SansBold, SmallPx, LeastPx)
-	lines := s.Broken(o.Name, room, px, canvas.SansBold)
-	if len(lines) > most || slices.ContainsFunc(lines, func(l string) bool { return s.WidthOf(l, px, canvas.SansBold) > room }) {
-		s.Cut = append(s.Cut, o.Name)
+	var lines []string
+	var px int
+	named := func(as set) (fits bool) {
+		room := r.Dx() - as.inside - as.inside
+		if count != "" {
+			room -= s.WidthOf(count, as.countPx, canvas.Sans) + as.apart
+		}
+		px = s.Fitting(o.Name, room, canvas.SansBold, SmallPx, LeastPx)
+		lines = s.Broken(o.Name, room, px, canvas.SansBold)
+		return len(lines) <= max(few, r.Dy()/near) && !slices.ContainsFunc(lines, func(l string) bool { return s.WidthOf(l, px, canvas.SansBold) > room })
 	}
+	at := loose
+	if !named(at) {
+		if at = tight; !named(at) {
+			s.Cut = append(s.Cut, o.Name)
+		}
+	}
+	s.Say(count, image.Pt(r.Max.X-at.inside, y+screens.LabelDrop(at.countPx)), at.countPx, canvas.Sans, ink, canvas.End)
 	for i, l := range lines {
-		s.Say(l, image.Pt(r.Min.X+inside, y+screens.LabelDrop(px)+(i+i+1-len(lines))*near/2), px, canvas.SansBold, ink, canvas.Start)
+		s.Say(l, image.Pt(r.Min.X+at.inside, y+screens.LabelDrop(px)+(i+i+1-len(lines))*near/2), px, canvas.SansBold, ink, canvas.Start)
 	}
 	s.Spot(r, act, o.At)
 }
