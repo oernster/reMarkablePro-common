@@ -6,6 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"remarkablepro-common/domain/ink"
+	"remarkablepro-common/infrastructure/qtfb"
+	"remarkablepro-common/infrastructure/runtime"
 )
 
 // home points every way of finding the user's folders at a folder of the
@@ -57,5 +61,22 @@ func TestWithoutFoldersNothingStarts(t *testing.T) {
 	}
 	if _, ok := Start("sample", "1", image.Pt(2, 3)); ok {
 		t.Error("started with no folders")
+	}
+}
+
+// The notes are kept beside the settings under the names the apps have always had.
+func TestNotebooksAreBesideTheSettings(t *testing.T) {
+	dir := t.TempDir()
+	log, err := runtime.OpenLog(filepath.Join(dir, "sample.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer log.Close()
+	s := Session{Config: dir, Log: log, Screen: &qtfb.Screen{}}
+	if err := s.Notebooks().Write("clock/water", ink.NewBook()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "notes", "clock", "water.json")); err != nil {
+		t.Error(err)
 	}
 }

@@ -57,6 +57,7 @@ type Journal[E Entry[E]] struct {
 	log     logging.Logger
 	entries []E // the latest first
 	lost    bool
+	unsaved bool // something Put is not written yet
 }
 
 // Open is the journal as it was left. One that cannot be read is logged and
@@ -89,26 +90,49 @@ func (j *Journal[E]) place(number int) int {
 	return slices.IndexFunc(j.entries, func(e E) bool { return e.Number() == number })
 }
 
+// Next is the number a new entry has. It is never that of a notebook left by another.
+func (j *Journal[E]) Next() int {
+	highest := j.books.Highest()
+	for _, e := range j.entries {
+		highest = max(highest, e.Number())
+	}
+	return highest + 1
+}
+
+// with are the entries with e among them, in place of the one of its number if there is one.
+func (j *Journal[E]) with(e E) []E {
+	all := slices.Clone(j.entries)
+	if i := j.place(e.Number()); i >= 0 {
+		all[i] = e
+		return all
+	}
+	return append(all, e)
+}
+
+// Put has a numbered entry in the journal whatever comes of writing it, for an app that saves
+// as the reader goes. Save writes all that was put; until it has, Unsaved says so.
+func (j *Journal[E]) Put(e E) {
+	j.entries, j.unsaved = j.with(e), true
+	latestFirst(j.entries)
+}
+
+func (j *Journal[E]) Unsaved() bool { return j.unsaved }
+
+func (j *Journal[E]) Save() (note string, saved bool) {
+	return j.write(slices.Clone(j.entries), NoteSaved)
+}
+
 // Keep keeps an entry, a new one when its number is 0, else in place of the one
 // it was; when it cannot the journal stays as it was. It answers the entry as it
-// was kept and what to tell the reader. A new one never takes the number of a
-// notebook left by another.
+// was kept and what to tell the reader.
 func (j *Journal[E]) Keep(e E, today dates.Date) (kept E, note string, saved bool) {
 	if e.On().After(today) {
 		return e, NoteFuture, false
 	}
-	all := slices.Clone(j.entries)
 	if e.Number() == 0 {
-		highest := j.books.Highest()
-		for _, o := range all {
-			highest = max(highest, o.Number())
-		}
-		e = e.Numbered(highest + 1)
-		all = append(all, e)
-	} else {
-		all[j.place(e.Number())] = e
+		e = e.Numbered(j.Next())
 	}
-	note, saved = j.write(all, NoteSaved)
+	note, saved = j.write(j.with(e), NoteSaved)
 	return e, note, saved
 }
 
@@ -130,7 +154,7 @@ func (j *Journal[E]) write(all []E, note string) (string, bool) {
 		j.log.Printf("saving the journal: %v", err)
 		return NoteNotKept, false
 	}
-	j.entries, j.lost = all, false
+	j.entries, j.lost, j.unsaved = all, false, false
 	return note, true
 }
 

@@ -102,7 +102,8 @@ infrastructure/answers    what a server answered kept in a folder for such a com
 infrastructure/library    reading.Library: the kept articles, a file each, with an index
 infrastructure/shelf      the four adapters above and below put together over one folder (Open)
 infrastructure/statefile  what an app remembers, one versioned JSON file; one that cannot be read is moved aside
-infrastructure/launch     an app's start under AppLoad: its folders, its log, its window (Start)
+infrastructure/launch     an app's start under AppLoad: its folders, its log, its window (Start), its handwritten notes with
+                          the pen connected (Session.Notebooks)
 infrastructure/kept       pictures fetched once and kept in a folder as sent (Pictures); Prune removes those no
                           longer wanted
 infrastructure/atomic     a file written whole or not at all
@@ -114,7 +115,7 @@ infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; d
 infrastructure/notebooks  handwritten pages kept, a file for each thing written about under a name the app gives; a
                           damaged one is set aside; ByNumber names them by the numbers of a journal's entries
 infrastructure/table      a journal's copy, a CSV file, written whole and read back (File)
-infrastructure/strokes    ink as the files that hold it have it
+infrastructure/strokes    ink as the files that hold it have it; as lines a web page can draw (Lines)
 infrastructure/marker     the pen's pressure, tilt and eraser end, read from its own device (Open, Nib)
 infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
                           kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
@@ -281,7 +282,7 @@ app's own: InkEpoch's years stay there.
 | Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |
 | Build and deploy | `build-app.ps1` and `deploy-app.ps1` here (with `.sh` twins for macOS and Linux), each app's `build.ps1` and `deploy.ps1` (and `.sh` twins) a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
 | AppLoad after a restart | `autostart/start.sh`, a service of its own that starts xovi when `/home` is mounted, watches the interface and puts the stock one back after a crash | starting it from the triple press's service; xovi loaded from the interface's first start | its service restarts itself, which would start xovi again; `/home`, which holds xovi, is still locked when the interface first starts (measured) |
-| Starting an app | `infrastructure/launch`, used by CurioVault, InkEpoch, WildFolio, InkCosmos and InkMatter | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
+| Starting an app | `infrastructure/launch`, used by every app but InkBoard and Inkquirer | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
 | The atlases' shell | a generic desk over the app's own page type, with a topic for each subject | one page type for every atlas; a copy in each app | each app's page is a plain struct whose saved bookmarks stay as they are; a fix to the shell reaches both |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Crystals | `domain/solid`, `infrastructure/cif` and `ui/solids`, moved here from InkMatter | a copy in InkGem | both draw cells from the same database; a named `Structure` keeps its own exact places, since rounding the cosine of 90° changed which of two balls at one depth was drawn first (measured) |

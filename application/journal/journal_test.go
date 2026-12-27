@@ -124,6 +124,22 @@ func TestAnEntryThatIsNotKept(t *testing.T) {
 	}
 }
 
+// An entry put is there whatever comes of writing it, a new one with the next number.
+func TestAnEntryPutStaysWhenItCannotBeWritten(t *testing.T) {
+	t.Parallel()
+	k := opened(meal{ID: 1, Date: today, Of: "soup"})
+	k.drawer.write = errFull
+	k.Put(meal{ID: 1, Date: today, Of: "stew"})
+	k.Put(meal{ID: k.Next(), Date: today, Of: "bread"})
+	if note, saved := k.Save(); saved || note != NoteNotKept || !k.Unsaved() || len(k.Entries()) != 2 || k.Entries()[1].Of != "stew" {
+		t.Errorf("a full disk says %q and leaves %+v", note, k.Entries())
+	}
+	k.drawer.write = nil
+	if _, saved := k.Save(); !saved || k.Unsaved() || len(k.drawer.all) != 2 {
+		t.Errorf("then %+v are written", k.drawer.all)
+	}
+}
+
 func TestAJournalThatCannotBeRead(t *testing.T) {
 	t.Parallel()
 	k := opened(meal{ID: 1, Date: today})

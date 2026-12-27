@@ -15,12 +15,13 @@ import (
 // ignored. The controls along the foot and the menu answer a little beyond
 // their edges too.
 func (l *Loop) tap(ctx context.Context, at image.Point) (gone bool) {
+	l.guard(l.boxes.Lift)
 	s, ok := spots.Hit(l.spots, at, func(act atlas.Act) bool { return act == atlas.Go || act == atlas.Menu })
 	if !ok {
 		return false
 	}
 	if s.Act == atlas.Menu {
-		gone = l.menu(ctx)
+		l.boxes.Aside(func() { gone = l.menu(ctx) })
 	} else {
 		faulted := true
 		l.guard(func() { gone = l.answer(ctx, s, at) || l.padded(ctx); faulted = false })
@@ -89,7 +90,8 @@ func (l *Loop) answer(ctx context.Context, s atlas.Spot, at image.Point) (gone b
 		l.open(onPage)
 		return l.write(ctx)
 	case atlas.Behind:
-		return l.figures(ctx) == screens.Gone
+		l.boxes.Aside(func() { gone = l.figures(ctx) == screens.Gone })
+		return gone
 	default:
 		l.a.Pages.Tap(l.t.Screen.Layout(), s, at)
 	}
@@ -177,8 +179,11 @@ func (l *Loop) padded(ctx context.Context) (gone bool) {
 }
 
 func (l *Loop) pad(ctx context.Context, p Pad) (gone bool) {
-	return writing.Pad{
-		Screen: l.t.Screen, Session: l.session(), Menu: l.menu, Drawer: p.Drawer, Own: p.Own,
-		Fault: func(detail string) *image.RGBA { return l.painter().Message(l.a.Fault, detail).Frame },
-	}.Run(ctx, p.Notebook)
+	l.boxes.Aside(func() {
+		gone = writing.Pad{
+			Screen: l.t.Screen, Session: l.session(), Menu: l.menu, Drawer: p.Drawer, Own: p.Own,
+			Fault: func(detail string) *image.RGBA { return l.painter().Message(l.a.Fault, detail).Frame },
+		}.Run(ctx, p.Notebook)
+	})
+	return gone
 }

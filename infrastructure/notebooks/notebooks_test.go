@@ -87,3 +87,19 @@ func TestAFolderThatCannotBeListedIsLogged(t *testing.T) {
 		t.Error("written into a file")
 	}
 }
+
+// A thing is written about under a key with its sort before a slash: its notebook is
+// among those listed as is one with none.
+func TestEveryNotebookIsListed(t *testing.T) {
+	t.Parallel()
+	in, _ := folder(t)
+	keys := []string{"alone", "gemstone/diamond", "mineral/diamond"}
+	for _, key := range keys {
+		if err := in.Write(key, ink.NewBook()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := in.Names(); !slices.Equal(got, keys) {
+		t.Errorf("listed %q, not %q", got, keys)
+	}
+}

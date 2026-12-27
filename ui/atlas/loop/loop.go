@@ -103,6 +103,12 @@ type Dragger interface {
 // page. Pad answers it, nil where a page is showing; it is asked after each tap.
 type Padder interface{ Pad() *Pad }
 
+// Boxer is Pages whose page showing may have boxes to be written in. Boxes answers it, nil
+// for one with none; it is asked before the page is drawn.
+type Boxer interface {
+	Boxes(l surface.Layout) writing.Boxed
+}
+
 // Pad is such a notebook: what draws it and what answers a tap on the places of the app's
 // own, as writing.Pad has them. Left is called once the reader has left it, unless the run
 // is over.
@@ -168,6 +174,7 @@ type Loop struct {
 	view  view
 	spots []atlas.Spot
 	drags <-chan surface.Drag // nil for an app with nothing to drag
+	boxes *writing.Boxes      // those of the page showing
 
 	pictures *reader.Loader
 	article  reader.Article
@@ -179,7 +186,10 @@ func New(t Tablet, a Atlas) *Loop {
 	read := func(ctx context.Context, w reader.Want) (image.Image, error) {
 		return t.Stock.Pictures.Picture(ctx, w.Link)
 	}
-	l := &Loop{t: t, a: a, pictures: reader.NewLoader(read, t.Awake, t.Log), fetcher: reader.NewFetcher(t.Stock, t.Awake, t.Log)}
+	l := &Loop{
+		t: t, a: a, pictures: reader.NewLoader(read, t.Awake, t.Log), fetcher: reader.NewFetcher(t.Stock, t.Awake, t.Log),
+		boxes: writing.NewBoxes(t.Screen, t.After, t.Log),
+	}
 	if _, ok := a.Pages.(Dragger); ok {
 		l.drags = t.Screen.Drags(DragLeast)
 	}
@@ -190,6 +200,7 @@ func New(t Tablet, a Atlas) *Loop {
 func (l *Loop) Run(ctx context.Context) {
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
+	defer l.guard(func() { l.boxes.Turn(nil) }) // what was written last is saved
 	l.draw(ctx)
 	for {
 		select {
@@ -207,6 +218,19 @@ func (l *Loop) Run(ctx context.Context) {
 			if l.drag(ctx, d) {
 				return
 			}
+		case <-l.boxes.Settling:
+			l.guard(l.boxes.Settle)
+		case <-l.boxes.Saving:
+			says := false
+			if l.guard(func() { says = l.boxes.Save() }); says {
+				l.draw(ctx)
+			}
+		case <-l.t.Screen.Hands(): // they undo in a notebook alone
+		case p := <-l.t.Screen.Pens():
+			taps := false
+			if l.guard(func() { taps = l.boxes.Pen(p) }); taps && l.tap(ctx, p.At) {
+				return
+			}
 		case p := <-l.t.Screen.Taps():
 			if l.tap(ctx, p) {
 				return
@@ -217,7 +241,20 @@ func (l *Loop) Run(ctx context.Context) {
 
 // draw shows what is showing in the layout the screen is in.
 func (l *Loop) draw(ctx context.Context) {
-	l.guard(func() { l.show(l.frame(ctx)) })
+	l.guard(func() {
+		l.boxes.Turn(l.boxed())
+		d := l.frame(ctx)
+		l.show(d)
+		l.boxes.Shown(d.Frame)
+	})
+}
+
+// boxed is the page showing where it has boxes to write in; nil for none.
+func (l *Loop) boxed() writing.Boxed {
+	if of, may := l.a.Pages.(Boxer); may && l.view.kind == onPage {
+		return of.Boxes(l.t.Screen.Layout())
+	}
+	return nil
 }
 
 func (l *Loop) show(d atlas.Drawn) {
@@ -266,5 +303,6 @@ func (l *Loop) guard(work func()) {
 
 func (l *Loop) fault(detail string) {
 	l.t.Log.Printf("panic: %s", detail)
+	l.boxes.Fault()
 	l.show(l.painter().Message(l.a.Fault, detail))
 }

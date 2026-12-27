@@ -8,12 +8,16 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"strconv"
 
 	"remarkablepro-common/infrastructure/atomic"
 )
 
-// AsideExt marks a state file that could not be read.
+// AsideExt marks a state file that could not be read; one after the first has a number too.
 const AsideExt = ".unread"
+
+// mostAside is how many places are tried for one: more than there will ever be.
+const mostAside = 1000
 
 // ErrFormat refuses a state written in another format.
 var ErrFormat = errors.New("state in another format")
@@ -50,9 +54,23 @@ func (f File[T]) Read() (T, error) {
 		err = fmt.Errorf("%w: %d, want %d", ErrFormat, c.Format, f.format)
 	}
 	if err != nil {
-		return none, errors.Join(fmt.Errorf("state file %s: %w", f.path, err), os.Rename(f.path, f.path+AsideExt))
+		return none, errors.Join(fmt.Errorf("state file %s: %w", f.path, err), f.SetAside())
 	}
 	return c.State, nil
+}
+
+// SetAside moves the file there is to its place aside, whatever is in it.
+func (f File[T]) SetAside() error { return os.Rename(f.path, f.aside()) }
+
+// aside is where a file that cannot be read goes: never over one that went there before.
+func (f File[T]) aside() string {
+	path := f.path + AsideExt
+	for n := 2; ; n++ {
+		if _, err := os.Lstat(path); errors.Is(err, fs.ErrNotExist) || n > mostAside {
+			return path
+		}
+		path = f.path + AsideExt + strconv.Itoa(n)
+	}
 }
 
 // Write keeps st in place of the state before it.

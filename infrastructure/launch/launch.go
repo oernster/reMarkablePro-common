@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 
+	"remarkablepro-common/infrastructure/marker"
+	"remarkablepro-common/infrastructure/notebooks"
 	"remarkablepro-common/infrastructure/qtfb"
 	"remarkablepro-common/infrastructure/runtime"
 )
@@ -19,6 +21,8 @@ const (
 	keyVariable = "QTFB_KEY"
 	keyBits     = 32
 	logExt      = ".log"
+	// notesDir is the folder of the handwritten notes, beside the settings.
+	notesDir = "notes"
 )
 
 // Session is an app ready to run: its folders for settings and for what can be
@@ -65,6 +69,13 @@ func window(size image.Point, log *runtime.Log) (*qtfb.Screen, error) {
 		return nil, fmt.Errorf("opening the screen: %w", err)
 	}
 	return screen, nil
+}
+
+// Notebooks are the app's handwritten notes. An app that keeps them is written in, so the
+// pen's own device is connected here: how hard it is pressed and whether its rubber is down.
+func (s Session) Notebooks() notebooks.Folder {
+	s.Screen.Held(marker.Open(s.Log).Nib)
+	return notebooks.In(filepath.Join(s.Config, notesDir), s.Log)
 }
 
 // End closes the window and the log.

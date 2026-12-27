@@ -58,15 +58,22 @@ func (f Folder) Remove(name string) error {
 	return nil
 }
 
-// Names are those files are kept under, one set aside included.
-func (f Folder) Names() (names []string) {
-	files, err := os.ReadDir(f.path)
+// Names are those files are kept under, one set aside included. A name may have the sort of
+// its thing before a slash, which is a folder of its own.
+func (f Folder) Names() []string { return f.under("") }
+
+func (f Folder) under(sort string) (names []string) {
+	files, err := os.ReadDir(filepath.Join(f.path, sort))
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		f.log.Printf("the notebooks: %v", err)
 	}
 	for _, file := range files {
+		if file.IsDir() {
+			names = append(names, f.under(sort+file.Name()+"/")...)
+			continue
+		}
 		name, _, _ := strings.Cut(file.Name(), ".")
-		names = append(names, name)
+		names = append(names, sort+name)
 	}
 	return names
 }

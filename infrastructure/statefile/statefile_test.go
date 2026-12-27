@@ -51,6 +51,26 @@ func TestAStateThatCannotBeReadIsMovedAside(t *testing.T) {
 	}
 }
 
+// One set aside before is never written over by the next.
+func TestEachIsSetAsideBesideTheLast(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "state.json")
+	f := New[state](path, format)
+	for _, text := range []string{"{", "[", "("} {
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.Read(); err == nil {
+			t.Errorf("%q is read", text)
+		}
+	}
+	for name, text := range map[string]string{AsideExt: "{", AsideExt + "2": "[", AsideExt + "3": "("} {
+		if kept, err := os.ReadFile(path + name); err != nil || string(kept) != text {
+			t.Errorf("%s holds %q, %v", name, kept, err)
+		}
+	}
+}
+
 func TestAStateThatCannotBeWrittenIsSaid(t *testing.T) {
 	t.Parallel()
 	if err := New[func()](filepath.Join(t.TempDir(), "state.json"), format).Write(nil); err == nil {
