@@ -197,7 +197,7 @@ func (s *Sheet) Controls(of atlas.Head, first ...Control) Drawn {
 	if lowest := s.lowest(); lowest > s.g.Foot() {
 		s.Cut = append(s.Cut, fmt.Sprintf("the foot of %s by %d px", of.Title, lowest-s.g.Foot()))
 	}
-	s.Label(of.Credit, image.Pt(s.g.Width/2, s.g.CreditY), s.g.Room(), LeastPx, canvas.Sans, canvas.Middle)
+	s.credit(of.Credit)
 	first = append(first, Find)
 	if of.Notes != "" { // only where there is something to write in
 		written := notes
@@ -205,6 +205,22 @@ func (s *Sheet) Controls(of atlas.Head, first ...Control) Drawn {
 		first = append(first, written)
 	}
 	return s.Along(append(first, Bookmarks)...)
+}
+
+// credit draws a page's credit in one line, in two where that has no room.
+func (s *Sheet) credit(words string) {
+	const most, up, step = 2, 14, 30 // up is what the first of two stands over the place of one
+	lines, y := s.Broken(words, s.g.Room(), LeastPx, canvas.Sans), s.g.CreditY
+	if len(lines) > most {
+		s.Cut = append(s.Cut, words)
+		lines = lines[:most]
+	}
+	if len(lines) == most {
+		y -= up
+	}
+	for i, l := range lines {
+		s.Label(l, image.Pt(s.g.Width/2, y+i*step), s.g.Room(), LeastPx, canvas.Sans, canvas.Middle)
+	}
 }
 
 // Along draws controls along the foot, spread before the menu's button. It

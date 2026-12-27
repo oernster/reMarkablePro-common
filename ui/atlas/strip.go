@@ -1,9 +1,11 @@
 package atlas
 
 import (
+	"cmp"
 	"fmt"
 	"image"
 
+	"remarkablepro-common/application/atlas"
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 	"remarkablepro-common/ui/theme"
@@ -56,13 +58,13 @@ func (g Geometry) Stepped(n int) (earlier, later image.Rectangle, strip []image.
 	return earlier, later, append(Grid(between, n-1, 1, buttonGap), says)
 }
 
-// Button is one in the strip: its label and what a tap on it asks for. An idle one leads
-// nowhere now: it is grey and does not answer.
+// Button is one in the strip: its label and what a tap on it asks for. One that is On is that
+// of what shows now. An idle one leads nowhere now: it is grey and does not answer.
 type Button struct {
-	Label string
-	Act   Act
-	At    int
-	Idle  bool
+	Label    string
+	Act      Act
+	At       int
+	On, Idle bool
 }
 
 // Choice draws a button whose label may be smaller than other buttons' where its place is
@@ -93,7 +95,7 @@ func (s *Sheet) Pressed(at []image.Rectangle, of ...Button) {
 			s.idle(at[i], b.Label)
 			continue
 		}
-		s.Choice(at[i], b.Label, false, b.Act, b.At)
+		s.Choice(at[i], b.Label, b.On, b.Act, b.At)
 	}
 }
 
@@ -105,8 +107,12 @@ func (s *Sheet) idle(r image.Rectangle, label string) {
 	s.Say(label, image.Pt(r.Min.X+r.Dx()/2, r.Min.Y+r.Dy()/2+screens.LabelDrop(px)), px, canvas.SansBold, theme.Idle, canvas.Middle)
 }
 
-// Place is a page of a list: the first of its lines and the one after its last.
-type Place struct{ Page, Pages, From, To int }
+// Place is a page of a list: the first of its lines and the one after its last. Onward is what
+// the button to the page after says, "Next" where it is empty.
+type Place struct {
+	Page, Pages, From, To int
+	Onward                string
+}
 
 // PlaceIn is the page asked for of a list with each lines on a page: the one that has the
 // line chosen where page is less than nought, the last where there are fewer.
@@ -128,7 +134,7 @@ func (s *Sheet) Turning(t Place, own ...Button) {
 		return
 	}
 	const place, down = 1, 64 // where it says which page it is
-	before, after := Button{Label: "Earlier", Act: Turn, At: t.Page - 1}, Button{Label: "Next", Act: Turn, At: t.Page + 1}
+	before, after := Button{Label: "Earlier", Act: Turn, At: t.Page - 1}, Button{Label: cmp.Or(t.Onward, "Next"), Act: Turn, At: t.Page + 1}
 	if t.Page == 0 {
 		before = Button{Label: "Last page", Act: Turn, At: t.Pages - 1}
 	}
@@ -143,12 +149,40 @@ func (s *Sheet) Turning(t Place, own ...Button) {
 	s.Pressed(at[last:], after)
 }
 
+// Between draws the arrows to the things before and after; it answers n places of one width
+// between them, for a page that may have no article.
+func (s *Sheet) Between(n int) []image.Rectangle {
+	strip := s.g.strip()
+	earlier, later := Ends(strip, arrowAcross)
+	s.arrows(earlier, later)
+	strip.Min.X, strip.Max.X = earlier.Max.X+buttonGap, later.Min.X-buttonGap
+	return Grid(strip, n, 1, buttonGap)
+}
+
+func (s *Sheet) arrows(earlier, later image.Rectangle) {
+	s.Arrow(earlier, -1, true, Move, -1)
+	s.Arrow(later, 1, true, Move, 1)
+}
+
 // Stepped draws buttons between the arrows to the things before and after, then the one to
 // the article; says is what came of asking for that, empty for nothing.
 func (s *Sheet) Stepped(of []Button, says string) {
 	earlier, later, strip := s.g.Stepped(len(of) + 1)
-	s.Arrow(earlier, -1, true, Move, -1)
-	s.Arrow(later, 1, true, Move, 1)
+	s.arrows(earlier, later)
 	s.Pressed(strip, of...)
 	s.ReadIt(strip[len(of)], says)
+}
+
+// Footed draws a page's own buttons between the arrows to the things before and after, then the
+// one to its article where there is one. A page with neither has its sources there. says is what
+// came of asking for the article.
+func (s *Sheet) Footed(own []Button, article bool, says string) {
+	if article {
+		s.Stepped(own, says)
+		return
+	}
+	if len(own) == 0 {
+		own = []Button{{Label: atlas.FiguresName, Act: Behind}}
+	}
+	s.Pressed(s.Between(len(own)), own...)
 }

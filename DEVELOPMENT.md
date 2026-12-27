@@ -37,7 +37,7 @@ change here reaches them all at their next build:
 ```
 
 The others are Inkquirer, CurioVault, InkEpoch, WildFolio, InkCosmos,
-InkMatter, InkGem and InkFromage, each run the same way.
+InkMatter, InkGem, InkFromage and Chronarium, each run the same way.
 
 On macOS and Linux:
 

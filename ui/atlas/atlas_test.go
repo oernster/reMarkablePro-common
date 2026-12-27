@@ -229,7 +229,7 @@ func TestTheGeometry(t *testing.T) {
 // app.
 func TestTheSharedScreens(t *testing.T) {
 	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
-		f.About(p, screens.About{Title: "Small"})
+		f.About(p, screens.About{Title: "Small", Credits: []screens.Credit{{Project: "Pictures", Terms: "Public domain"}}})
 		v := story.View{Title: words.FiguresName, Body: []story.Block{{Text: "Planets", Heading: true}}}
 		if p.StoryPages(v) != 1 {
 			f.Error("one line takes more than a page")

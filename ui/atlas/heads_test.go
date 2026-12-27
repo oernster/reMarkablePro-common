@@ -48,3 +48,19 @@ func TestAHeadOverItsRows(t *testing.T) {
 }
 
 var headOf = words.Head{Title: "Cheeses", Kind: "Sources", Credit: "Nobody."}
+
+// A credit with no room on one line stands on two over the foot; one with no room on those is
+// among the words that are cut.
+func TestALongCredit(t *testing.T) {
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		h := headOf
+		const one = "Words: a person with a long name, somewhere, CC BY-SA 4.0. "
+		for times, cut := range map[int]bool{1: false, 3: false, 9: true} {
+			h.Credit = strings.Repeat(one, times)
+			s := p.Head(h)
+			if d := s.Finish(h); (len(d.Cut) > 0) != cut {
+				f.Errorf("a credit of %d sentences cuts %q", times, d.Cut)
+			}
+		}
+	})
+}

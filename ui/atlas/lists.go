@@ -109,7 +109,7 @@ func (s *Sheet) listed(r image.Rectangle, row atlas.Listed, act Act) {
 		Cross(s.Canvas, float64(b.Min.X+side/2), float64(b.Min.Y+b.Dy()/2), reach)
 		s.Spot(b, Remove, row.At)
 	}
-	s.Shrunk(row.Name, image.Pt(r.Min.X, r.Min.Y+nameDown), tap.Dx(), canvas.SansBold, canvas.Start, ReadPx, LongPx)
+	s.Shrunk(row.Name, image.Pt(r.Min.X, r.Min.Y+nameDown), tap.Dx(), canvas.SansBold, canvas.Start, ReadPx, LeastPx)
 	s.Shrunk(row.Under, image.Pt(r.Min.X, r.Min.Y+underDown), tap.Dx(), canvas.Sans, canvas.Start, SmallPx, LeastPx)
 	s.Fill(image.Rect(r.Min.X, r.Max.Y-2, r.Max.X, r.Max.Y), theme.Line)
 	s.Spot(tap, act, row.At)

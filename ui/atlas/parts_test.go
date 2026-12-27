@@ -80,6 +80,16 @@ func TestTurning(t *testing.T) {
 			}
 		}
 		s := p.Head(head)
+		later := atlas.PlaceIn(30, 10, 1, 0)
+		later.Onward = "Later"
+		own.On = true
+		s.Turning(later, own)
+		d := s.Finish(head)
+		f.Fits("a list through time", d)
+		if at := p.Shell().Along(4)[1]; d.Frame.RGBAAt(at.Min.X+20, at.Min.Y+20) != theme.Black {
+			f.Errorf("the button of what shows is not white on black")
+		}
+		s = p.Head(head)
 		s.Turning(atlas.PlaceIn(1, 10, 0, 0))
 		f.Fits("a list with no button", s.Finish(head))
 	})
@@ -98,6 +108,20 @@ func TestAnIdleButton(t *testing.T) {
 	})
 }
 
+// A thing with no article has its own buttons alone between the arrows.
+func TestBetween(t *testing.T) {
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		s := p.Head(head)
+		at := s.Between(2)
+		s.Pressed(at, atlas.Button{Label: "Compare", Act: openThing, At: 1}, atlas.Button{Label: "All its figures", Act: openThing, At: 2})
+		d := s.Finish(head)
+		f.Fits("a thing", d)
+		if len(at) != 2 || at[0].Dx() != at[1].Dx() || !slices.Equal(acts(d, atlas.Move), []int{-1, 1}) || !slices.Equal(acts(d, openThing), []int{1, 2}) {
+			f.Errorf("it answers %v", d.Spots)
+		}
+	})
+}
+
 // A thing's page goes to those before and after it and to its article.
 func TestStepped(t *testing.T) {
 	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
@@ -108,6 +132,27 @@ func TestStepped(t *testing.T) {
 			f.Fits("a thing", d)
 			if !slices.Equal(acts(d, atlas.Move), []int{-1, 1}) || len(acts(d, atlas.Read)) != 1 || !slices.Equal(acts(d, openThing), []int{0, 1}) {
 				f.Errorf("it answers %v", d.Spots)
+			}
+		}
+	})
+}
+
+// The foot of a page has its article, else its own buttons, else its sources; it always goes to
+// those before and after it.
+func TestFooted(t *testing.T) {
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		own := []atlas.Button{{Label: "Compare", Act: openThing}}
+		for _, c := range []struct {
+			own                  []atlas.Button
+			article              bool
+			reads, opens, behind int
+		}{{own, true, 1, 1, 0}, {own, false, 0, 1, 0}, {nil, true, 1, 0, 0}, {nil, false, 0, 0, 1}} {
+			s := p.Head(head)
+			s.Footed(c.own, c.article, "")
+			d := s.Finish(head)
+			f.Fits("a page", d)
+			if !slices.Equal(acts(d, atlas.Move), []int{-1, 1}) || len(acts(d, atlas.Read)) != c.reads || len(acts(d, openThing)) != c.opens || len(acts(d, atlas.Behind)) != c.behind {
+				f.Errorf("%d buttons, an article %v: it answers %v", len(c.own), c.article, d.Spots)
 			}
 		}
 	})

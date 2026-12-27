@@ -27,7 +27,12 @@ domain/text               FitWords, WrapWords, BreakWords (a word wider than its
 domain/choice             things turned on and off, kept as the names off; the last one on stays (Usable, Toggle, On)
 domain/letters            finding by letters: Fold (small letters, no accents, a letter such as æ as the two it is
                           entered by), Find (by the start of any word), Entered (what typing makes of a line)
-domain/dates              Date, a day with no time or zone
+domain/dates              Date, a day with no time or zone; Turn, which of many has its turn on it; Century, that
+                          of a year
+domain/cited              the words, sources and pictures of others that an atlas shows
+domain/keyed              a list of things that are found by their IDs; Names, a set of them kept as one string
+domain/outlines           a mechanism as it is drawn: its Parts as filled outlines at a Stage of its motion, with
+                          whether two of them lie over each other (Clash)
 domain/geography          a map whatever is told on it: the Rings round its lands on one grid, what a Land holds, what
                           of it is in a box, a place on it for a mark (Inside); the Extent mapped, a View of it and the
                           Frame that turns places into pixels
@@ -44,9 +49,11 @@ domain/solid              where the atoms of a crystal or a molecule are: a Cell
                           system and neighbours (Around); a named Structure; the Model of balls, edges and joins
                           that either is drawn as; Agrees, a density held to its published range
 application/logging       the Logger port
+application/credits       who made what an atlas shows, in words: the line under a page (Line), a source under its words
+                          (Source), a picture's (Picture), those of About these figures (Sources)
 application/atlas         what an atlas's desk does whatever it is of: the page showing, moving, bookmarks, what is
                           written about each thing, the search's names, the sources (Desk, State); the words every atlas
-                          says; Topic, a subject as an app hands it over
+                          says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
                           each, undo, selection, saving beside the writing
 application/journal       dated entries of an app's own kind (Entry), the latest first: kept, changed, removed with their
@@ -75,6 +82,11 @@ infrastructure/wikibox    Wikipedia's wikitext at recorded revisions: its templa
 infrastructure/packing    the one format built-in data is written and read in (Writer, Reader): counts capped
 infrastructure/pinned     a published file read only as the version its SHA-256 names; for the commands that make
                           an app's data, never an app
+infrastructure/sources    holds what is built into an atlas to its sources: articles at a revision (Wiki, Check), a
+                          phrase in any document (Plain, Stands); makes its photographs in two sizes, whole or a part (Shoot); the
+                          parts and the clients of such a command (Run, Clients); never in an app
+infrastructure/photographs  the two files of each built-in photograph, by its key (Name, Read)
+infrastructure/clock      the tablet's day (Today)
 infrastructure/rings      a map's rings in a file of built-in data (Pack, Unpack); for the commands that make one, the
                           lands of a published GeoJSON file put on the grid, each different ring once (Table,
                           Features, Collect)
@@ -127,7 +139,11 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           dashed lines of a page of an app's own (Sheet), its strip of buttons and
                           the turning of its lists (Button, Place), whole passages that take what
                           room there is (Passage), everything held of a thing (Sheets) and its
-                          photographs with their credits (Photographs)
+                          photographs with their credits (Photographs); a line of time that a finger can use
+                          (Axis), choices under headings (Options), things side by side (Compared), a figure
+                          between its arrows (Stepper), words beside a picture and then under it (Flowed), a
+                          place that leads on (Linked) and a row of those under See also (Leads), a mechanism's stage in
+                          its place (Works)
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by
@@ -146,7 +162,8 @@ testkit                   a test HTTP server recording what it was asked; Golden
                           Notebooks, kept in memory, Numbered for a journal's; Table, the last copy made; Kept, a store in memory; Places, where the last frame drawn
                           answers a tap; Log
 testkit/atlaskit          an atlas under test: its frames say what was drawn (Saying), a tablet to tap it on (Rig),
-                          its pages held to their words and places (Fit); small is an atlas made up for the tests here
+                          its pages held to their words and places (Fit), what is wrong with
+                          words and photographs built in (Faults, Unfit, Untidy); small is an atlas made up for the tests here
 tests/structural          runs the guards over this tree
 ```
 

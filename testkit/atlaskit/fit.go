@@ -105,12 +105,15 @@ func (f Fit) EveryFigure(p *atlas.Painter, h words.Head, of words.Figures) {
 	f.EachPage("every figure of "+of.Name, func(page int) atlas.Drawn { return p.Figures(h, of, page, Coming[page%len(Coming)]) })
 }
 
-// About holds what About says to ending above Back with a blank strip between
-// them.
+// About holds what About says to naming what the atlas ships from others and to ending above Back
+// with a blank strip between them.
 func (f Fit) About(p *atlas.Painter, a screens.About) {
 	f.Helper()
 	// strip is shorter than a line is tall, so no line can pass it unseen.
 	const strip = 25
+	if len(a.Credits) == 0 {
+		f.Fatal("About names no source of what is built in")
+	}
 	img, back := p.About(a), p.Shell().AboutBack
 	above := image.Rect(0, back.Min.Y-strip, img.Bounds().Dx(), back.Min.Y)
 	for y := above.Min.Y; y < above.Max.Y; y++ {
