@@ -13,6 +13,9 @@ func TestFinding(t *testing.T) {
 	if got := l.One("b"); got == nil || got != &l.All()[1] || l.Place("b") != 1 {
 		t.Errorf("found %v at %d", got, l.Place("b"))
 	}
+	if got := l.ID(&l.All()[2]); got != "c" {
+		t.Errorf("the third is %q", got)
+	}
 	if got := l.One("d"); got != nil || l.Place("d") != -1 {
 		t.Errorf("found %v, which is not there", got)
 	}

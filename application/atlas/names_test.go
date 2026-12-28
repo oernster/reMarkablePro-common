@@ -29,6 +29,9 @@ func TestInARow(t *testing.T) {
 			t.Errorf("%v is %q", of, got)
 		}
 	}
+	if got := OneOf([]string{"a", "b", "c"}); got != "a, b or c" {
+		t.Errorf("one of them is %q", got)
+	}
 }
 
 // Two ways never have one name: the second goes by its other one. Each opens its own page.

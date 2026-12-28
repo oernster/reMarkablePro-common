@@ -63,3 +63,13 @@ func TestAWordTooLongForALineIsCut(t *testing.T) {
 		t.Errorf("letters too wide gave %q", got)
 	}
 }
+
+// Words get a capital at their head, whatever their first letter; none stay none.
+func TestCapital(t *testing.T) {
+	t.Parallel()
+	for words, want := range map[string]string{"quill pen": "Quill pen", "écritoire": "Écritoire", "Ink": "Ink", "": ""} {
+		if got := Capital(words); got != want {
+			t.Errorf("%q is %q, not %q", words, got, want)
+		}
+	}
+}

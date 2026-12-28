@@ -39,7 +39,7 @@ type Session struct {
 // is no window; ok is then false.
 func Start(name, version string, size image.Point) (s Session, ok bool) {
 	var err error
-	if s.Config, s.Cache, err = dirs(name); err != nil {
+	if s.Config, s.Cache, err = Dirs(name); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return s, false
 	}
@@ -92,9 +92,9 @@ func (s Session) End() {
 	s.Log.Close()
 }
 
-// dirs are the app's folders under the user's own config and cache homes, so
+// Dirs are the app's folders under the user's own config and cache homes, so
 // no path is fixed in the code.
-func dirs(name string) (config, cache string, err error) {
+func Dirs(name string) (config, cache string, err error) {
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", "", fmt.Errorf("config folder: %w", err)

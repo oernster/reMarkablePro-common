@@ -34,7 +34,7 @@ type T interface {
 
 // Golden compares img with GoldenDir/<name>.png pixel by pixel, at the 8 bits a
 // channel holds in the file. With Update set it writes the file instead.
-func Golden(t T, name string, img *image.RGBA) {
+func Golden(t T, name string, img image.Image) {
 	t.Helper()
 	path := filepath.Join(GoldenDir, name+".png")
 	var buf bytes.Buffer

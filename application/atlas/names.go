@@ -26,10 +26,15 @@ func Shortened(words string, most int) string {
 }
 
 // InARow are names as a sentence has them.
-func InARow(names []string) string {
+func InARow(names []string) string { return joined(names, " and ") }
+
+// OneOf are names of which any one will do.
+func OneOf(names []string) string { return joined(names, " or ") }
+
+func joined(names []string, before string) string {
 	last := len(names) - 1
 	if last < 1 {
 		return strings.Join(names, "")
 	}
-	return strings.Join(names[:last], ", ") + " and " + names[last]
+	return strings.Join(names[:last], ", ") + before + names[last]
 }

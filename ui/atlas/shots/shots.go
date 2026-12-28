@@ -18,6 +18,9 @@ type Shot struct {
 	Image *image.RGBA
 }
 
+// File is the picture with its file name.
+func (s Shot) File() (string, image.Image) { return s.Name, s.Image }
+
 // Of is app's screen called name as it is in layout l.
 func Of(app, name string, l surface.Layout, img *image.RGBA) Shot {
 	return Shot{Name: app + "-" + name + "-" + string(l) + ".png", Image: img}

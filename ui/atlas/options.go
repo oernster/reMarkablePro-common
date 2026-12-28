@@ -24,9 +24,15 @@ const (
 
 // OptionsFrom are so many rows of them from the top of a box.
 func OptionsFrom(x, y, w, across, rows int) Options {
+	return OptionsOf(x, y, w, across, rows, OptionTall, OptionGap)
+}
+
+// OptionsOf are so many rows of them, each so tall and so far from the next, for a page that has no
+// room for the usual ones.
+func OptionsOf(x, y, w, across, rows, tall, apart int) Options {
 	return Options{
 		Bar: rect(x, y, w, HeadBar),
-		Of:  Grid(rect(x, y+HeadBar+OptionGap, w, rows*(OptionTall+OptionGap)-OptionGap), across, rows, OptionGap),
+		Of:  Grid(rect(x, y+HeadBar+apart, w, rows*(tall+apart)-apart), across, rows, apart),
 	}
 }
 

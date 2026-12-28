@@ -29,3 +29,24 @@ func TestSave(t *testing.T) {
 		t.Error("a picture was written where there is no folder")
 	}
 }
+
+type named string
+
+func (n named) File() (string, image.Image) { return string(n), image.NewRGBA(image.Rect(0, 0, 1, 1)) }
+
+// Each picture is written under its own name; the first that cannot be stops it.
+func TestWrite(t *testing.T) {
+	t.Parallel()
+	in := t.TempDir()
+	if err := Write(in, []named{"a.png", "b.png"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.png", "b.png"} {
+		if _, err := os.Stat(filepath.Join(in, name)); err != nil {
+			t.Error(err)
+		}
+	}
+	if Write(filepath.Join(in, "none"), []named{"a.png"}) == nil {
+		t.Error("a picture was written where there is no folder")
+	}
+}

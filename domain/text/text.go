@@ -4,7 +4,10 @@
 // library only.
 package text
 
-import "strings"
+import (
+	"strings"
+	"unicode/utf8"
+)
 
 // Ellipsis ends text that was cut to fit.
 const Ellipsis = "…"
@@ -74,4 +77,10 @@ func WrapWords(text string, fits func(string) bool, maxLines int) []string {
 		words = words[n:]
 	}
 	return lines
+}
+
+// Capital is words with a capital letter at their head.
+func Capital(words string) string {
+	_, n := utf8.DecodeRuneInString(words)
+	return strings.ToUpper(words[:n]) + words[n:]
 }

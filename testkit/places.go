@@ -34,6 +34,18 @@ func (p *Places[A]) First(act A) (at int, ok bool) {
 	return 0, false
 }
 
+// Last is what the last place that asks for act is of, if there is one.
+func (p *Places[A]) Last(act A) (at int, ok bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for _, s := range p.now {
+		if s.Act == act {
+			at, ok = s.At, true
+		}
+	}
+	return at, ok
+}
+
 // Has is the place that asks for act at at, if the frame has one.
 func (p *Places[A]) Has(act A, at int) (image.Rectangle, bool) {
 	p.mu.Lock()

@@ -1,10 +1,13 @@
 package credits
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
 	"remarkablepro-common/application/atlas"
+	"remarkablepro-common/domain/cited"
+	"remarkablepro-common/domain/text"
 )
 
 // Share is what one source gives a page: what, as "photograph", whoever it is from and the
@@ -41,7 +44,50 @@ func Shared(of ...Share) string {
 	}
 	for i, who := range from {
 		words := atlas.InARow(what[who])
-		from[i] = strings.ToUpper(words[:1]) + words[1:] + ": " + strings.TrimSuffix(who, ".") + "."
+		from[i] = text.Capital(words) + ": " + strings.TrimSuffix(who, ".") + "."
 	}
 	return strings.Join(from, " ")
+}
+
+// How the address of a page of Commons starts, where somebody shared a photograph with everyone;
+// how a source of words from there does.
+const (
+	commons      = "Wikimedia Commons"
+	onCommons    = "https://commons.wikimedia.org/"
+	fromUploader = commons + ": "
+)
+
+// Object is what a page of a museum's object takes from others: its words, which may be none, its
+// record under a licence and its photograph, which may be none. Page is where the record is.
+type Object struct {
+	Words                *cited.Words
+	Page, Museum, Record string
+	Picture              *cited.Picture
+}
+
+// Credit names whoever gives them with their licences, each once. Words from Commons are their
+// uploader's; a record there is its own.
+func (o Object) Credit() string {
+	var of []Share
+	if w := o.Words; w != nil {
+		who := w.From.Name
+		if name, ok := strings.CutPrefix(who, fromUploader); ok {
+			who = Maker(name) + ", " + commons
+		}
+		of = append(of, Share{What: "words", From: who, Licence: w.From.Licence})
+	}
+	shared := strings.HasPrefix(o.Page, onCommons)
+	record := Share{What: "record", From: cmp.Or(o.Museum, "museum "+atlas.NotKnown), Licence: o.Record}
+	if shared {
+		record.From = commons
+	}
+	of = append(of, record)
+	if p := o.Picture; p != nil {
+		who := Maker(p.Maker)
+		if shared {
+			who += ", " + commons
+		}
+		of = append(of, Share{What: "photograph", From: who, Licence: p.Licence})
+	}
+	return Shared(of...)
 }

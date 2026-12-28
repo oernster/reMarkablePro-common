@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
@@ -68,4 +69,18 @@ func (s *Sheet) Channel(r image.Rectangle, of Flowing) {
 		k := -1 + 2*float64(i+1)/float64(of.Lines+1)
 		Pointed(s.Canvas, [2]float64{x, mid + k*half}, to(k), width, head, of.Strokes)
 	}
+}
+
+// Crossings are where a level line crosses the edges of some rings, from the left.
+func Crossings(rings [][][2]float64, y float64) (out []float64) {
+	for _, ring := range rings {
+		for i, a := range ring {
+			b := ring[(i+1)%len(ring)]
+			if (a[1] > y) != (b[1] > y) {
+				out = append(out, a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
 }

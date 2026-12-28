@@ -93,6 +93,64 @@ func TestTheTimesOfAPage(t *testing.T) {
 	})
 }
 
+// Those too near one another for a dot each have one between them with their number; a page whose
+// numbers stand for something else has it plain. One on two lines has a dot on each.
+func TestDotsThatWouldLieOnOneAnother(t *testing.T) {
+	const high, down, first, see = 78, 4, 270, openThing
+	of := words.Times{
+		Pace:  dates.Pace{{From: 1000, To: 2000, Step: 100, Share: 100}},
+		Lines: []words.TimeLine{{Name: "Europe"}, {Name: "Asia"}},
+	}
+	for i, year := range []int{1200, 1201, 1700} {
+		of.Rows = append(of.Rows, words.Happened{At: i, Year: year, Date: "then", Sort: "made", Label: "Something", Place: "London"})
+	}
+	of.Rows[2].Others = []int{1}
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		at := p.Shell().Times(len(of.Lines), high, down, first)
+		draw := func(plain bool) atlas.Drawn {
+			s := p.Head(head)
+			at.Plain = plain
+			s.Times(at, of, 0, see, see)
+			return s.Finish(head)
+		}
+		numbered, plain := draw(false), draw(true)
+		f.Fits("the dots", numbered)
+		black := func(d atlas.Drawn, line, year int) (n int) { // inside the edge of a dot
+			const reach = 7
+			r, box := at.Rows[line], at.Line.Box
+			x, y := box.Min.X+int(of.Pace.At(year)*float64(box.Dx())), r.Min.Y+r.Dy()/2
+			for dy := -reach; dy <= reach; dy++ {
+				for dx := -reach; dx <= reach; dx++ {
+					if d.Frame.RGBAAt(x+dx, y+dy) == theme.Black {
+						n++
+					}
+				}
+			}
+			return n
+		}
+		if black(numbered, 0, 1200) == 0 || black(plain, 0, 1200) != 0 {
+			f.Errorf("the dot of two has %d black in it, a plain one %d", black(numbered, 0, 1200), black(plain, 0, 1200))
+		}
+		for line := range of.Lines {
+			if black(numbered, line, 1700) != 0 {
+				f.Errorf("no dot of one on line %d", line)
+			}
+		}
+	})
+}
+
+// The first on a page is told by its place among all, whichever way the page is asked for.
+func TestTheFirstOfAPage(t *testing.T) {
+	t.Parallel()
+	at := atlas.Times{Cells: make([]image.Rectangle, 2)}
+	of := words.Times{Rows: []words.Happened{{At: 3}, {At: 5}, {At: 8}, {At: 9}}, Chosen: 3}
+	for page, want := range map[int]int{0: 3, 1: 8, -1: 8} {
+		if got := at.FirstOn(of, page); got != want {
+			t.Errorf("page %d starts at %d, not %d", page, got, want)
+		}
+	}
+}
+
 // A date with no room beside what happened stands under it, before the sort and the place.
 func TestALongDateInAList(t *testing.T) {
 	const see, first = openThing, 270

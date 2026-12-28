@@ -28,6 +28,9 @@ func (l *List[T]) One(id string) *T {
 	return nil
 }
 
+// ID is that of one of them.
+func (l *List[T]) ID(one *T) string { return l.id(one) }
+
 // Place is where that of an ID stands in the order; -1 for none.
 func (l *List[T]) Place(id string) int {
 	if i, ok := l.at[id]; ok {

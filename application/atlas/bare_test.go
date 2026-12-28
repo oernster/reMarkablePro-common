@@ -1,13 +1,16 @@
-package atlas
+package atlas_test
 
-import "testing"
+import (
+	"testing"
 
-// A plain page is about nothing alone and leads nowhere.
-func TestAPlainPage(t *testing.T) {
+	. "remarkablepro-common/application/atlas"
+)
+
+func TestAPageAboutNothingAlone(t *testing.T) {
 	t.Parallel()
-	var p Bare
-	p.Step(1)
-	if of, held := p.Matter(); p.Reading() != "" || held || of != (Thing{}) {
-		t.Errorf("it reads %q about %v", p.Reading(), of)
+	var bare Bare
+	bare.Step(1)
+	if of, there := bare.Matter(); there || of != (Thing{}) || bare.Reading() != "" {
+		t.Error("it is about something")
 	}
 }

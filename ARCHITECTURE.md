@@ -54,7 +54,8 @@ domain/solid              where the atoms of a crystal or a molecule are: a Cell
 application/logging       the Logger port
 application/credits       who made what an atlas shows, in words: the line under a page (Line), a source under its words
                           (Source), a picture's (Picture), those of About these figures (Sources), what several
-                          sources give one page (Shared); which article is about a thing (Article)
+                          sources give one page (Shared); which article is about a thing (Article); a museum's object
+                          with its photograph (Object)
 application/atlas         what an atlas's desk does whatever it is of: the page showing, moving, bookmarks, what is
                           written about each thing, the search's names, the sources (Desk, State); the words every atlas
                           says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over; a map of the
@@ -87,12 +88,14 @@ infrastructure/wikipedia  reading.Source: an article from one request for its wo
                           their revisions, Tell shows the ones to pick from; Pinned, articles at one revision
 infrastructure/wikibox    Wikipedia's wikitext at recorded revisions: its templates, its boxes of figures and its
                           sentences, for a command that makes an app's data (Pages, Named, Plain, Check)
-infrastructure/packing    the one format built-in data is written and read in (Writer, Reader): counts capped
+infrastructure/packing    the one format built-in data is written and read in (Writer, Reader): counts capped; a list
+                          kept by hand as JSON (List)
 infrastructure/pinned     a published file read only as the version its SHA-256 names; for the commands that make
                           an app's data, never an app
 infrastructure/sources    holds what is built into an atlas to its sources: articles at a revision (Wiki, Check), a
                           phrase in any document (Plain, Stands); makes its photographs in two sizes, whole or a part (Shoot); the
-                          parts and the clients of such a command (Run, Clients); never in an app
+                          parts and the clients of such a command (Run, Clients), the whole of one over a folder of
+                          answers (Holding, Command) and its tables of credits (Credited); never in an app
 infrastructure/photographs  the two files of each built-in photograph, by its key (Name, Read)
 infrastructure/clock      the tablet's day (Today)
 infrastructure/rings      a map's rings in a file of built-in data (Pack, Unpack); for the commands that make one, the
@@ -131,7 +134,8 @@ infrastructure/awake      the tablet kept from sleeping while work is under way 
                           kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
 infrastructure/runtime    the clock, the capped log, KeepStderr
 infrastructure/genicon    writes an app's launcher icon (Run): its logo, scaled (FromLogo)
-infrastructure/pngfile    a picture a command draws written to a file (Save)
+infrastructure/pngfile    a picture a command draws written to a file (Save); the whole command that draws an app's
+                          pages (Command)
 ui/theme                  black, white, red and the other pure hues the panel shows vivid; On, the black or
                           white with the higher contrast on a colour; the inks a notebook writes in;
                           Tints, the colours of a map's countries by how many things each has
@@ -163,7 +167,8 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           place that leads on (Linked) and a row of those under See also (Leads), a mechanism's stage in
                           its place (Works), a museum's record row by row (Record), a few things side by side under
                           their photographs (Abreast), one asked for out of many (Picking), what happened under lines
-                          of time (Times, Paced), an arrow along a line of points (Way), a numbered part (Numbered); a map of the
+                          of time, its dots joined where they would meet (Times, Paced), the list of a collection
+                          with its choices (Collected), the card of the day (FrontDay), an arrow along a line of points (Way), a numbered part (Numbered); a map of the
                           countries filled (Mapped), numbered (MapNumbers), one with a thick line round it
                           (Encircled), a part of it framed (Part) and the key to its colours (TintKey); every
                           country numbered, the number beside it where there is no room on it (NumberEvery);
@@ -184,10 +189,12 @@ testkit                   a test HTTP server recording what it was asked; Golden
                           taps, drags, turns and closes; Frame and Sees, frames told apart by words; Holds, a
                           count of what holds it awake; Web and Library, a stand-in Wikipedia and shelf;
                           Notebooks, kept in memory, Numbered for a journal's; Table, the last copy made; Kept, a store in memory; Places, where the last frame drawn
-                          answers a tap; Log
+                          answers a tap; Goldens, every page of an app; Picture, a plain one; Log
 testkit/atlaskit          an atlas under test: its frames say what was drawn (Saying), a tablet to tap it on (Rig),
                           its pages held to their words and places (Fit), what is wrong with
-                          words and photographs built in (Faults, Unfit, Untidy); small is an atlas made up for the tests here
+                          words and photographs built in (Faults, Unfit, Untidy); the dates of a timeline that stay
+                          (DatesStay); small is an atlas made up for the tests here
+testkit/sourcekit         a folder of kept answers for testing the command that makes an app's data
 cmd/packcountries         makes the map of the countries from its published source
 tests/structural          runs the guards over this tree
 ```

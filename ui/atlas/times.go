@@ -14,13 +14,14 @@ import (
 // Times is where a page of what happened sits: a line of time in each of Rows, their names in
 // Names, then the Cells of the list. First is how wide the date of a cell is, Down how many cells
 // are in a column of the list. Where Two is set a name with no room on one line in bold stands on
-// two in a cell with height for them.
+// two in a cell with height for them. Where Plain is set a dot of several has no number, for a page
+// whose numbers stand for something else.
 type Times struct {
 	Names       Column
 	Line        Dated
 	Rows, Cells []image.Rectangle
 	First, Down int
-	Two         bool
+	Two, Plain  bool
 }
 
 // afterLine is left free at the end of a line of time, so that its last mark is whole.
@@ -46,21 +47,36 @@ func (g Geometry) Times(lines, high, down, first int) Times {
 	return t
 }
 
+// place is the part of the list on a page.
+func (at Times) place(of atlas.Times, page int) Place {
+	return PlaceIn(len(of.Rows), len(at.Cells), page, of.Chosen)
+}
+
+// FirstOn is the place among all that happened of the first on a page of the list. The list stays there
+// when its lines change.
+func (at Times) FirstOn(of atlas.Times, page int) int { return of.Rows[at.place(of, page).From].At }
+
 // Times draws a page of what happened under the lines of time: a tap on a line asks for choose
 // with its place, one on a cell for see with the place of what happened among all. It answers
 // which page of the list it is.
 func (s *Sheet) Times(at Times, of atlas.Times, page int, choose, see Act) Place {
 	const (
-		discX, discUp, round = 14, 10, 12
-		toWords, down, toEnd = 36, 42, 22
+		oneX, someX, dotUp   = 17, 59, 10 // the dot of one, that of several and how far over the words
+		toWords, down, toEnd = 38, 42, 22
+		counted, several     = 50, 2
 	)
 	n := at.Names
 	y := n.TitleY + down
 	s.Label("One step is", image.Pt(n.X, n.TitleY), n.Room, LeastPx, canvas.Sans, canvas.Start)
-	s.disced(float64(n.X+discX), float64(y-discUp), round)
-	s.Label("listed", image.Pt(n.X+toWords, y), n.Room/2, LeastPx, canvas.Sans, canvas.Start)
+	words := n.X + toWords
+	s.disced(float64(n.X+oneX), float64(y-dotUp), dotRound)
+	if !at.Plain {
+		s.counted(float64(n.X+someX), float64(n.X+someX), y-dotUp, strconv.Itoa(several))
+		words += counted
+	}
+	s.Label("listed", image.Pt(words, y), n.Room/2, LeastPx, canvas.Sans, canvas.Start)
 	s.Label("moments", image.Pt(n.X+n.Room-toEnd, y), n.Room/2, LeastPx, canvas.Sans, canvas.End)
-	place := PlaceIn(len(of.Rows), len(at.Cells), page, of.Chosen)
+	place := at.place(of, page)
 	place.Onward = "Later"
 	s.lines(at, of, of.Rows[place.From:place.To], choose)
 	for i, row := range of.Rows[place.From:place.To] {
@@ -73,12 +89,12 @@ func (s *Sheet) Times(at Times, of atlas.Times, page int, choose, see Act) Place
 	return place
 }
 
-// lines draws the lines of time, each with its name and how many it has; a disc marks those
+// lines draws the lines of time, each with its name and how many it has; a dot marks those
 // listed on the page.
 func (s *Sheet) lines(at Times, of atlas.Times, listed []atlas.Happened, choose Act) {
 	const (
-		rule, over, wide, round = 2, 17, 7, 13 // over is from the edge of a row to its marks
-		toEnd, countRoom        = 22, 76
+		rule, over, wide = 2, 17, 7 // over is from the edge of a row to its marks
+		toEnd, countRoom = 22, 76
 	)
 	s.Paced(at.Line, of.Pace)
 	for i, l := range of.Lines {
@@ -97,9 +113,14 @@ func (s *Sheet) lines(at Times, of atlas.Times, listed []atlas.Happened, choose 
 	}
 	last := at.Rows[len(at.Rows)-1]
 	s.Fill(image.Rect(last.Min.X, last.Max.Y, last.Max.X, last.Max.Y+rule), theme.Black)
+	where := make([][]float64, len(at.Rows))
 	for _, row := range listed {
-		r := at.Rows[row.Line]
-		s.Disced(at.Line, of.Pace, row.Year, r.Min.Y+r.Dy()/2, round)
+		for _, line := range append([]int{row.Line}, row.Others...) {
+			where[line] = append(where[line], at.Line.at(of.Pace, row.Year))
+		}
+	}
+	for i, r := range at.Rows {
+		s.dotted(where[i], r.Min.Y+r.Dy()/2, at.Plain)
 	}
 }
 
@@ -176,8 +197,8 @@ func (s *Sheet) happened(r image.Rectangle, of atlas.Happened, first int, see Ac
 	s.Spot(r, see, of.At)
 }
 
-// fitsBeside tells whether what happened has room beside a date so wide: on one line or, in a cell
-// that is high, on two with its place under them.
+// fitsBeside tells whether what happened has room beside a date so wide: on one line; in a high cell
+// on two, its place under them.
 func (s *Sheet) fitsBeside(of atlas.Happened, date, room int, high bool) bool {
 	if date+s.WidthOf(of.Label, LeastPx, canvas.Sans) <= room {
 		return true
