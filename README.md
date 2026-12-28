@@ -1,12 +1,14 @@
 # reMarkablePro-common
 
-The Go code shared by the reMarkable Paper Pro apps: the colour dashboard
-(`InkBoard`), the newspaper (`Inkquirer`), the encyclopaedia (`CurioVault`),
-the historical atlas (`InkEpoch`), the tour of the universe (`InkCosmos`), the
-handbook of matter (`InkMatter`), the cabinet of gemstones (`InkGem`), the cheese
-lover's companion (`InkFromage`), the museum of timekeeping (`Chronarium`), the story of writing
-instruments (`Scribarium`), the gallery of light (`Luminarium`), the portrait of the human body
-(`Anatomica`) and the field guide (`WildFolio`). One copy of the
+The Go code shared by the reMarkable Paper Pro apps: the portrait of the human
+body (`Anatomica`), the museum of timekeeping (`Chronarium`), the encyclopaedia
+(`CurioVault`), the colour dashboard (`InkBoard`), the companion to coffee
+(`InkBrew`), the journey through chocolate (`InkCacao`), the tour of the universe
+(`InkCosmos`), the historical atlas (`InkEpoch`), the cheese lover's companion
+(`InkFromage`), the primer on confectionery (`InkFudge`), the cabinet of gemstones
+(`InkGem`), the handbook of matter (`InkMatter`), the newspaper (`Inkquirer`), the
+gallery of light (`Luminarium`), the story of writing instruments (`Scribarium`)
+and the field guide (`WildFolio`). One copy of the
 news feeds, the story and article readers, the screen client and the shared
 screens, so the apps cannot drift apart. Its site is [ernster.dev/reMarkablePro-common](https://ernster.dev/reMarkablePro-common/).
 

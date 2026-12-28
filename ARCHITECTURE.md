@@ -288,7 +288,7 @@ change of mode (measured), so an app changes it only as it opens or leaves a pag
 taken away is best shown a few times a second: told of every movement, the fast mode
 leaves bits of it behind (seen).
 
-WildFolio and InkMatter write in the same notebook: `application/notebook` holds what a
+InkMatter and WildFolio write in the same notebook: `application/notebook` holds what a
 tool does, `ui/writing` the page and its loop. An app opens one with a name and a place to
 read and write it; `Pad` runs until the page is left. Only the part of the page that
 changed is drawn again, from the strokes themselves.
@@ -296,7 +296,7 @@ changed is drawn again, from the strokes themselves.
 ### 2.4 Reading Wikipedia
 
 `shelf.Open` hands an app everything `reading.Stock` needs, so CurioVault,
-InkEpoch, WildFolio, InkCosmos and InkMatter fetch, keep and show an article by
+InkCosmos, InkEpoch, InkMatter and WildFolio fetch, keep and show an article by
 the same code. The wording around it stays with each app.
 
 ### 2.5 Following the tablet's turn
@@ -310,7 +310,7 @@ one measured on the tablet (2026-12-21).
 
 ### 2.6 An atlas
 
-InkMatter and InkGem are atlases: a front page of tiles, subjects of pages with a head and a
+InkGem and InkMatter are atlases: a front page of tiles, subjects of pages with a head and a
 foot, bookmarks, a search, notes, every figure of a thing, its article. All of that is here.
 An app gives:
 
@@ -350,7 +350,7 @@ of each land into a shape of pixels, `plot.Bands` shares the map between the cor
 shape, which is where `plot.Names` writes its name. What a land is and when it was one is the
 app's own: InkEpoch's years stay there.
 
-The countries of today are here, since InkFromage and Chronarium both show them.
+The countries of today are here, since Chronarium and InkFromage both show them.
 `countries.Load` answers their `Outlines`; an app adds a `MapChart` with how many things each
 country has, `Tints` that say what each colour stands for and draws it with `Mapped` and
 `MapNumbers` on its `Sheet`. `MapChart.Tapped` says which country a tap opens. The code of a
