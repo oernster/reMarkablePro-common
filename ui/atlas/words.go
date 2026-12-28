@@ -193,11 +193,12 @@ func (s *Sheet) ReadIt(r image.Rectangle, says string) {
 }
 
 // Rows draws figures from the baseline y, step apart or as near as limit asks, a
-// thin line under each. A figure that cannot stand beside its name goes under it.
-func (s *Sheet) Rows(all []atlas.Row, c Column, y, step, limit, px int) {
+// thin line under each. A figure that cannot stand beside its name goes under it. It answers
+// where the last of those lines is.
+func (s *Sheet) Rows(all []atlas.Row, c Column, y, step, limit, px int) int {
 	const least, down = 46, 22 // the closest two may be; the line under one
 	if len(all) == 0 {
-		return
+		return y
 	}
 	lines, under := 0, make([]bool, len(all))
 	for i, r := range all {
@@ -224,6 +225,7 @@ func (s *Sheet) Rows(all []atlas.Row, c Column, y, step, limit, px int) {
 		s.Fill(image.Rect(c.X, y+rule, c.X+c.Room, y+rule+2), theme.Line)
 		y += step
 	}
+	return y - step + rule
 }
 
 // Beside a figure's name: its note and the least space to the figure.

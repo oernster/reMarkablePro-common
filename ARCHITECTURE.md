@@ -35,6 +35,8 @@ domain/keyed              a list of things that are found by their IDs; Names, a
                           Into, one more put among a few of them
 domain/outlines           a mechanism as it is drawn: its Parts as filled outlines at a Stage of its motion, with
                           whether two of them lie over each other (Clash)
+domain/cutaway            a thing cut open, stage by stage: its Surfaces with a colour and a Pattern (or a role of the
+                          app's own), its Lines by a style, its Labels, the Box it takes
 domain/geography          a map whatever is told on it: the Rings round its lands on one grid, what a Land holds, what
                           of it is in a box, a place on it for a mark (Inside); the Extent mapped, a View of it and the
                           Frame that turns places into pixels
@@ -164,7 +166,8 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           dashed lines of a page of an app's own (Sheet), its strip of buttons and
                           the turning of its lists (Button, Place), whole passages that take what
                           room there is (Passage), everything held of a thing (Sheets) and its
-                          photographs with their credits (Photographs); a line of time that a finger can use
+                          photographs with their credits (Photographs), small ones side by side at one
+                          height (InRows); a stage cut open in its patterns (Cutaway, CutawayIn); a line of time that a finger can use
                           (Axis), choices under headings (Options), things side by side (Compared), a figure
                           between its arrows (Stepper), words beside a picture and then under it (Flowed), a
                           place that leads on (Linked) and a row of those under See also (Leads), a mechanism's stage in

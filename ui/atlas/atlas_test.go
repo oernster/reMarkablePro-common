@@ -25,7 +25,11 @@ const (
 )
 
 func painter(l surface.Layout, fonts *canvas.Fonts) *atlas.Painter {
-	return atlas.New(atlas.For(l), fonts, screens.About{Title: "Small", Mark: image.NewRGBA(image.Rect(0, 0, 30, 30))},
+	return painterOf(atlas.For(l), fonts)
+}
+
+func painterOf(g atlas.Geometry, fonts *canvas.Fonts) *atlas.Painter {
+	return atlas.New(g, fonts, screens.About{Title: "Small", Mark: image.NewRGBA(image.Rect(0, 0, 30, 30))},
 		atlas.Firsts{Control: map[int]atlas.Control{subject: atlas.ToList}, Act: map[int]atlas.Act{subject: openThing}})
 }
 

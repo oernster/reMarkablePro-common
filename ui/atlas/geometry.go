@@ -112,6 +112,12 @@ type Geometry struct {
 	NavRule, NavY, CreditY int
 	MenuControl            image.Rectangle
 	Icon                   image.Rectangle
+	// WholeLeads is for an app whose rows of ways to other pages break before their letters are made
+	// smaller (Leads).
+	WholeLeads bool
+	// EvenButtons is for an app whose buttons between the arrows are as wide as each other wherever the
+	// last has room for what comes of asking for an article (Stepped).
+	EvenButtons bool
 
 	Lists   Lists
 	Figures Figures

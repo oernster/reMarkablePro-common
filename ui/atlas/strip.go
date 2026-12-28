@@ -44,13 +44,15 @@ func (g Geometry) Along(n int) []image.Rectangle {
 	return Grid(g.strip(), n, 1, buttonGap)
 }
 
-// Stepped are n buttons in the strip between the arrows to what stands before and after,
-// the last one wide enough for what comes of asking for an article.
+// Stepped are n buttons in the strip between the arrows to what stands before and after. In portrait
+// the last is as wide as what comes of asking for an article and the others share the rest, unless the
+// app has them equal and that leaves it room enough.
 func (g Geometry) Stepped(n int) (earlier, later image.Rectangle, strip []image.Rectangle) {
 	earlier, later = Ends(g.strip(), arrowAcross)
 	between := image.Rect(earlier.Max.X+buttonGap, earlier.Min.Y, later.Min.X-buttonGap, earlier.Max.Y)
-	if g.Wide() || n == 1 {
-		return earlier, later, Grid(between, n, 1, buttonGap)
+	equal := Grid(between, n, 1, buttonGap)
+	if g.Wide() || n == 1 || g.EvenButtons && equal[n-1].Dx() >= saysAcross {
+		return earlier, later, equal
 	}
 	says := between
 	says.Min.X = says.Max.X - saysAcross
