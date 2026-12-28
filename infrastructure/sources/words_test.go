@@ -96,7 +96,7 @@ func TestAPhraseIsHeldToItsDocument(t *testing.T) {
 // A page whose marks are not all closed is read as a browser would read it.
 func TestALoosePageIsRead(t *testing.T) {
 	t.Parallel()
-	plain, err := Plain([]byte("<!DOCTYPE html><html><script async>if (1 < 2) {}</script><p class=a b>It loses a second &amp; gains none.</h2><br><p>So it is within 10<sup>-15</sup><script>{\"a\": \"By Fran\\u00e7ois.\"}</script>"))
+	plain, err := Plain([]byte("<!DOCTYPE html><html><script async>if (1 < 2) {}</script><p class=a b>It loses <span class=\"pageno\" id=\"Page_540\">540</span>a <span id=\"p\" class='pagenum'><a id=p5>541</a></span>second &amp; gains none.</h2><br><p>So it is within 10<sup>-15</sup><script>{\"a\": \"By Fran\\u00e7ois.\"}</script>"))
 	if err != nil || !Stands(plain, "It loses a second & gains none.") || !Stands(plain, "So it is within 10⁻¹⁵") || !Stands(plain, "By François.") || Stands(plain, "It loses a minute") {
 		t.Errorf("read as %q, %v", plain, err)
 	}
@@ -127,6 +127,20 @@ func TestWhatIsFetched(t *testing.T) {
 	for _, link := range []string{srv.URL + "/none", srv.URL + "/long", "http://127.0.0.1:0/", ":"} {
 		if _, err := from.Bytes(context.Background(), link); err == nil {
 			t.Errorf("%s is no fault", link)
+		}
+	}
+}
+
+// A book typed out for the web has signs of its own: underscores round what was in italics, letters in
+// brackets that lead to the transcriber's notes. A letter that a quotation changed stays.
+func TestTheSignsOfATranscriber(t *testing.T) {
+	plain, err := Plain([]byte("<p>Stir in the _raw_ peanuts and the[G] long red pepper. \"[T]he pan\" is hot.</p>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for phrase, stands := range map[string]bool{"Stir in the raw peanuts and the long red pepper.": true, "[T]he pan": true, "The pan": false, "Stir in the peanuts": false} {
+		if Stands(plain, phrase) != stands {
+			t.Errorf("%q stands: %v", phrase, !stands)
 		}
 	}
 }

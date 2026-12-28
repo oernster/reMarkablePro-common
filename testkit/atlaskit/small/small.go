@@ -60,9 +60,14 @@ func Open(marks ...Page) *Desk {
 
 // Reopen is the desk over what another kept.
 func Reopen(kept *testkit.Kept[atlas.State[Page]], books *testkit.Notebooks[string]) *Desk {
+	return Named(kept, books, nil)
+}
+
+// Named is Reopen for a desk whose subjects are called something else.
+func Named(kept *testkit.Kept[atlas.State[Page]], books *testkit.Notebooks[string], called func(Subject) string) *Desk {
 	d := &Desk{Kept: kept, Books: books, Log: &testkit.Log{}}
 	d.Desk = atlas.Open(atlas.Seam[Subject, Page]{
-		Page: &d.Now, Subjects: []Subject{Planets, Tides}, Topic: d.topic, NotFor: "Not for sailing.",
+		Page: &d.Now, Subjects: []Subject{Planets, Tides}, Topic: d.topic, NotFor: "Not for sailing.", Called: called,
 		On: func(p Page) atlas.Topic[Page] { return (&Desk{Now: p}).topic(p.Subject) },
 	}, kept, books, d.Log)
 	return d

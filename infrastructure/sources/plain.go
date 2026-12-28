@@ -29,15 +29,24 @@ var (
 	raised  = regexp.MustCompile(`<sup>[\s,\x{2013}-]*(?:` + gone + `[\s,\x{2013}-]*)+</sup>`)
 )
 
+// folio is the number of a printed page, which a book on the web has in the middle of its sentences.
+var folio = regexp.MustCompile(`<span[^>]*class=["']page(?:no|num)["'][^>]*>(?:[^<]|</?a\b[^>]*>)*</span>`)
+
+// noted is a letter in brackets that leads to a transcriber's note, close behind a word. One before a word,
+// as in "[T]he", is a letter of the quotation and stays.
+var noted = regexp.MustCompile(`([\pL\pP])\[[A-Z]\](\s|$)`)
+
 // gone stands for a mark until what raises it is taken out as well.
 const gone = "<gone/>"
 
 // Plain is the words of an XML or HTML document with no space between them, since where a
-// line or a cell ends says nothing of its words. The numbers of references are left out.
+// line or a cell ends says nothing of its words. The numbers of references and of
+// a book's pages are left out.
 func Plain(body []byte) (string, error) {
 	if bytes.HasPrefix(body, []byte(pdf)) {
 		return "", ErrNoWords
 	}
+	body = folio.ReplaceAll(body, nil)
 	body = raised.ReplaceAll(pointed.ReplaceAll(body, []byte(gone)), nil)
 	words, err := marked(body)
 	if err != nil {
@@ -46,7 +55,7 @@ func Plain(body []byte) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("%w: %v", ErrNoWords, err)
 	}
-	if words = tight(words); words == "" {
+	if words = tight(noted.ReplaceAllString(words, "$1$2")); words == "" {
 		return "", ErrNoWords
 	}
 	return words, nil
@@ -107,11 +116,14 @@ var reference = regexp.MustCompile(`\[[\d,\x{2013}-]*\]|\([,\x{2013}-]*\)`)
 // minus is the sign of a number below 0.
 const minus = '\u2212'
 
-// tight is words with no space nor a sign that is never seen; a raised or lowered digit is a
+// slanted is the sign that a text without type puts round what was in italics.
+const slanted = '_'
+
+// tight is words with no space, no sign of italics nor a sign that is never seen; a raised or lowered digit is a
 // plain one, as a file writes it that says so by its markup.
 func tight(words string) string {
 	return reference.ReplaceAllString(strings.Map(func(r rune) rune {
-		if unicode.IsSpace(r) || unicode.Is(unicode.Cf, r) {
+		if unicode.IsSpace(r) || unicode.Is(unicode.Cf, r) || r == slanted {
 			return -1
 		}
 		if r == minus { // which many a page writes as a hyphen

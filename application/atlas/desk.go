@@ -39,6 +39,8 @@ type Seam[S Subject, P Page[S, P]] struct {
 	// page. On is that of a page's own subject as if the page were showing.
 	Topic func(S) Topic[P]
 	On    func(P) Topic[P]
+	// Called is a subject's name, for an app whose subjects do not say it themselves; nil for the others.
+	Called func(S) string
 	// NotFor is what each subject's part of About these figures ends with.
 	NotFor string
 }
@@ -176,9 +178,17 @@ func (d *Desk[S, P]) Head() Head {
 // page, which is not one to keep.
 func (d *Desk[S, P]) Bookmarks() (rows []Listed, keeps bool) {
 	for i, m := range d.marks {
-		rows = append(rows, Listed{At: i, Name: d.seam.On(m).Called(), Under: m.Of().String(), Removable: true})
+		rows = append(rows, Listed{At: i, Name: d.seam.On(m).Called(), Under: d.named(m.Of()), Removable: true})
 	}
 	return rows, d.topic() != nil
+}
+
+// named is what a subject is called.
+func (d *Desk[S, P]) named(s S) string {
+	if d.seam.Called != nil {
+		return d.seam.Called(s)
+	}
+	return s.String()
 }
 
 // Keep bookmarks the page showing and says what came of it.

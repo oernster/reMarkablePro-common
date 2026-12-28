@@ -54,6 +54,15 @@ domain/ink                handwriting: nine pens and how wide each draws; stroke
 domain/solid              where the atoms of a crystal or a molecule are: a Cell of any shape with its volume, density,
                           system and neighbours (Around); a named Structure; the Model of balls, edges and joins
                           that either is drawn as; Agrees, a density held to its published range
+domain/told               what is told of a thing beside its words: an Aside, a Fact, a Figure, a Ref to another thing
+domain/gallery            the photographs built in, by their IDs
+domain/harvests           what a country grew year by year with the flag of each figure
+domain/molecules          a molecule's atoms and bonds as they lie on a page
+domain/almanac            everything an app tells of a subject: Things, Moments, People, Recipes, Patents, Warnings and
+                          Foods, each found by a Ref, with what is wrong among them (Faults)
+domain/kitchen            a recipe's amounts made more or less in the units they are printed in (Made, Scaled), what a
+                          mix holds (Mix), a temperature on three scales
+domain/dials              what the reader of a laboratory sets: a Dial with its limits and steps, a Rack of them, a Set
 application/logging       the Logger port
 application/credits       who made what an atlas shows, in words: the line under a page (Line), a source under its words
                           (Source), a picture's (Picture), those of About these figures (Sources), what several
@@ -68,6 +77,10 @@ application/atlas         what an atlas's desk does whatever it is of: the page 
                           where the things of a collection were made (MadeOn, MadePage)
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
                           each, undo, selection, saving beside the writing
+application/leaves        an app of pages that are described, not drawn: a Book answers a Leaf for each Link; its blocks,
+                          marks and charts; the desk over them (Open), with the dials as they were left
+application/compendium    the pages of an almanac as leaves: one of a thing, lists, the line of time with its moments,
+                          people and patents, a recipe, the experiments of a kitchen (Laboratory)
 application/journal       dated entries of an app's own kind (Entry), the latest first: kept, changed, removed with their
                           notebooks, copied as a table; the words that say what came of it
 application/stamp         how dates and times are written; the update line, Updated
@@ -100,6 +113,7 @@ infrastructure/sources    holds what is built into an atlas to its sources: arti
                           parts and the clients of such a command (Run, Clients), the whole of one over a folder of
                           answers (Holding, Command) and its tables of credits (Credited); never in an app
 infrastructure/photographs  the two files of each built-in photograph, by its key (Name, Read)
+infrastructure/compendium an almanac read from its files (Read, File) and held to its sources (Quoted: Told, Credits, Parts)
 infrastructure/clock      the tablet's day (Today)
 infrastructure/rings      a map's rings in a file of built-in data (Pack, Unpack); for the commands that make one, the
                           lands of a published GeoJSON file put on the grid, each different ring once (Table,
@@ -179,6 +193,8 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           (Encircled), a part of it framed (Part) and the key to its colours (TintKey); every
                           country numbered, the number beside it where there is no room on it (NumberEvery);
                           the page of where a collection's things were made (Made)
+ui/leaf                   leaves measured and drawn on an atlas's frame (Painter, Shown); what a tap on one does; the
+                          loop of an app of leaves (Run)
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by; the same as lines (Lines)
@@ -201,6 +217,9 @@ testkit/atlaskit          an atlas under test: its frames say what was drawn (Sa
                           words and photographs built in (Faults, Unfit, Untidy); the dates of a timeline that stay
                           (DatesStay); small is an atlas made up for the tests here
 testkit/sourcekit         a folder of kept answers for testing the command that makes an app's data
+testkit/leafkit           walks every tap of an app of leaves, drawn in both layouts (Crawl) or not drawn at all
+                          (Walk); what a page says in words (Says); sample and larder are two such
+                          apps made up for the tests here
 cmd/packcountries         makes the map of the countries from its published source
 tests/structural          runs the guards over this tree
 ```
@@ -298,7 +317,20 @@ longer have what it was of.
 journal whose entries are pages of an atlas can take one out: its app hands `journal.Open` a
 `Notebooks` that turns an entry's number into its key.
 
-### 2.7 A map
+### 2.7 An app of leaves
+
+InkCacao and InkFudge draw no page of their own. Each gives a `leaves.Book`: its subjects, its
+dials and a `Leaf` for each `Link`. A leaf is its title, whose its words are and its blocks: in
+columns for landscape, one under another for portrait. `ui/leaf` measures the blocks, shares the
+room between them and draws them. What does not fit, a letter the fonts lack and a word cut
+short are all told in `Drawn.Cut`, which `leafkit.Crawl` holds to nothing on every page that a
+tap can reach.
+
+Most of what such an app holds is an `almanac.Almanac`: things with words, moments, people,
+recipes. `application/compendium` makes the pages of those; the app adds the pages that are its
+own.
+
+### 2.8 A map
 
 An app gives a `geography.Extent` (the edges of its map, how it is squeezed, how far it
 zooms) and its `Rings`. `Extent.On` makes a `Frame` of a view. `plot.Trace` turns the rings
@@ -331,6 +363,7 @@ app can list it in words.
 | Maps | `domain/geography`, `infrastructure/rings` and `ui/plot`, moved here from InkEpoch | a copy in the next app with a map | both fill the same kind of shapes; the edges and the zoom are the app's to give |
 | The countries | one file built into this module, moved here from InkFromage | a copy in each app | two apps show the same countries; a border put right is right in both |
 | Crimea | drawn as part of Ukraine | the source, which draws who holds a border | the United Nations has it so; every app that shows the map says it in its sources |
+| Pages described as data | `application/leaves` with one painter, `ui/leaf` | a layout, a painter and a desk method for each page, as the earlier atlases have | two apps of about fifty kinds of page each came at once; a page that is data is laid out, drawn and tested in one place |
 | Journals | a generic store over the app's own entry type | one entry type for every app; a copy | what an app writes of a thing is its own; WildFolio's file stays as it is on readers' tablets |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 

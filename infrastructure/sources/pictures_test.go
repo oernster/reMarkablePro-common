@@ -86,13 +86,15 @@ func TestAPhotographIsMadeOfItsCopy(t *testing.T) {
 		t.Errorf("a part that is not there answers %v", err)
 	}
 	for name, plant := range map[string]func(*cited.Picture){
-		"another sum":            func(p *cited.Picture) { p.Sum = pinned.Sum([]byte("another")) },
-		"no sum":                 func(p *cited.Picture) { p.Sum = "" },
-		"no free licence":        func(p *cited.Picture) { p.Licence = "CC BY-NC 4.0" },
-		"another's licence page": func(p *cited.Picture) { p.LicenceAddress = "https://creativecommons.org/licenses/by-sa/4.0/" },
-		"no maker":               func(p *cited.Picture) { p.Maker = "" },
-		"no copy":                func(p *cited.Picture) { p.Copy = "https://example.com/none" },
-		"no picture":             func(p *cited.Picture) { p.Copy, p.Sum = "https://example.com/words", pinned.Sum([]byte("words")) },
+		"another sum":               func(p *cited.Picture) { p.Sum = pinned.Sum([]byte("another")) },
+		"no sum":                    func(p *cited.Picture) { p.Sum = "" },
+		"no free licence":           func(p *cited.Picture) { p.Licence = "CC BY-NC 4.0" },
+		"another's licence page":    func(p *cited.Picture) { p.LicenceAddress = "https://creativecommons.org/licenses/by-sa/4.0/" },
+		"no maker":                  func(p *cited.Picture) { p.Maker = "" },
+		"a maker as Commons has it": func(p *cited.Picture) { p.Maker = "No machine-readable author provided. Ann assumed" },
+		"a maker by a page's name":  func(p *cited.Picture) { p.Maker = "User:Ann" },
+		"no copy":                   func(p *cited.Picture) { p.Copy = "https://example.com/none" },
+		"no picture":                func(p *cited.Picture) { p.Copy, p.Sum = "https://example.com/words", pinned.Sum([]byte("words")) },
 	} {
 		bad := good(link)
 		plant(&bad)

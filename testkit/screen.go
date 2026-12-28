@@ -9,8 +9,9 @@ import (
 	"remarkablepro-common/domain/surface"
 )
 
-// WaitLimit is how long a test waits for the app before failing.
-const WaitLimit = 5 * time.Second
+// WaitLimit is how long a test waits for the app before failing. It is reached by a failure alone, so it is
+// long enough for a machine that runs several gates at once.
+const WaitLimit = 30 * time.Second
 
 // shownQueue is how many frames may be shown ahead of the test reading them.
 const shownQueue = 64

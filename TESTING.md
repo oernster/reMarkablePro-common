@@ -57,6 +57,12 @@ listed is dropped. `domain/article` checks that the first aside in an
 opening and letters the font lacks are left out and that the main picture is
 not shown twice; `domain/surface` that a drag is as long as its straight line.
 
+`domain/kitchen`: an amount made more or less in the words of real recipes; a mix whose missing
+figure is not known, never none. `domain/almanac`: each kind of fault among things that name one
+another. `application/leaves`, `application/compendium` and `ui/leaf` are tested on two small apps
+made up for them, `sample` and `larder`: every tap in both layouts, a golden image of each kind of
+page and one page with too much on it, which must say so.
+
 `domain/ink`: how wide each pen draws; a rubber splitting a line in two; what is inside a
 loop; moving, resizing, mirroring and turning; which strokes become a shape and which stay
 as written; layers and pages.

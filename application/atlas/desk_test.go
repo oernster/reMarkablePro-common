@@ -171,3 +171,13 @@ func TestWords(t *testing.T) {
 	same(t, "a row", Plain("Hardness", "7"), Row{Label: "Hardness", Value: "7", Short: "7"})
 	same(t, "a count", Count(12345), "12,345")
 }
+
+// A bookmark stands under what its subject is called, where that is not what the subject says itself.
+func TestWhatASubjectIsCalled(t *testing.T) {
+	t.Parallel()
+	kept := &testkit.Kept[State[small.Page]]{State: State[small.Page]{Bookmarks: []small.Page{{Subject: small.Tides}}}}
+	d := small.Named(kept, &testkit.Notebooks[string]{}, func(small.Subject) string { return "The sea" })
+	if rows, _ := d.Bookmarks(); len(rows) != 1 || rows[0].Under != "The sea" {
+		t.Errorf("the bookmarks are %+v", rows)
+	}
+}

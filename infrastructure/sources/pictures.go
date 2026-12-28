@@ -8,6 +8,7 @@ import (
 	"image/draw"
 	"os"
 	"path/filepath"
+	"regexp"
 
 	"remarkablepro-common/domain/article"
 	"remarkablepro-common/domain/cited"
@@ -25,6 +26,9 @@ var (
 
 // pictureQuality is how closely the JPEGs keep to the originals, of 100.
 const pictureQuality = 85
+
+// aside is what Commons writes round a maker's name: a credit that holds it was copied, not read.
+var aside = regexp.MustCompile(`^(User|File):|No machine-readable|Unknown author|original uploader|[Pp]lease credit|assumed$`)
 
 // Bytes fetches what an address answers.
 type Bytes interface {
@@ -48,10 +52,13 @@ type Shot struct {
 }
 
 // Photograph makes the two pictures built in of the copy that p names. One smaller
-// than its room is not enlarged; one that can be seen through stands on white.
+// than its room is not enlarged; one that can be seen through stands on white. Its maker is a plain name.
 func Photograph(ctx context.Context, from Bytes, may picture.Limits, within func(image.Image, image.Point) image.Image, p Shot) (whole, small []byte, err error) {
 	if at, free := freepicture.Licence(p.Licence); !free || at != p.LicenceAddress {
 		return nil, nil, fmt.Errorf("%w: %s is under %q at %q", ErrSource, p.File, p.Licence, p.LicenceAddress)
+	}
+	if aside.MatchString(p.Maker) {
+		return nil, nil, fmt.Errorf("%w: %s has no plain name for its maker: %q", ErrSource, p.File, p.Maker)
 	}
 	body, err := from.Bytes(ctx, p.Copy)
 	if err != nil {
