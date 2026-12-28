@@ -49,6 +49,18 @@ func TestNumbersOnAMap(t *testing.T) {
 		if left := s.MapNumbers(r, of, lands, 1); len(left) != 0 {
 			f.Errorf("%q have no number, however narrow", left)
 		}
+		tight := of
+		tight.Counts = map[string]int{"TALL": 1, "THIN": 7, "SPECK": 1234567}
+		if left := s.MapNumbers(r, tight, lands, 1); !slices.Equal(left, []string{"SPECK"}) {
+			f.Errorf("%q have no room on their country", left)
+		}
+		if left := s.NumberEvery(r, tight, lands); len(left) != 0 {
+			f.Errorf("%q have no number near them", left)
+		}
+		tight.Counts = map[string]int{"SPECK": 1}
+		if left := s.NumberEvery(r, tight, nil); len(left) != 0 {
+			f.Errorf("%q are out of view", left)
+		}
 		white := func(x, y int) bool { return s.Img.RGBAAt(r.Min.X+x, r.Min.Y+y) == theme.White }
 		beside := image.Pt(100-atlas.NearBorder, 150) // left of the tall one's border
 		if !white(beside.X, beside.Y) {

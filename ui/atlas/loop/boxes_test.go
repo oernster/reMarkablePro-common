@@ -38,6 +38,11 @@ type jotters struct {
 	saves  int
 	refuse bool // saving fails, which the page says
 	failed bool
+
+	measures bool // it is told of each stroke
+	refusing bool // the pen may not write
+	reads    bool
+	wrote    []surface.Nib
 }
 
 func (p *jotters) Page(l surface.Layout, says string) atlas.Drawn {
@@ -48,6 +53,9 @@ func (p *jotters) Page(l surface.Layout, says string) atlas.Drawn {
 func (p *jotters) Boxes(surface.Layout) writing.Boxed {
 	if p.desk.Page().Planet == 0 {
 		return nil
+	}
+	if p.measures {
+		return traced{jotted{p}}
 	}
 	return jotted{p}
 }
@@ -68,7 +76,7 @@ func (j jotted) Keep() (says bool) {
 }
 
 // waits are those a box makes, each over when the test says so.
-type waits struct{ still, save, settle chan time.Time }
+type waits struct{ still, save, settle, quiet chan time.Time }
 
 func (w waits) after(d time.Duration) <-chan time.Time {
 	switch d {
@@ -78,6 +86,8 @@ func (w waits) after(d time.Duration) <-chan time.Time {
 		return w.save
 	case writing.SettleFor:
 		return w.settle
+	case writing.QuietFor:
+		return w.quiet
 	}
 	return time.After(d)
 }
@@ -93,7 +103,7 @@ func ends(t *testing.T, wait chan<- time.Time) {
 }
 
 // jotting is the small atlas on the page of Venus, whose first box has words typed in it.
-func jotting(t *testing.T, refuse bool) (rig, *jotters, waits, context.CancelFunc) {
+func jotting(t *testing.T, refuse bool, set ...func(*jotters)) (rig, *jotters, waits, context.CancelFunc) {
 	t.Helper()
 	r := atlaskit.NewRig(t)
 	of := func(l surface.Layout) painter {
@@ -106,7 +116,10 @@ func jotting(t *testing.T, refuse bool) (rig, *jotters, waits, context.CancelFun
 	desk.Move(2)
 	at := &jotters{pages: &pages{desk: desk, painters: painters, fonts: r.Fonts}, kit: desk.Kit(), refuse: refuse}
 	at.words[0].Typed = "typed"
-	w := waits{make(chan time.Time), make(chan time.Time), make(chan time.Time)}
+	for _, f := range set {
+		f(at)
+	}
+	w := waits{make(chan time.Time), make(chan time.Time), make(chan time.Time), make(chan time.Time)}
 	tablet := r.Tablet()
 	tablet.After = w.after
 	l := loop.New(tablet, loop.Atlas{Fault: fault, Desk: desk, Pages: at, Painter: func(l surface.Layout) loop.Painter { return painters.For(l) }})

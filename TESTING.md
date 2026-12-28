@@ -137,7 +137,8 @@ sleep, even while another screen takes no answers.
 `application/atlas` runs a desk over a made-up atlas: what each control does, bookmarks kept,
 mended, refused and dropped, notes listed the latest first and found again by what they are
 about, a notebook removed though it was read before, a search by every word, a store or a
-notebook that fails; which country a tap on a map opens. A test holds the methods of a
+notebook that fails; which country a tap on a map opens; the things of a collection
+counted under their countries, the rest listed as on no map. A test holds the methods of a
 topic apart from those of the desk, since an app embeds both.
 
 `ui/atlas` draws each shared frame in both layouts: nothing cut, no two places over each
@@ -238,7 +239,8 @@ absurd amount of shared memory is refused. A lift is paired with its own
 touch, so a finger and a pen never make one drag between them. A part of a frame
 packs to the same bytes as the whole does there, for each rotation; fingers tapping
 together are counted and a palm beside the pen is not. `infrastructure/marker` reads
-pressure, tilt and the eraser end from the device's own events.
+pressure, tilt and the eraser end from the device's own events; followed, it gives each
+reading once with its time and none after.
 
 ### The shared screens fit and answer
 

@@ -52,17 +52,30 @@ const size = 4.6
 // Says writes words from (x, y) on the page with the tools in hand. It panics at a
 // letter the hand does not have, so that no picture is short of one.
 func Says(n *notebook.Notebook, words string, x, y float64) {
+	lines, _ := Lines(words)
+	for _, l := range lines {
+		Pass(n, l, func(p [2]float64) ink.Point { return ink.Point{X: x + p[0]*size, Y: y + p[1]*size} })
+	}
+}
+
+// Lines are the strokes words are written with, ten units to a small letter with y down from the
+// line, with how wide they are. It panics as Says does.
+func Lines(words string) (lines [][][2]float64, wide float64) {
 	for _, r := range words {
 		l, ok := letters[r]
 		if !ok {
 			panic(fmt.Sprintf("the hand has no letter %q", r))
 		}
 		for _, stroke := range l.strokes {
-			at := func(p [2]float64) ink.Point { return ink.Point{X: x + p[0]*size, Y: y + p[1]*size} }
-			Pass(n, smooth(stroke), at)
+			var line [][2]float64
+			for _, p := range smooth(stroke) {
+				line = append(line, [2]float64{wide + p[0], p[1]})
+			}
+			lines = append(lines, line)
 		}
-		x += l.wide * size
+		wide += l.wide
 	}
+	return lines, wide
 }
 
 // Pass draws a stroke, pressed less as it starts and ends.

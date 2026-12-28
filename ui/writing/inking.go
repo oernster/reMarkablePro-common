@@ -33,6 +33,9 @@ const (
 	StillFor = time.Second / 2
 	// SaveAfter is from the first change to its being saved.
 	SaveAfter = 3 * time.Second
+	// QuietFor is how long the pen is away before a page that measures what is written says so:
+	// longer than between two words, since the page is then drawn again.
+	QuietFor = 2 * time.Second
 	// SettleFor is how long the screen is left to finish what was taken off it:
 	// the pen moves 300 times a second and asked for as often, bits of ink stayed
 	// (seen on the tablet).

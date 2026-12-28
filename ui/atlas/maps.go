@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"image"
 	"image/color"
+	"math"
 	"slices"
 	"strconv"
 
@@ -77,18 +78,70 @@ const LeastNumbered = 36
 // and there is room for it clear of the others and of what is taken. It answers the codes of
 // the countries in view that have none written.
 func (s *Sheet) MapNumbers(r image.Rectangle, of atlas.MapChart, lands []DrawnLand, least int, taken ...image.Rectangle) (left []string) {
+	_, left = s.numbersOn(r, of, lands, least, taken)
+	return left
+}
+
+// numbersOn is that with what the numbers take of the map.
+func (s *Sheet) numbersOn(r image.Rectangle, of atlas.MapChart, lands []DrawnLand, least int, taken []image.Rectangle) (n *plot.Names, left []string) {
 	const px, inside = KeyPx, 6
 	lands = slices.DeleteFunc(slices.Clone(lands), func(l DrawnLand) bool { return of.Counts[l.Code] == 0 })
 	slices.SortStableFunc(lands, func(a, b DrawnLand) int { return cmp.Compare(of.Counts[b.Code], of.Counts[a.Code]) })
-	n := plot.Names{Canvas: s.Canvas, Room: r.Inset(inside), Sizes: []int{px}, Taken: taken}
+	n = &plot.Names{Canvas: s.Canvas, Room: r.Inset(inside), Sizes: []int{px}, Taken: taken}
 	at := make([]plot.Run, len(lands))
 	canvas.Together(len(lands), func(i int) { at[i] = lands[i].shape.Middle(r.Inset(inside)) })
 	for i, l := range lands {
-		if !numbered(&n, l.shape, at[i], strconv.Itoa(of.Counts[l.Code]), least) {
+		if !numbered(n, l.shape, at[i], strconv.Itoa(of.Counts[l.Code]), least) {
 			left = append(left, l.Code)
 		}
 	}
+	return n, left
+}
+
+// NumberEvery writes each number as MapNumbers does; one with no room on its country stands near
+// it, a line leading there. It answers the codes of those with none even so.
+func (s *Sheet) NumberEvery(r image.Rectangle, of atlas.MapChart, lands []DrawnLand) (left []string) {
+	const however = 1 // narrow
+	n, beside := s.numbersOn(r, of, lands, however, nil)
+	for _, code := range beside {
+		i := slices.IndexFunc(lands, func(l DrawnLand) bool { return l.Code == code })
+		if !s.numberBeside(n, lands[i].shape.Middle(r), strconv.Itoa(of.Counts[code])) {
+			left = append(left, code)
+		}
+	}
 	return left
+}
+
+// slants are the ways a number may stand from its country: never level with it, where the line
+// would read as a minus.
+var slants = []float64{math.Pi / 4, 3 * math.Pi / 4, -math.Pi / 4, -3 * math.Pi / 4, math.Pi / 2, -math.Pi / 2}
+
+// numberBeside writes a number as near the middle of its country as there is room; it answers
+// whether there was any.
+func (s *Sheet) numberBeside(n *plot.Names, at plot.Run, number string) bool {
+	const (
+		nearest, furthest, step = 40, 160, 8
+		line                    = 4
+		clear                   = 14  // of the number, where its line ends
+		ample                   = 200 // the room it has across
+	)
+	if at.Width() == 0 {
+		return false
+	}
+	x, y, before := (at.From+at.To)/2, at.Y, len(n.Taken)
+	for far := nearest; far <= furthest; far += step {
+		for _, way := range slants {
+			dy, dx := math.Sincos(way)
+			to := image.Pt(x+int(dx*float64(far)), y+int(dy*float64(far)))
+			n.Write(number, plot.Run{From: to.X - ample/2, To: to.X + ample/2, Y: to.Y})
+			if len(n.Taken) > before {
+				short := float64(far - clear)
+				s.Line(float64(x), float64(y), float64(x)+dx*short, float64(y)+dy*short, line, theme.Black)
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // numbered writes a country's number on its middle; where another stands there, on the middle

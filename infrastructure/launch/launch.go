@@ -74,8 +74,15 @@ func window(size image.Point, log *runtime.Log) (*qtfb.Screen, error) {
 // Notebooks are the app's handwritten notes. An app that keeps them is written in, so the
 // pen's own device is connected here: how hard it is pressed and whether its rubber is down.
 func (s Session) Notebooks() notebooks.Folder {
-	s.Screen.Held(marker.Open(s.Log).Nib)
-	return notebooks.In(filepath.Join(s.Config, notesDir), s.Log)
+	of, _ := s.Written()
+	return of
+}
+
+// Written are the same with that device, for an app that measures what is written.
+func (s Session) Written() (notebooks.Folder, *marker.Marker) {
+	m := marker.Open(s.Log)
+	s.Screen.Held(m.Nib)
+	return notebooks.In(filepath.Join(s.Config, notesDir), s.Log), m
 }
 
 // End closes the window and the log.

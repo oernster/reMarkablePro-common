@@ -3,6 +3,7 @@
 package marker
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -21,7 +22,7 @@ const (
 	called   = "marker"
 	devices  = "/dev/input"
 	atOnce   = 64 // events read together
-	axisInfo = 6  // the numbers the kernel tells of an axis; the third is its largest
+	axisInfo = 6  // the numbers the kernel tells of an axis; the first is where it is, the third its largest
 	largest  = 2
 	intSize  = 4
 
@@ -41,14 +42,18 @@ func Open(log logging.Logger) *Marker {
 		log.Printf("the pen's device: %v; every line is drawn at one pressure", err)
 		return m
 	}
-	most, err := axis(f, absPressure)
-	lean, err2 := axis(f, absTiltX)
-	if err != nil || err2 != nil {
-		log.Printf("the pen's device: %v, %v; every line is drawn at one pressure", err, err2)
+	var axes [4]axis
+	for i, code := range []int{absPressure, absTiltX, absX, absY} {
+		var wrong error
+		axes[i], wrong = asked(f, code)
+		err = errors.Join(err, wrong)
+	}
+	if err != nil {
+		log.Printf("the pen's device: %v; every line is drawn at one pressure", err)
 		f.Close()
 		return m
 	}
-	m.ready(most, lean)
+	m.ready(axes[0].most, axes[1].most, axes[2], axes[3])
 	go func() {
 		defer func() {
 			if p := recover(); p != nil {
@@ -84,12 +89,12 @@ func find() (*os.File, error) {
 	return nil, ErrNone
 }
 
-// axis is the largest value the device gives on an axis.
-func axis(f *os.File, code int) (int32, error) {
+// asked is an axis as the device gives it now.
+func asked(f *os.File, code int) (axis, error) {
 	var info [axisInfo]int32
 	request := uintptr(readRequest | axisInfo*intSize<<sizeShift | inputGroup | (axisBase + code))
 	if _, _, e := unix.Syscall(unix.SYS_IOCTL, f.Fd(), request, uintptr(unsafe.Pointer(&info))); e != 0 {
-		return 0, fmt.Errorf("axis %#x: %w", code, e)
+		return axis{}, fmt.Errorf("axis %#x: %w", code, e)
 	}
-	return info[largest], nil
+	return axis{at: info[0], most: info[largest]}, nil
 }

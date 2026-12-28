@@ -28,6 +28,17 @@ type Boxed interface {
 // else to say.
 type Keeper interface{ Keep() (says bool) }
 
+// Traced is a Keeper that measures what is written. Reads says that a page of it shows with the
+// pen writing, else that it no longer does. Takes asks as the pen is put in a box whether it may
+// write there; Wrote says that a stroke in it is over, with the pen as it was put down. What the page
+// then says waits until the pen has been away for QuietFor.
+type Traced interface {
+	Keeper
+	Reads(on bool)
+	Takes(i int, nib surface.Nib) bool
+	Wrote(i int, nib surface.Nib)
+}
+
 // Boxes has the boxes of the page showing written in with the pen, beside an app's own run
 // loop: that waits on Settling and Saving too, hands over each movement of the pen and says
 // when it shows another page. Outside the boxes the pen taps.
@@ -48,7 +59,8 @@ type Boxes struct {
 
 	n        *notebook.Notebook // the box written in while the pen is in it
 	at       int
-	pressing bool // the pen is tapping
+	nib      surface.Nib // as it was put down there
+	pressing bool        // the pen is tapping
 }
 
 // NewBoxes writes on screen; after waits (time.After in production).
@@ -65,9 +77,18 @@ func (b *Boxes) Turn(to Boxed) {
 	b.colours()
 	b.wield(to != nil)
 	b.Inking, b.pressing = Inking{}, false
+	b.reads(false)
 	b.of, b.boxes, b.frame = to, nil, nil
+	b.reads(true)
 	if to != nil {
 		b.boxes = to.Boxes()
+	}
+}
+
+// reads says to a page that measures whether the pen writes on it.
+func (b *Boxes) reads(on bool) {
+	if of, traced := b.of.(Traced); traced {
+		of.Reads(on)
 	}
 }
 
@@ -85,7 +106,9 @@ func (b *Boxes) Aside(show func()) {
 	wields := b.wields
 	b.colours()
 	b.wield(false)
+	b.reads(false)
 	show()
+	b.reads(true)
 	b.wield(wields)
 }
 
@@ -155,10 +178,14 @@ func (b *Boxes) begin(p surface.Pen) {
 		if !p.At.In(box.Area) {
 			continue
 		}
+		if of, traced := b.of.(Traced); traced && !of.Takes(i, p.Nib) {
+			b.pressing = false
+			return
+		}
 		if b.Settle(); !b.quick {
 			b.refresh(true)
 		}
-		b.pressing, b.at = false, i
+		b.pressing, b.at, b.nib = false, i, p.Nib
 		if w := b.of.Words(i); !p.Nib.Rubber && w.Typed != "" {
 			b.of.Put(i, w.Typing(""))
 			b.Held = box.Shown(false)
@@ -180,6 +207,11 @@ func (b *Boxes) Lift() {
 func (b *Boxes) wrote() {
 	b.of.Put(b.at, b.of.Words(b.at).Written(b.n.Strokes()))
 	b.n = nil
+	if of, traced := b.of.(Traced); traced {
+		of.Wrote(b.at, b.nib)
+		b.Saving = b.after(QuietFor)
+		return
+	}
 	if _, keeps := b.of.(Keeper); keeps && b.Saving == nil {
 		b.Saving = b.after(SaveAfter)
 	}

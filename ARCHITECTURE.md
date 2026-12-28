@@ -60,7 +60,8 @@ application/atlas         what an atlas's desk does whatever it is of: the page 
                           says; what choices, rows side by side and a figure between arrows hold (Option, Compared, Stepper); Topic, a subject as an app hands it over; a map of the
                           countries with a number on each (MapChart) and the country a tap opens; what a list of a
                           museum's objects says (Exhibit), choices ordered under a Heading, what happened under its
-                          lines of time (Times), the pages one leads to (Ways), names cut to a length (Shortened), where a copy is (Copied)
+                          lines of time (Times), the pages one leads to (Ways), names cut to a length (Shortened), where a copy is (Copied);
+                          where the things of a collection were made (MadeOn, MadePage)
 application/notebook      pages written by hand as an app uses them: the tools in hand, what the pen does with
                           each, undo, selection, saving beside the writing
 application/journal       dated entries of an app's own kind (Entry), the latest first: kept, changed, removed with their
@@ -109,7 +110,7 @@ infrastructure/library    reading.Library: the kept articles, a file each, with 
 infrastructure/shelf      the four adapters above and below put together over one folder (Open)
 infrastructure/statefile  what an app remembers, one versioned JSON file; one that cannot be read is moved aside
 infrastructure/launch     an app's start under AppLoad: its folders, its log, its window (Start), its handwritten notes with
-                          the pen connected (Session.Notebooks)
+                          the pen connected (Session.Notebooks); the marker itself for an app that measures it (Session.Written)
 infrastructure/kept       pictures fetched once and kept in a folder as sent (Pictures); Prune removes those no
                           longer wanted
 infrastructure/atomic     a file written whole or not at all
@@ -124,7 +125,8 @@ infrastructure/table      a journal's copy, a CSV file, written whole and read b
 infrastructure/strokes    ink as the files that hold it have it; as lines a web page can draw (Lines)
 infrastructure/webcopy    what a reader recorded as one web page that needs nothing but itself, handwriting drawn (Copies);
                           its data read back (Read)
-infrastructure/marker     the pen's pressure, tilt and eraser end, read from its own device (Open, Nib)
+infrastructure/marker     the pen's pressure, tilt and eraser end, read from its own device (Open, Nib);
+                          every reading with its time while one is followed (Follow)
 infrastructure/awake      the tablet kept from sleeping while work is under way (Keeper.Hold), by a wake lock the
                           kernel ends after 30 s unless it is renewed; woken when a wait ends (Keeper.After)
 infrastructure/runtime    the clock, the capped log, KeepStderr
@@ -147,7 +149,8 @@ ui/plot                   many-sided shapes filled and outlined quickly, in band
 ui/album                  an app's built-in pictures at the sizes they are drawn, a page's scaled side by side
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/writing                a notebook on the screen: where a page and its tools sit (Geometry), how they are drawn
-                          (Painter) and the loop that writes on them (Pad); Inking, the pen's part of it alone
+                          (Painter) and the loop that writes on them (Pad); Inking, the pen's part of it alone;
+                          boxes on an app's page, one of which may measure the pen (Traced)
 ui/atlas                  what every atlas's screens share: where it sits (Geometry), what a tap asks for (Act, an app's
                           own from Own), the frames of the menu, lists, search, notes, articles and every figure of a
                           thing (Painter), the head, foot, words, rows, buttons and
@@ -162,10 +165,12 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           their photographs (Abreast), one asked for out of many (Picking), what happened under lines
                           of time (Times, Paced), an arrow along a line of points (Way), a numbered part (Numbered); a map of the
                           countries filled (Mapped), numbered (MapNumbers), one with a thick line round it
-                          (Encircled), a part of it framed (Part) and the key to its colours (TintKey)
+                          (Encircled), a part of it framed (Part) and the key to its colours (TintKey); every
+                          country numbered, the number beside it where there is no room on it (NumberEvery);
+                          the page of where a collection's things were made (Made)
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
-ui/scrawl                 sample words written by hand, for the pictures an app is shown by
+ui/scrawl                 sample words written by hand, for the pictures an app is shown by; the same as lines (Lines)
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/screens                the shared screens: geometry, painting, the loops
 ui/solids                 a solid.Model drawn inside a box from a corner, square on or along an edge (Look.Draw), in an
@@ -229,6 +234,10 @@ hand at rest or a lift AppLoad never told of does not stand in the way of a late
 AppLoad gives every movement the same pressure (measured), so `Held` takes a function
 that answers the marker's own. `marker.Marker` reads it beside the interface, which
 keeps the device open too. If it cannot be read, then `Nib` answers a plain one.
+
+An app that measures a line asks the marker to be followed: every reading then comes with the
+time the device gave it. A box of `ui/writing` that is `Traced` starts that as its page opens and
+ends it as the page is left, so nothing is read elsewhere.
 
 `ShowPart` packs and shows only part of a frame. `Quick(true)` asks for the ultra fast
 mode, in which ink keeps up with the pen. AppLoad stops reading for a second after a
