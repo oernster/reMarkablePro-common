@@ -37,6 +37,8 @@ scripts make the first time they run.
 - **Handwriting:** a notebook with nine pens, a rubber, selection, layers, undo and saving,
   for an app that is written in.
 - **Drawing:** a canvas on `golang.org/x/image` with DejaVu Sans and DejaVu Serif embedded.
+- **Places:** a postcode, a town or coordinates found by name, with the time zone and the
+  weather warnings that go with them, on a computer.
 - **Maps:** the countries of the world, filled by how many things each has and numbered.
 - **Shared screens:** the corner menu, the choice screens and the story pages,
   with the loops that run them and their geometry in both layouts.

@@ -22,6 +22,8 @@ Module path `remarkablepro-common`.
 
 ```
 domain/news               Feed (with its publisher), Same and its checks, Headline, NewestFirst(By), Told (no story twice), IsWebLink
+domain/place              where a dashboard is (Place), which warnings its country gets (ProviderFor), a UK
+                          place's Met Office region (MetOfficeRegion)
 domain/freshness          when data has grown stale: StaleAfterCycles, Stale
 domain/text               FitWords, WrapWords, BreakWords (a word wider than its line, split)
 domain/choice             things turned on and off, kept as the names off; the last one on stays (Usable, Toggle, On)
@@ -87,6 +89,8 @@ application/stamp         how dates and times are written; the update line, Upda
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/reading       articles fetched once, kept with their pictures (Stock) and worded with their credits
                           (Word, Entry); the ports and the network's pace
+application/lookup        a place from a postcode, a name or coordinates (Find): the places found (Candidates), then
+                          one with its time zone and warnings (Settle); the ports it asks
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment
 infrastructure/feeds      the RSS parser (Fetch; FetchChannel with the feed's title, each item's Media RSS
@@ -136,6 +140,13 @@ infrastructure/kept       pictures fetched once and kept in a folder as sent (Pi
                           longer wanted
 infrastructure/atomic     a file written whole or not at all
 infrastructure/jsonkey    top-level keys of a JSON settings file rewritten in one write, the rest kept (Set, SetAll)
+infrastructure/postcodesio  a UK postcode at postcodes.io, also the one nearest a point
+infrastructure/zippopotam  a postcode of any other country at Zippopotam.us
+infrastructure/geocoding  Open-Meteo's place search and the time zone at coordinates; its addresses
+infrastructure/placesearch  the lookup on its real services (Services); a line of typing searched (Search) and
+                          InkBoard's settings made for the place chosen (Settings); on a computer, never the tablet
+infrastructure/boardsettings  InkBoard's settings file for its other writers: the keys of a place (Keys), a whole new
+                          file with what it starts with (New)
 infrastructure/webjson    a web service asked for JSON: body capped, status checked, a 404 told apart (Get; GetWithin for
                           longer answers)
 infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; drags too for an app that asks; for

@@ -231,6 +231,15 @@ whole leaving no temporary file behind and fails beneath a file.
 without it; every template it knows is worked out, a box is opened with its fields under
 their names and a sentence that its article does not hold is reported.
 
+`domain/place` holds the Met Office regions to every measured region of postcodes.io and to all 32
+Scottish council areas. `application/lookup` runs InkBoard's worked examples against fakes answering
+what the services answered for the same public places, plus every refusal: several matches, a pick
+out of range, a name too long, a council area no table holds. `infrastructure/postcodesio`,
+`infrastructure/zippopotam` and `infrastructure/geocoding` parse answers with the shape measured from
+each live service, a 404 reading as no such place. `infrastructure/placesearch` reads each way a
+place is typed, tells places of one name apart and says why there is nothing.
+`infrastructure/boardsettings` states every key of a new file; InkBoard's own suite loads one.
+
 `infrastructure/webjson` decodes an answer and sends the header given; it
 tells a 404, another status and an answer that is not JSON apart, each
 naming the service, as is an address nothing answers.
