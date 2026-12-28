@@ -16,8 +16,8 @@ Someone building or changing one of those apps from source.
 
 ## Who it is not for
 
-Anyone looking for an app to install: this is a library with no app of its
-own. It is not published as a versioned Go module either; each app reaches it
+Anyone looking for an app to install: [InkFoundry](https://ernster.dev/InkFoundry/)
+does that, on Windows. This is a library with no app of its own. It is not published as a versioned Go module either; each app reaches it
 as a sibling clone through a `replace` directive, which the app's own
 scripts make the first time they run.
 

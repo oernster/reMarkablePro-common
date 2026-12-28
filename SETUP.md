@@ -1,6 +1,10 @@
 # Setting up a reMarkable Paper Pro for the apps
 
-This guide covers everything from a stock tablet to a running app. It gives the
+**On Windows you do not need this guide:** [InkFoundry](https://ernster.dev/InkFoundry/)
+prepares the tablet and installs the apps you tick. Read
+[Keep your documents](#before-you-start-keep-your-documents) first all the same.
+
+This guide does it by hand, from a stock tablet to a running app. It gives the
 commands for two of the apps, the colour dashboard
 ([InkBoard](https://github.com/oernster/InkBoard))
 and the newspaper ([Inkquirer](https://github.com/oernster/Inkquirer)); the
