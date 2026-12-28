@@ -60,9 +60,12 @@ ended "coverage floor ($floor%) on ${floored[*]}" cover "$cover"
 [ -z "$failed" ] || fail "${failed%; }"
 report=$(go tool cover -func="$profile")
 total=$(printf '%s\n' "$report" | awk '/^total:/ { sub(/%$/, "", $NF); print $NF }')
-if awk -v t="$total" -v f="$floor" 'BEGIN { exit !(t < f) }'; then
-    printf '%s\n' "$report" | grep -v '^total:' | grep -v '[[:space:]]100\.0%$' | sed 's/^/  /'
-    fail "coverage $total% is below $floor%"
+# A few statements untested in a large app still round to 100.0, so the record is asked for each that
+# never ran: its lines end in how many statements a part has and how often it ran.
+short=$(grep -E '[[:space:]][1-9][0-9]*[[:space:]]0$' "$profile" || true)
+if [ -n "$short" ] || awk -v t="$total" -v f="$floor" 'BEGIN { exit !(t < f) }'; then
+    printf '%s\n' "$short" | sed 's/^/  /'
+    fail "coverage is below $floor% ($total% in all)"
 fi
 echo "coverage $total%"
 echo 'PASS'

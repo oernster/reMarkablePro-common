@@ -28,8 +28,8 @@ order. Any failure fails the gate:
    client and `KeepStderr` are checked too.
 4. `staticcheck` (fetched through `go run` on first use).
 5. `go test ./...`: every suite.
-6. Coverage of `domain` and `application`, failing below the floor and naming
-   every function short of it.
+6. Coverage of `domain` and `application`, failing below the floor or where a
+   statement was run by no test, however few they are; it names each.
 
 Read the exit code, never the text: `$LASTEXITCODE` is 0 when every step
 passed.

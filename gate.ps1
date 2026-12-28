@@ -56,14 +56,16 @@ try {
     }
     if ($failed) { Fail ($failed -join '; ') }
     $report = go tool cover -func="$profile"
+    # A few statements untested in a large app still round to 100.0, so the record is asked for each that
+    # never ran: its lines end in how many statements a part has and how often it ran.
+    $short = Get-Content "$profile" | Where-Object { $_ -match '\s[1-9]\d*\s0$' }
 } finally {
     Remove-Item -Recurse -Force $kept
 }
-$short = $report | Where-Object { $_ -notmatch '^total:' -and $_ -notmatch '\s100\.0%$' }
 $total = [double](($report | Where-Object { $_ -match '^total:' }) -replace '.*\s([\d.]+)%$', '$1')
-if ($total -lt $floor) {
+if ($total -lt $floor -or $short) {
     $short | ForEach-Object { Write-Host "  $_" }
-    Fail "coverage $total% is below $floor%"
+    Fail "coverage is below $floor% ($total% in all)"
 }
 Write-Host "coverage $total%"
 Write-Host 'PASS'
