@@ -9,7 +9,6 @@ import (
 	"strconv"
 
 	"remarkablepro-common/application/atlas"
-	"remarkablepro-common/domain/countries"
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/plot"
 	"remarkablepro-common/ui/screens"
@@ -25,49 +24,18 @@ const (
 )
 
 // DrawnLand is a land in view.
-type DrawnLand struct {
-	*countries.Land
-	shape plot.Shape
-}
+type DrawnLand = plot.DrawnLand
 
 // Mapped draws a map in r, each land filled as fill says; it answers those in view.
 func (s *Sheet) Mapped(r image.Rectangle, of atlas.MapChart, border float32, fill func(code string) color.RGBA) []DrawnLand {
-	view := of.Box()
-	var lands []DrawnLand
-	for i := range of.Lands {
-		if l := &of.Lands[i]; view.Meets(l.Box) {
-			lands = append(lands, DrawnLand{Land: l})
-		}
-	}
-	canvas.Together(len(lands), func(i int) { lands[i].shape = plot.Trace(of.Rings, lands[i].Rings, of.Frame, r.Min) })
-	bands := plot.Bands(s.Img, r)
-	canvas.Together(len(bands), func(i int) {
-		b := bands[i]
-		for _, l := range lands {
-			b.Fill(l.shape, fill(l.Code), image.Rectangle{})
-			b.Outline(l.shape, border)
-		}
-		b.Paint(theme.Black)
-	})
+	lands := plot.Countries(s.Canvas, r, of.Frame, of.Outlines, border, fill)
 	s.Outline(r, MapEdge, theme.Black)
 	return lands
 }
 
 // Encircled draws the border of the largest piece of a land as a thick line.
 func (s *Sheet) Encircled(r image.Rectangle, of DrawnLand) {
-	const thick = 10
-	var main plot.Line
-	most := 0
-	for _, l := range of.shape {
-		if b := l.Box(); b.Dx()*b.Dy() > most {
-			main, most = l, b.Dx()*b.Dy()
-		}
-	}
-	bands := plot.Bands(s.Img, r)
-	canvas.Together(len(bands), func(i int) {
-		bands[i].Outline(plot.Shape{main}, thick)
-		bands[i].Paint(theme.Black)
-	})
+	plot.Encircle(s.Canvas, r, of)
 	s.Outline(r, MapEdge, theme.Black)
 }
 
@@ -89,9 +57,9 @@ func (s *Sheet) numbersOn(r image.Rectangle, of atlas.MapChart, lands []DrawnLan
 	slices.SortStableFunc(lands, func(a, b DrawnLand) int { return cmp.Compare(of.Counts[b.Code], of.Counts[a.Code]) })
 	n = &plot.Names{Canvas: s.Canvas, Room: r.Inset(inside), Sizes: []int{px}, Taken: taken}
 	at := make([]plot.Run, len(lands))
-	canvas.Together(len(lands), func(i int) { at[i] = lands[i].shape.Middle(r.Inset(inside)) })
+	canvas.Together(len(lands), func(i int) { at[i] = lands[i].Shape.Middle(r.Inset(inside)) })
 	for i, l := range lands {
-		if !numbered(n, l.shape, at[i], strconv.Itoa(of.Counts[l.Code]), least) {
+		if !numbered(n, l.Shape, at[i], strconv.Itoa(of.Counts[l.Code]), least) {
 			left = append(left, l.Code)
 		}
 	}
@@ -105,7 +73,7 @@ func (s *Sheet) NumberEvery(r image.Rectangle, of atlas.MapChart, lands []DrawnL
 	n, beside := s.numbersOn(r, of, lands, however, nil)
 	for _, code := range beside {
 		i := slices.IndexFunc(lands, func(l DrawnLand) bool { return l.Code == code })
-		if !s.numberBeside(n, lands[i].shape.Middle(r), strconv.Itoa(of.Counts[code])) {
+		if !s.numberBeside(n, lands[i].Shape.Middle(r), strconv.Itoa(of.Counts[code])) {
 			left = append(left, code)
 		}
 	}

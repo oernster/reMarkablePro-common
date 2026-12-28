@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 
+	"remarkablepro-common/domain/dates"
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 	"remarkablepro-common/ui/theme"
@@ -18,6 +19,23 @@ const (
 	severalRound = 17
 	dotEdge      = 4
 )
+
+// Dotted marks some years on a line of time at the height y, each with a dot; those whose dots would
+// lie on one another have one along them all with their number.
+func (s *Sheet) Dotted(d Dated, p dates.Pace, years []int, y int) {
+	across := make([]float64, len(years))
+	for i, year := range years {
+		across[i] = d.at(p, year)
+	}
+	s.dotted(across, y, false)
+}
+
+// DotKey draws the dots of a key, that of one about one and that of several about several.
+func (s *Sheet) DotKey(one, several image.Point) {
+	const fewest = 2
+	s.disced(float64(one.X), float64(one.Y), dotRound)
+	s.counted(float64(several.X), float64(several.X), several.Y, strconv.Itoa(fewest))
+}
 
 // dotted marks what stands at the places across, at the height y: each with a dot; those whose dots
 // would lie on one another with one along them all that has their number, which a plain one has not.

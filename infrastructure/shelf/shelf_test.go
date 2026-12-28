@@ -1,6 +1,7 @@
 package shelf
 
 import (
+	"errors"
 	"image"
 	"image/png"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"remarkablepro-common/application/reading"
 	"remarkablepro-common/domain/article"
 	"remarkablepro-common/testkit"
 )
@@ -45,5 +47,23 @@ func TestTheShelfKeepsWhatItIsGiven(t *testing.T) {
 	}
 	if n := asked.Load(); n != 1 {
 		t.Errorf("%d requests for one picture", n)
+	}
+}
+
+// What an app asks beside its articles goes out under its own name and takes only answers of
+// the kind Wikipedia gives, as they do.
+func TestAskingIsHeldToTheSameRules(t *testing.T) {
+	t.Parallel()
+	const agent = "Sample/1.0"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("User-Agent"); got != agent {
+			t.Errorf("asked as %q", got)
+		}
+		w.Header().Set("Content-Type", "text/html")
+	}))
+	t.Cleanup(srv.Close)
+	_, asking := OpenAsking(t.TempDir(), agent, &testkit.Log{})
+	if _, err := asking.Get(srv.URL); !errors.Is(err, reading.ErrRefused) {
+		t.Errorf("a page in place of an answer is taken: %v", err)
 	}
 }

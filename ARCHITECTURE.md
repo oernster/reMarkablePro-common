@@ -39,7 +39,8 @@ domain/geography          a map whatever is told on it: the Rings round its land
                           of it is in a box, a place on it for a mark (Inside); the Extent mapped, a View of it and the
                           Frame that turns places into pixels
 domain/countries          the countries of the world on such a map (Outlines): which is at a place (At) or near one
-                          (Near), where the main part of one is without its lands across the sea (Main)
+                          (Near), where the main part of one is without its lands across the sea (Main); the same map with
+                          the lands that have letters of their own apart from their countries (Apart)
 domain/surface            the two layouts, Landscape and Portrait; Drag, a finger or pen from its touch to its lift
 domain/article            an encyclopaedia's article: Topic, its Parts and Pictures with their credits, Entry (its line
                           in a list); WithoutAside and Drawable, the words left out as it is shown
@@ -110,7 +111,8 @@ infrastructure/freepicture  the pictures built into an app from Wikimedia Common
                           fetched and made smaller (Maker), its line in the table of credits (Credit; CreditAt for a museum's); never in an app
 infrastructure/answers    what a server answered kept in a folder for such a command to run again
 infrastructure/library    reading.Library: the kept articles, a file each, with an index
-infrastructure/shelf      the four adapters above and below put together over one folder (Open)
+infrastructure/shelf      the four adapters above and below put together over one folder (Open);
+                          with the paced client for an app that asks Wikipedia for more (OpenAsking)
 infrastructure/statefile  what an app remembers, one versioned JSON file; one that cannot be read is moved aside
 infrastructure/launch     an app's start under AppLoad: its folders, its log, its window (Start), its handwritten notes with
                           the pen connected (Session.Notebooks); the marker itself for an app that measures it (Session.Written)
@@ -149,7 +151,8 @@ ui/canvas                 drawing: shapes, panels, text in DejaVu Sans (regular,
                           eight strips at once, the same pixels whatever the machine
 ui/plot                   many-sided shapes filled and outlined quickly, in bands on every core (Band); a map's rings as a
                           frame draws them (Trace), the mark of a place (Mark), names where their lands are widest (Names), the place
-                          in a shape for a number to stand (Middle)
+                          in a shape for a number to stand (Middle); a map of countries each in its colour (Countries),
+                          one of them gone round (Encircle)
 ui/album                  an app's built-in pictures at the sizes they are drawn, a page's scaled side by side
 ui/spots                  a frame being drawn that keeps the places answering a tap and the words that were cut
 ui/writing                a notebook on the screen: where a page and its tools sit (Geometry), how they are drawn

@@ -68,7 +68,8 @@ both sides.
 `domain/geography`: a land with a hole in it; what a box holds of it, its border out of
 view included; zooming, dragging and the edge of a map of the world and of a part of it; a
 view as the apps' files have it. `domain/countries`: which country is at a place, at sea the
-nearest that is wanted; the main part of a country with lands across the sea. `domain/dates`: months of different lengths; a date as the
+nearest that is wanted; the main part of a country with lands across the sea; a land with letters of its own set apart
+from the country that governs it. `domain/dates`: months of different lengths; a date as the
 files have it. `domain/letters`: every letter with a mark in Latin Extended-A and Latin Extended
 Additional folds to plain ones.
 
@@ -143,7 +144,7 @@ topic apart from those of the desk, since an app embeds both.
 
 `ui/atlas` draws each shared frame in both layouts: nothing cut, no two places over each
 other, the page asked for shown; the parts an app builds its own pages of (the strip of buttons,
-passages, sheets, photographs, maps) hold what they are given and tell what they cannot. `ui/atlas/loop` runs that atlas on a fake screen: every control,
+passages, sheets, photographs, maps, the dots along a line of time) hold what they are given and tell what they cannot. `ui/atlas/loop` runs that atlas on a fake screen: every control,
 a turn, an article fetched, late or refused, a note written, a panic in drawing and beside
 the loop.
 
@@ -169,7 +170,7 @@ item's own link were each seen to fail.
 `infrastructure/rings` reads back what it packs and refuses damage; from a GeoJSON file it
 keeps a ring met twice once and leaves out a speck; a file that is another version is refused.
 `infrastructure/countries` reads the map built in and refuses a damaged one; Crimea is part of
-Ukraine on it.
+Ukraine on it; every land with letters of its own lies where it should.
 `infrastructure/table` reads a copy back as written, commas, quotes and lines included; a
 file whose rows differ in length or whose quotes do not close is refused.
 
@@ -246,7 +247,8 @@ reading once with its time and none after.
 
 `ui/plot`: fills and outlines cover the pixels they should, neighbours meet with no gap and
 strips drawn apart make the whole; a number stands inside its shape; a mark that would be cut is left off; a name is written
-where it fits and nowhere else.
+where it fits and nowhere else; the countries in view are filled, a land gone round leaves its
+islands alone.
 
 `ui/solids` draws a cell, a sheet and a molecule from every side and checks that nothing
 leaves the box, that an element without a colour is told and that smaller balls are smaller.
