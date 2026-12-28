@@ -164,6 +164,25 @@ func TestPicking(t *testing.T) {
 			f.Errorf("past the last page it shows %v", got)
 		}
 		groups = picked(1)
+		dark := func() (n int) { // points of ink where the photograph of the first card stands
+			d := draw(0)
+			for y := at.Cards[0].Min.Y + 8; y < at.Cards[0].Max.Y-8; y++ {
+				for x := at.Cards[0].Min.X + 8; x < at.Cards[0].Min.X+80; x++ {
+					if d.Frame.RGBAAt(x, y).R < 128 {
+						n++
+					}
+				}
+			}
+			return n
+		}
+		groups[0].Of[0].Shown = atlas.Shown{Otherwise: func(image.Rectangle) {}}
+		if n := dark(); n != 0 {
+			f.Errorf("%d points of words stand where the thing is drawn", n)
+		}
+		groups[0].Of[0].Shown = atlas.Shown{}
+		if dark() == 0 {
+			f.Error("the words of a thing with nothing to show leave its place empty")
+		}
 		groups[0].Of[0].Under = strings.Repeat("Museum of Pens ", 9)
 		if d := draw(0); len(d.Cut) != 1 {
 			f.Errorf("words with no room are told as %q", d.Cut)

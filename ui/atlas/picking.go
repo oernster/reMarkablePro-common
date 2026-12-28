@@ -36,7 +36,8 @@ func (g Geometry) Picking(groups int) Picking {
 }
 
 // Pickable is one of the things: what shows it, which needs no Box, its name, the word for what
-// it is where that has to be said and a smaller line.
+// it is where that has to be said and a smaller line. The words of one that nothing shows, neither
+// held nor drawn otherwise, have the whole of its card.
 type Pickable struct {
 	Shown
 	Name, Tag, Under string
@@ -93,6 +94,9 @@ func (s *Sheet) pickCards(from *Photographs, of []Pickable, cards []image.Rectan
 		shown[i] = c.Shown
 		shown[i].Box = photo
 		x := photo.Max.X + aside
+		if !c.Held && c.Otherwise == nil {
+			x = photo.Min.X + aside
+		}
 		room := r.Max.X - inside - x
 		s.InTwo(c.Name, image.Pt(x, r.Min.Y+nameDown), room+inside-nameAside, namePx, canvas.SansBold, canvas.Start)
 		at := x
