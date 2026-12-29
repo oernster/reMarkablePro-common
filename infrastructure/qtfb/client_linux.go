@@ -24,6 +24,8 @@ const (
 	// penQueue holds some ten seconds of the pen's movements, so a slow redraw
 	// loses none.
 	penQueue = 4096
+	// heardWithin is left for AppLoad to take a mode in before the frame drawn for it is shown.
+	heardWithin = 5 * time.Millisecond
 )
 
 // Screen is a connected qtfb window.
@@ -44,12 +46,18 @@ type Screen struct {
 	turns  chan struct{}
 	closed chan struct{}
 	once   sync.Once
+	modes  modes
 }
 
 // Open connects with the key AppLoad put in QTFB_KEY, asks for a surface of
 // size and maps it. The surface keeps that size; each frame shown is the
 // shape FrameSize gives for the turn AppLoad last reported.
 func Open(key int32, size image.Point, log logging.Logger) (*Screen, error) {
+	return openAt(SocketPath, key, size, log)
+}
+
+// openAt is Open for AppLoad listening at path.
+func openAt(path string, key int32, size image.Point, log logging.Logger) (*Screen, error) {
 	if !validSize(size) {
 		return nil, fmt.Errorf("%w: %v", ErrFrameSize, size)
 	}
@@ -57,36 +65,56 @@ func Open(key int32, size image.Point, log logging.Logger) (*Screen, error) {
 	if err != nil {
 		return nil, fmt.Errorf("qtfb socket: %w", err)
 	}
-	shm, err := handshake(fd, key, size)
+	shm, err := handshake(fd, path, key, size)
 	if err != nil {
 		unix.Close(fd)
 		return nil, err
 	}
-	if err := send(fd, encodeMode(false)); err != nil {
-		unix.Munmap(shm)
-		unix.Close(fd)
-		return nil, fmt.Errorf("qtfb refresh mode: %w", err)
-	}
 	s := &Screen{fd: fd, shm: shm, log: log, turn: TurnNone, size: size,
 		taps: make(chan image.Point, tapQueue), drags: make(chan surface.Drag, dragQueue), pens: make(chan surface.Pen, penQueue), hands: make(chan int, 1),
-		nib: func() surface.Nib { return surface.Plain }, turns: make(chan struct{}, 1), closed: make(chan struct{})}
+		nib: func() surface.Nib { return surface.Plain }, turns: make(chan struct{}, 1), closed: make(chan struct{}),
+		modes: modes{open: func() (int, error) { return beside(path, key, size) }, send: send, shut: func(fd int) { _ = unix.Close(fd) }, now: time.Now}}
+	if err := s.Quick(false); err != nil {
+		unix.Munmap(shm)
+		s.hangUp()
+		return nil, fmt.Errorf("qtfb refresh mode: %w", err)
+	}
 	go s.read()
 	return s, nil
 }
 
-func handshake(fd int, key int32, size image.Point) ([]byte, error) {
-	if err := unix.Connect(fd, &unix.SockaddrUnix{Name: SocketPath}); err != nil {
-		return nil, fmt.Errorf("qtfb connect %s: %w", SocketPath, err)
+// greet connects fd to AppLoad and asks for the surface of key.
+func greet(fd int, path string, key int32, size image.Point) (shmKey int32, shmSize int, err error) {
+	if err := unix.Connect(fd, &unix.SockaddrUnix{Name: path}); err != nil {
+		return 0, 0, fmt.Errorf("qtfb connect %s: %w", path, err)
 	}
 	if err := send(fd, encodeInit(key, size)); err != nil {
-		return nil, fmt.Errorf("qtfb init: %w", err)
+		return 0, 0, fmt.Errorf("qtfb init: %w", err)
 	}
 	reply := make([]byte, serverMessage)
 	n, _, err := unix.Recvfrom(fd, reply, 0)
 	if err != nil {
-		return nil, fmt.Errorf("qtfb init reply: %w", err)
+		return 0, 0, fmt.Errorf("qtfb init reply: %w", err)
 	}
-	shmKey, shmSize, err := decodeInitReply(reply[:n], size)
+	return decodeInitReply(reply[:n], size)
+}
+
+// beside is one more connection to the surface of key. What AppLoad says to it is left unread:
+// AppLoad drops what no longer fits (read in its source).
+func beside(path string, key int32, size image.Point) (int, error) {
+	fd, err := unix.Socket(unix.AF_UNIX, unix.SOCK_SEQPACKET, 0)
+	if err != nil {
+		return 0, fmt.Errorf("qtfb socket: %w", err)
+	}
+	if _, _, err := greet(fd, path, key, size); err != nil {
+		unix.Close(fd)
+		return 0, err
+	}
+	return fd, nil
+}
+
+func handshake(fd int, socket string, key int32, size image.Point) ([]byte, error) {
+	shmKey, shmSize, err := greet(fd, socket, key, size)
 	if err != nil {
 		return nil, err
 	}
@@ -135,12 +163,26 @@ func (s *Screen) ShowPart(frame *image.RGBA, part image.Rectangle) error {
 	return send(s.fd, encodeUpdatePart(on))
 }
 
-// Quick asks for the refresh mode ink needs, else for the one colours do.
-// AppLoad reads nothing more from the app for a second after either.
+// Quick asks for the refresh mode ink needs, else for the one colours do. It goes beside the
+// frames, since AppLoad reads nothing more for a second from the connection that asks.
 func (s *Screen) Quick(on bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	err := s.modes.ask(on)
+	if err == nil {
+		time.Sleep(heardWithin)
+		return nil
+	}
+	s.log.Printf("qtfb: the refresh mode goes with the frames: %v", err)
 	return send(s.fd, encodeMode(on))
+}
+
+// hangUp closes every connection to AppLoad, which then lets the surface go.
+func (s *Screen) hangUp() {
+	_ = unix.Close(s.fd)
+	for _, l := range s.modes.lanes {
+		s.modes.shut(l.fd)
+	}
 }
 
 // Write makes the pen write: its movements go to Pens, each with what nib says
@@ -204,7 +246,7 @@ func (s *Screen) Close() {
 	defer s.mu.Unlock()
 	_ = send(s.fd, encodeTerminate())
 	_ = unix.Munmap(s.shm)
-	_ = unix.Close(s.fd)
+	s.hangUp()
 }
 
 // read waits for server messages until the window closes. A zero-length

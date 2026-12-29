@@ -58,6 +58,17 @@
   <div class="changelog-grid">
 
     <div class="cl-entry">
+      <div class="ver-tag">v1.25.1</div>
+      <h3>No wait for the pen</h3>
+      <ul>
+        <li>Ink shows as the pen is put down. AppLoad stops reading for a second after a change of its refresh mode; the change now goes to it on a connection of its own, so what an app draws no longer waits behind it</li>
+        <li>Leaving a page that was written on no longer waits that second either</li>
+        <li>An app that has its first page ready within a second of starting shows it at once; one that takes longer starts as before</li>
+        <li>A test holds this against a stand-in for AppLoad that sleeps as the real one does</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
       <div class="ver-tag">v1.25.0</div>
       <h3>A diary of the reader's own</h3>
       <ul>

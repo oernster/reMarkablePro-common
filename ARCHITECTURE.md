@@ -292,8 +292,10 @@ time the device gave it. A box of `ui/writing` that is `Traced` starts that as i
 ends it as the page is left, so nothing is read elsewhere.
 
 `ShowPart` packs and shows only part of a frame. `Quick(true)` asks for the ultra fast
-mode, in which ink keeps up with the pen. AppLoad stops reading for a second after a
-change of mode (measured), so an app changes it only as it opens or leaves a page. Ink
+mode, in which ink keeps up with the pen. AppLoad reads nothing for a second from the
+connection that asks for a mode (read in its source, measured), so the client asks by connections of
+their own beside the one the frames go by: no frame waits for a mode. An app still changes it only as the
+pen is first put down or a page is left, since the whole window is drawn again each time (measured). Ink
 taken away is best shown a few times a second: told of every movement, the fast mode
 leaves bits of it behind (seen).
 
