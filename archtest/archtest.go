@@ -10,6 +10,7 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -285,4 +286,30 @@ func Check(t *testing.T, dir, module string) {
 			t.Errorf("%s: %s", name, problem)
 		}
 	}
+}
+
+// Offline fails a test where a command, built for the tablet, holds any package that opens a connection. A
+// command can reach no network without one.
+func Offline(t *testing.T, dir, command string) {
+	t.Helper()
+	list := exec.Command("go", "list", "-deps", command)
+	list.Dir = dir
+	list.Env = append(os.Environ(), "GOOS=linux", "GOARCH=arm64", "CGO_ENABLED=0")
+	out, err := list.Output()
+	if err != nil {
+		t.Fatalf("what %s is built from: %v", command, err)
+	}
+	for _, p := range connects(string(out)) {
+		t.Errorf("%s holds %s, which can open a connection", command, p)
+	}
+}
+
+// connects are the packages of a list that can open a connection.
+func connects(list string) (out []string) {
+	for _, p := range strings.Fields(list) {
+		if p == "net" || strings.HasPrefix(p, "net/") && p != "net/url" && p != "net/netip" {
+			out = append(out, p)
+		}
+	}
+	return out
 }

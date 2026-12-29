@@ -84,3 +84,11 @@ func TestTheGuardsAllowWhatTheRulePermits(t *testing.T) {
 		}
 	}
 }
+
+func TestWhatOpensAConnectionIsFound(t *testing.T) {
+	t.Parallel()
+	got := connects("fmt\nnet\nnet/http\nnet/url\nnet/netip\nsomeapp/network\ninternal/nettrace\n")
+	if len(got) != 2 || got[0] != "net" || got[1] != "net/http" {
+		t.Errorf("found %q", got)
+	}
+}

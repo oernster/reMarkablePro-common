@@ -40,6 +40,45 @@ func TestASquarePanelIsTheTracedOne(t *testing.T) {
 	}
 }
 
+// A panel with round corners is the one traced whole, wherever it is on the frame.
+func TestARoundPanelIsTheTracedOne(t *testing.T) {
+	t.Parallel()
+	f, err := NewFonts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	fill, edge := color.RGBA{0xff, 0xff, 0, 0xff}, color.RGBA{0, 0, 0xff, 0xff}
+	for _, r := range []image.Rectangle{
+		image.Rect(10, 10, 390, 260), image.Rect(-20, 30, 250, 420), image.Rect(200, -9, 431, 300), image.Rect(5, 5, 45, 45), image.Rect(5, 5, 300, 36),
+	} {
+		for _, rad := range []float64{3, 8, 14, 17.5, 30} {
+			for _, width := range []float64{2, 3, 6, 10} {
+				if 2*max(rad, width) > float64(min(r.Dx(), r.Dy())) {
+					continue
+				}
+				for _, in := range []color.Color{fill, nil} {
+					quick, traced := NewWhite(f, 400, 400), NewWhite(f, 400, 400)
+					quick.Panel(r, rad, width, in, edge)
+					traced.traced(r, r, rad, width, in, edge)
+					if n := unlike(quick.Img, traced.Img); n > 0 {
+						t.Errorf("%v, corner %v, line %v, filled %v: %d values differ", r, rad, width, in != nil, n)
+					}
+				}
+			}
+		}
+	}
+}
+
+// unlike counts the values that differ by more than the one step of rounding that tracing a strip alone may make.
+func unlike(a, b *image.RGBA) (n int) {
+	for i := range a.Pix {
+		if d := int(a.Pix[i]) - int(b.Pix[i]); d < -1 || d > 1 {
+			n++
+		}
+	}
+	return n
+}
+
 // A picture of the size asked for is copied pixel for pixel.
 func TestAPictureOfItsOwnSizeIsCopied(t *testing.T) {
 	t.Parallel()

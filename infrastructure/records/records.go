@@ -66,18 +66,14 @@ type (
 		Number int
 		Sort   string
 		Day    dates.Date
-		Rating int                 `json:",omitempty"`
-		Words  map[string]words    `json:",omitempty"`
-		Facts  map[string]string   `json:",omitempty"`
-		Marks  []string            `json:",omitempty"`
-		Lines  []record.Ingredient `json:",omitempty"`
-		Log    []record.Reading    `json:",omitempty"`
-		Refs   map[string]int      `json:",omitempty"`
-		Copied bool                `json:",omitempty"`
-	}
-	words struct {
-		Typed   string          `json:",omitempty"`
-		Strokes strokes.Strokes `json:",omitempty"`
+		Rating int                      `json:",omitempty"`
+		Words  map[string]strokes.Words `json:",omitempty"`
+		Facts  map[string]string        `json:",omitempty"`
+		Marks  []string                 `json:",omitempty"`
+		Lines  []record.Ingredient      `json:",omitempty"`
+		Log    []record.Reading         `json:",omitempty"`
+		Refs   map[string]int           `json:",omitempty"`
+		Copied bool                     `json:",omitempty"`
 	}
 )
 
@@ -87,9 +83,9 @@ func wired(all []record.Entry) wire {
 		one := entry{Number: e.No, Sort: e.Sort, Day: e.Day, Rating: e.Rating, Facts: e.Facts, Marks: e.Marks, Lines: e.Lines, Log: e.Log, Refs: e.Refs, Copied: e.Copied}
 		for id, w := range e.Words {
 			if one.Words == nil {
-				one.Words = map[string]words{}
+				one.Words = map[string]strokes.Words{}
 			}
-			one.Words[id] = words{Typed: w.Typed, Strokes: w.Strokes}
+			one.Words[id] = strokes.Words{Typed: w.Typed, Strokes: w.Strokes}
 		}
 		out = append(out, one)
 	}

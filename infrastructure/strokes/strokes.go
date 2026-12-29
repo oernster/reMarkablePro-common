@@ -22,6 +22,12 @@ var ErrDamaged = errors.New("not handwriting")
 // Strokes are strokes that a file can hold.
 type Strokes []ink.Stroke
 
+// Words are those in a box as a file holds them.
+type Words struct {
+	Typed   string  `json:",omitempty"`
+	Strokes Strokes `json:",omitempty"`
+}
+
 type stroke struct {
 	Pen    ink.Pen
 	Hue    ink.Hue

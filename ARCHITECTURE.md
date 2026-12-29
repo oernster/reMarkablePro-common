@@ -71,6 +71,10 @@ domain/dials              what the reader of a laboratory sets: a Dial with its 
 domain/record             what a reader writes down of their own: an Entry of a sort its app names, with its Fields, its
                           ingredients and its log of temperatures; each change answers another entry
 domain/hand               the strokes of a plain hand, for sample words that look written (Lines)
+domain/played             a game of any kind played at one tablet, as it is kept: who sat where, what was chosen, every
+                          move in the game's own words and how it ended
+domain/gameclock          the clocks of such a game: how much time each seat has and what a move costs it
+domain/rating             a local rating of players, worked out from the games of one tablet alone
 application/logging       the Logger port
 application/credits       who made what an atlas shows, in words: the line under a page (Line), a source under its words
                           (Source), a picture's (Picture), those of About these figures (Sources), what several
@@ -101,6 +105,10 @@ application/reading       articles fetched once, kept with their pictures (Stock
 application/lookup        a place from a postcode, a name or coordinates (Find): the places found (Candidates), then
                           one with its time zone and warnings (Settle); the ports it asks
 application/published     whether a build may go on a tablet: never one later than the published version (Allow)
+application/gamebook      the players of a board game with the games they played; results, figures and ratings are worked
+                          out from the games, never stored beside them; sample keeps them in memory for tests and pictures
+application/sitting       a game of two seats being played: its clocks, taking back, giving up, pausing; whatever is done
+                          is saved before it is shown
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment
 infrastructure/feeds      the RSS parser (Fetch; FetchChannel with the feed's title, each item's Media RSS
@@ -150,6 +158,8 @@ infrastructure/launch     an app's start under AppLoad: its folders, its log, it
 infrastructure/kept       pictures fetched once and kept in a folder as sent (Pictures); Prune removes those no
                           longer wanted
 infrastructure/atomic     a file written whole or not at all
+infrastructure/gamefiles  the players of a board game in one file and each game in a file of its own (In); one that is
+                          damaged or against the game's rules is set aside
 infrastructure/jsonkey    top-level keys of a JSON settings file rewritten in one write, the rest kept (Set, SetAll)
 infrastructure/postcodesio  a UK postcode at postcodes.io, also the one nearest a point
 infrastructure/zippopotam  a postcode of any other country at Zippopotam.us
@@ -224,6 +234,8 @@ ui/atlas/loop             the run loop of an atlas over its desk, its painters a
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by; a diary's entries, written by hand (ByHand)
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by; the same as lines (Lines)
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
+ui/gamepage               the page every board game draws on: its head and foot, choices, tools, the seats with their
+                          clocks, the menu over a corner and the signs on it
 ui/screens                the shared screens: geometry, painting, the loops
 ui/solids                 a solid.Model drawn inside a box from a corner, square on or along an edge (Look.Draw), in an
                           app's own colours; Ball, an atom for a key; Turned and Fit for an app's own drawing of a cell
@@ -231,12 +243,14 @@ ui/reader                 an open article: Loader reads its pictures beside an a
                           each layout and turns its pages, Page draws one; Fetcher fetches the one asked for beside the
                           run loop, giving up the one before
 archtest                  the structural guards, for this module and the apps
+                          (Check); Offline, for an app whose command may hold nothing that opens a connection
 testkit                   a test HTTP server recording what it was asked; Golden, a frame checked
                           against its golden image (-update redraws it); Screen, a fake screen that
                           taps, drags, turns and closes; Frame and Sees, frames told apart by words; Holds, a
                           count of what holds it awake; Web and Library, a stand-in Wikipedia and shelf;
                           Notebooks, kept in memory, Numbered for a journal's; Table, the last copy made; Kept, a store in memory; Places, where the last frame drawn
-                          answers a tap; Goldens, every page of an app; Picture, a plain one; Log
+                          answers a tap; Goldens, every page of an app; Picture, a plain one; Log;
+                          Games, those of a board game kept in memory with a Clock that a test moves
 testkit/atlaskit          an atlas under test: its frames say what was drawn (Saying), a tablet to tap it on (Rig),
                           its pages held to their words and places (Fit), what is wrong with
                           words and photographs built in (Faults, Unfit, Untidy); the dates of a timeline that stay
