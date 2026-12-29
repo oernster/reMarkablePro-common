@@ -107,6 +107,24 @@ func TestGamesAreSavedInTurn(t *testing.T) {
 	}
 }
 
+func TestAnEndLeftOpen(t *testing.T) {
+	t.Parallel()
+	b := open(&testkit.Games[int]{})
+	g := saved(t, b, game{})
+	draw := played.End{Winner: played.Nobody, Reason: played.Agreed}
+	if _, err := b.Settle(g.ID, draw); !errors.Is(err, gamebook.ErrFinished) {
+		t.Errorf("one that goes on is settled: %v", err)
+	}
+	g.End = &played.End{Winner: 1, Void: true}
+	saved(t, b, g)
+	if got, err := b.Settle(g.ID, draw); err != nil || *got.End != draw {
+		t.Errorf("%+v, %v", got, err)
+	}
+	if _, err := b.Settle(g.ID, draw); !errors.Is(err, gamebook.ErrFinished) {
+		t.Errorf("it is settled twice: %v", err)
+	}
+}
+
 func TestFiguresByHowGamesEnded(t *testing.T) {
 	t.Parallel()
 	b := open(&testkit.Games[int]{})

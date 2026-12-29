@@ -1,25 +1,29 @@
-// Package sitting is a game of two seats being played: its clocks, taking back, giving up and that whatever
-// is done is saved before it is shown. The rules of the game are its app's.
+// Package sitting is a game being played: its clocks, taking back, giving up and that whatever is done is saved
+// before it is shown. The rules of the game are its app's.
 package sitting
 
 import (
 	"errors"
+	"slices"
 	"time"
 
 	"remarkablepro-common/application/gamebook"
+	"remarkablepro-common/domain/gameclock"
 	"remarkablepro-common/domain/played"
 )
 
-// How a running clock is watched.
+// Watch is how a running clock is watched: Pace is how often it is shown again, Hurry how often once less than
+// Little is left.
+type Watch struct{ Pace, Hurry, Little time.Duration }
+
+// Usual is how it is watched where a game asks for nothing else.
+var Usual = Watch{Pace: 10 * time.Second, Hurry: 5 * time.Second, Little: time.Minute}
+
 const (
-	// Pace is how often it is shown again, Hurry how often once less than Little is left.
-	Pace   = 10 * time.Second
-	Hurry  = 5 * time.Second
-	Little = time.Minute
 	// Alone is how long nobody touches the tablet before the game pauses.
 	Alone = 5 * time.Minute
-	// slept is longer than between two looks at a clock: the tablet was asleep.
-	slept = 3 * Pace
+	// slept is how much longer than Pace there is between two looks at a clock where the tablet was asleep.
+	slept = 20 * time.Second
 )
 
 // Why a game did not go on.
@@ -29,45 +33,66 @@ var (
 	ErrRated = errors.New("a rated game is played without help")
 )
 
+// Rules are what a sitting has to know of a game: whose move it is with how its clock is watched. Late is what
+// comes of it that a seat's time ran out: the end of the game, else nil for one that stands with no time left until
+// Untimed or an end is asked for. Without Late the other of two seats wins.
+type Rules[O any] struct {
+	Turn func(played.Game[O]) int
+	Late func(g played.Game[O], seat int) *played.End
+	// Still reports that no clock runs as a game is: what is done then costs no time and adds none. Nil for never.
+	Still func(played.Game[O]) bool
+	Watch Watch
+}
+
 // Sitting is a game that is open. Only the run loop uses it.
 type Sitting[O any] struct {
-	book *gamebook.Book[O]
-	now  func() time.Time
-	turn func(played.Game[O]) int
-	game played.Game[O]
+	book  *gamebook.Book[O]
+	now   func() time.Time
+	rules Rules[O]
+	game  played.Game[O]
 
 	// since is when the clock last started, the zero time while it stands; looked is when it was last looked
 	// at, touched when the tablet was last touched.
 	since, looked, touched time.Time
 }
 
-// Start begins a game that has what was chosen for it alone; Open goes on with one. turn says whose move it
-// is. A game with a clock that was left is opened paused.
-func Start[O any](book *gamebook.Book[O], now func() time.Time, turn func(played.Game[O]) int, g played.Game[O]) (*Sitting[O], error) {
+func sit[O any](book *gamebook.Book[O], now func() time.Time, rules Rules[O], g played.Game[O]) *Sitting[O] {
+	if rules.Watch == (Watch{}) {
+		rules.Watch = Usual
+	}
+	return &Sitting[O]{book: book, now: now, rules: rules, game: g}
+}
+
+// Start begins a game that has what was chosen for it alone; Open goes on with one. A game with a clock that was
+// left is opened paused.
+func Start[O any](book *gamebook.Book[O], now func() time.Time, rules Rules[O], g played.Game[O]) (*Sitting[O], error) {
 	g.Left = g.Clock.Start(len(g.Seats))
 	g, err := book.Save(g)
 	if err != nil {
 		return nil, err
 	}
-	of := &Sitting[O]{book: book, now: now, turn: turn, game: g}
+	of := sit(book, now, rules, g)
 	of.run()
 	return of, nil
 }
 
-func Open[O any](book *gamebook.Book[O], now func() time.Time, turn func(played.Game[O]) int, g played.Game[O]) *Sitting[O] {
+func Open[O any](book *gamebook.Book[O], now func() time.Time, rules Rules[O], g played.Game[O]) *Sitting[O] {
 	g.Paused = g.Clock.Timed() && !g.Over()
-	return &Sitting[O]{book: book, now: now, turn: turn, game: g}
+	return sit(book, now, rules, g)
 }
 
 // Game is the game as it was last saved.
 func (s *Sitting[O]) Game() played.Game[O] { return s.game }
 
 // Turn is the seat whose move it is.
-func (s *Sitting[O]) Turn() int { return s.turn(s.game) }
+func (s *Sitting[O]) Turn() int { return s.rules.Turn(s.game) }
+
+// still reports that the clocks stand by the rules.
+func (s *Sitting[O]) still() bool { return s.rules.Still != nil && s.rules.Still(s.game) }
 
 // run starts the clock and stand stops it, what was used so far being counted.
 func (s *Sitting[O]) run() {
-	if s.game.Clock.Timed() && !s.game.Paused && !s.game.Over() {
+	if s.game.Clock.Timed() && !s.game.Paused && !s.game.Over() && !s.still() {
 		s.since = s.now()
 		s.looked, s.touched = s.since, s.since
 	}
@@ -100,7 +125,7 @@ func (s *Sitting[O]) Running() bool { return !s.since.IsZero() }
 func (s *Sitting[O]) Left(seat int) time.Duration {
 	left := s.game.Left[seat]
 	if !s.game.Over() && seat == s.Turn() {
-		left = max(0, left-s.spent())
+		left = s.game.Clock.Now(left, s.spent())
 	}
 	return left
 }
@@ -116,40 +141,75 @@ func (s *Sitting[O]) becomes(g played.Game[O]) error {
 	return nil
 }
 
-// Play makes a move, which ends the game where end is not nil. A move after time ran out ends it otherwise.
+// Play makes a move, which ends the game where end is not nil. A move after time ran out ends it otherwise. While
+// the same seat stays to move its turn goes on, so it is charged for all of it at the end.
 func (s *Sitting[O]) Play(text string, end *played.End) error {
 	if s.game.Over() {
 		return ErrOver
 	}
-	g, seat := s.game, s.Turn()
-	if g.Clock.Timed() {
-		left, out := g.Clock.Spent(g.Left[seat], s.spent())
+	seat, spent := s.Turn(), time.Duration(0)
+	g := s.game
+	if g.Clock.Timed() && !s.still() {
+		made := 0
+		if g.Made != nil {
+			made = g.Made[seat]
+		}
+		left, made, out := g.Clock.Spent(g.Left[seat], s.spent(), made)
 		if out {
 			return errors.Join(ErrTime, s.timeUp())
 		}
-		g.Left = append([]time.Duration(nil), g.Left...)
-		g.Left[seat] = left
+		if spent = s.spent(); end != nil || s.rules.Turn(g.With(text)) != seat {
+			g.Left, spent = slices.Clone(g.Left), 0
+			if g.Left[seat] = left; g.Clock.Kind == gameclock.Stretches {
+				if g.Made = slices.Clone(g.Made); g.Made == nil {
+					g.Made = make([]int, len(g.Seats))
+				}
+				g.Made[seat] = made
+			}
+		}
 	}
 	g = g.With(text)
-	g.End = end
+	g.End, g.Spent = end, spent
 	return s.becomes(g)
 }
 
 func (s *Sitting[O]) timeUp() error {
 	g, seat := s.game, s.Turn()
-	g.Left = append([]time.Duration(nil), g.Left...)
+	g.Left = slices.Clone(g.Left)
 	g.Left[seat], g.Spent = 0, 0
-	return s.ends(g, seat, played.TimeUp)
-}
-
-// ends saves g as lost by a seat.
-func (s *Sitting[O]) ends(g played.Game[O], loser int, why played.Reason) error {
-	g.End = &played.End{Winner: 1 - loser, Reason: why}
+	if s.rules.Late == nil {
+		g.End = &played.End{Winner: 1 - seat, Reason: played.TimeUp}
+	} else {
+		g.End = s.rules.Late(g, seat)
+	}
+	g.Paused = g.End == nil
 	return s.becomes(g)
 }
 
-// Resign gives the game up for a seat.
-func (s *Sitting[O]) Resign(seat int) error { return s.ends(s.game, seat, played.Resigned) }
+// Resign gives a game of two up for a seat; Ends ends any game in another way than by a move.
+func (s *Sitting[O]) Resign(seat int) error {
+	return s.Ends(played.End{Winner: 1 - seat, Reason: played.Resigned})
+}
+
+func (s *Sitting[O]) Ends(end played.End) error {
+	if s.game.Over() {
+		return ErrOver
+	}
+	g := s.game
+	g.End, g.Paused = &end, false
+	return s.becomes(g)
+}
+
+// Untimed has the game go on without a clock.
+func (s *Sitting[O]) Untimed() error {
+	g := s.game
+	g.Clock, g.Left, g.Made, g.Spent, g.Paused = gameclock.Setting{}, nil, nil, 0, false
+	g.Moves = slices.Clone(g.Moves)
+	for i := range g.Moves {
+		g.Moves[i].Left, g.Moves[i].Made = nil, nil
+	}
+	return s.becomes(g)
+}
 
 // Back takes back all but so many moves, with the time there was then.
 func (s *Sitting[O]) Back(moves int) error {
@@ -157,6 +217,37 @@ func (s *Sitting[O]) Back(moves int) error {
 		return ErrRated
 	}
 	return s.becomes(s.game.First(moves))
+}
+
+// Returns goes back to as the game was after so many moves by a move of its own, so that all that was done stays
+// in it; the clocks are what they were then.
+func (s *Sitting[O]) Returns(moves int, text string) error {
+	if s.game.Rated {
+		return ErrRated
+	}
+	g, was := s.game, s.game.First(moves)
+	g.Left, g.Made, g.End = was.Left, was.Made, nil
+	return s.becomes(g.With(text))
+}
+
+// Amend puts other words to the last move, an offer beside it for one; the clocks go on as they are.
+func (s *Sitting[O]) Amend(text string) error {
+	if s.game.Over() || len(s.game.Moves) == 0 {
+		return ErrOver
+	}
+	g := s.game
+	g.Moves, g.Spent = slices.Clone(g.Moves), s.spent()
+	g.Moves[len(g.Moves)-1].Text = text
+	return s.becomes(g)
+}
+
+// Settle gives a game whose end was left open the end both agreed on.
+func (s *Sitting[O]) Settle(end played.End) error {
+	g, err := s.book.Settle(s.game.ID, end)
+	if err == nil {
+		s.game = g
+	}
+	return err
 }
 
 // Casual makes the game one that changes no ratings, which cannot be undone.
@@ -182,17 +273,16 @@ func (s *Sitting[O]) Resume() error {
 // Touch says that someone is there.
 func (s *Sitting[O]) Touch() { s.touched = s.now() }
 
-// Next is how long until the clock is looked at again; 0 while none runs.
+// Next is how long until the clock is looked at again, never past the moment little is left; 0 while none runs.
 func (s *Sitting[O]) Next() time.Duration {
 	if !s.Running() {
 		return 0
 	}
-	left := s.Left(s.Turn())
-	wait := Pace
-	if left <= Little {
-		wait = Hurry
+	left, watch := s.Left(s.Turn()), s.rules.Watch
+	if left <= watch.Little {
+		return max(time.Millisecond, min(watch.Hurry, left))
 	}
-	return max(time.Millisecond, min(wait, left))
+	return min(watch.Pace, left-watch.Little)
 }
 
 // Look looks at the clock: time that ran out ends the game; with nobody there or the tablet asleep since the
@@ -202,7 +292,7 @@ func (s *Sitting[O]) Look() (alone bool, err error) {
 		return false, nil
 	}
 	now := s.now()
-	away := now.Sub(s.looked) > slept || now.Sub(s.touched) >= Alone
+	away := now.Sub(s.looked) > s.rules.Watch.Pace+slept || now.Sub(s.touched) >= Alone
 	s.looked = now
 	if away {
 		g := s.game

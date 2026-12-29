@@ -18,7 +18,15 @@ type game = played.Game[int]
 
 var errDisk = errors.New("no room")
 
-func turn(g game) int { return len(g.Moves) % 2 }
+// rules have two seats move in turn; a move of "+" leaves the turn where it is.
+var rules = sitting.Rules[int]{Turn: func(g game) (at int) {
+	for _, m := range g.Moves {
+		if m.Text != "+" {
+			at = 1 - at
+		}
+	}
+	return at
+}}
 
 type table struct {
 	*sitting.Sitting[int]
@@ -29,9 +37,14 @@ type table struct {
 
 func sits(t *testing.T, c gameclock.Setting, rated bool) table {
 	t.Helper()
+	return under(t, rules, c, rated)
+}
+
+func under(t *testing.T, rules sitting.Rules[int], c gameclock.Setting, rated bool) table {
+	t.Helper()
 	k, now := &testkit.Games[int]{}, testkit.NewClock()
 	b := gamebook.Open[int](k, log.New(io.Discard, "", 0), "a", "b")
-	s, err := sitting.Start(b, now.Now, turn, game{Start: played.Start[int]{Seats: []played.Seat{{Player: 1}, {Player: 2}}, Clock: c, Rated: rated}})
+	s, err := sitting.Start(b, now.Now, rules, game{Start: played.Start[int]{Seats: []played.Seat{{Player: 1}, {Player: 2}}, Clock: c, Rated: rated}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +115,7 @@ func TestTimeRunsOut(t *testing.T) {
 func TestHowOftenAClockIsLookedAt(t *testing.T) {
 	t.Parallel()
 	s := sits(t, total(80*time.Second), false)
-	for _, c := range []struct{ pass, next time.Duration }{{0, 10 * time.Second}, {20 * time.Second, 5 * time.Second}, {57 * time.Second, 3 * time.Second}} {
+	for _, c := range []struct{ pass, next time.Duration }{{0, 10 * time.Second}, {12 * time.Second, 8 * time.Second}, {8 * time.Second, 5 * time.Second}, {57 * time.Second, 3 * time.Second}} {
 		s.clock.Pass(c.pass)
 		if s.Next() != c.next {
 			t.Errorf("after %v more it is looked at in %v, want %v", c.pass, s.Next(), c.next)
@@ -152,11 +165,11 @@ func TestPausedAndOpenedAgain(t *testing.T) {
 	}
 	good(t, s.Resume())
 	s.clock.Pass(10 * time.Second)
-	again := sitting.Open(s.book, s.clock.Now, turn, s.kept.Kept[0])
+	again := sitting.Open(s.book, s.clock.Now, rules, s.kept.Kept[0])
 	if !again.Game().Paused || again.Left(0) != 50*time.Second || again.Running() {
 		t.Errorf("opened again with %v", again.Left(0))
 	}
-	if sitting.Open(s.book, s.clock.Now, turn, game{}).Game().Paused {
+	if sitting.Open(s.book, s.clock.Now, rules, game{}).Game().Paused {
 		t.Error("a game with no clock is paused")
 	}
 }
@@ -184,7 +197,82 @@ func TestAGameThatCannotBeKeptDoesNotStart(t *testing.T) {
 	t.Parallel()
 	k := &testkit.Games[int]{Err: errDisk}
 	b := gamebook.Open[int](k, log.New(io.Discard, "", 0), "a", "b")
-	if s, err := sitting.Start(b, testkit.NewClock().Now, turn, game{}); s != nil || !errors.Is(err, errDisk) {
+	if s, err := sitting.Start(b, testkit.NewClock().Now, rules, game{}); s != nil || !errors.Is(err, errDisk) {
 		t.Errorf("it starts: %v", err)
+	}
+}
+
+func TestATurnOfSeveralMoves(t *testing.T) {
+	t.Parallel()
+	s := sits(t, gameclock.Setting{Kind: gameclock.Free, Base: time.Minute, Extra: 12 * time.Second}, false)
+	s.clock.Pass(8 * time.Second)
+	good(t, s.Play("+", nil))
+	if s.Turn() != 0 || s.Left(0) != time.Minute {
+		t.Errorf("in the middle of a turn there are %v", s.Left(0))
+	}
+	s.clock.Pass(8 * time.Second)
+	good(t, s.Play("a", nil))
+	if s.Left(0) != 56*time.Second || s.Left(1) != time.Minute {
+		t.Errorf("after the turn there are %v and %v", s.Left(0), s.Left(1))
+	}
+}
+
+func TestAStretchIsCounted(t *testing.T) {
+	t.Parallel()
+	s := sits(t, gameclock.Setting{Kind: gameclock.Stretches, Extra: time.Minute, Count: 2}, false)
+	for range 3 {
+		s.clock.Pass(10 * time.Second)
+		good(t, s.Play("a", nil))
+	}
+	if g := s.Game(); g.Left[0] != time.Minute || g.Made[0] != 0 || g.Left[1] != 50*time.Second || g.Made[1] != 1 {
+		t.Errorf("left %v with %v made", g.Left, g.Made)
+	}
+	good(t, s.Back(2))
+	if g := s.Game(); g.Made[0] != 1 || g.Left[0] != 50*time.Second {
+		t.Errorf("taken back: left %v with %v made", g.Left, g.Made)
+	}
+}
+
+func TestWhatComesOfTimeRunningOut(t *testing.T) {
+	t.Parallel()
+	of := rules
+	var end *played.End
+	of.Late = func(game, int) *played.End { return end }
+	s := under(t, of, total(time.Second), false)
+	good(t, s.Play("a", nil))
+	s.clock.Pass(2 * time.Second)
+	good(t, s.looks())
+	if g := s.Game(); g.Over() || !g.Paused || s.Left(1) != 0 || s.Running() {
+		t.Errorf("it stands as %+v", g)
+	}
+	good(t, s.Untimed())
+	if g := s.Game(); g.Clock.Timed() || g.Left != nil || g.Moves[0].Left != nil || g.Paused {
+		t.Errorf("without a clock: %+v", g)
+	}
+	end = &played.End{Winner: played.Nobody, Reason: played.TimeUp, How: "nobody can win"}
+	s = under(t, of, total(time.Second), false)
+	s.clock.Pass(2 * time.Second)
+	good(t, s.looks())
+	if g := s.Game(); !g.Over() || *g.End != *end {
+		t.Errorf("it ends as %+v", g.End)
+	}
+}
+
+// looks looks at the clock where it does not matter whether anyone is there.
+func (s table) looks() error {
+	_, err := s.Look()
+	return err
+}
+
+func TestAnEndThatIsAgreed(t *testing.T) {
+	t.Parallel()
+	s := sits(t, total(time.Minute), false)
+	good(t, s.Pause())
+	good(t, s.Ends(played.End{Winner: played.Nobody, Reason: played.Agreed}))
+	if g := s.Game(); !g.Over() || g.Paused {
+		t.Errorf("the game is %+v", g)
+	}
+	if err := s.Resign(0); !errors.Is(err, sitting.ErrOver) {
+		t.Errorf("given up once it is over: %v", err)
 	}
 }

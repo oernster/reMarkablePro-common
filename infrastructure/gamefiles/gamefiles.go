@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 
 	"remarkablepro-common/domain/gameclock"
@@ -132,12 +133,12 @@ func (f *Files[O]) Games() (out []played.Game[O], err error) {
 // sound refuses a game that does not hold together.
 func (f *Files[O]) sound(g played.Game[O], id int) error {
 	seats, timed := len(g.Seats), g.Clock.Timed()
-	good := g.ID == id && seats > 1 && g.Starter >= 0 && g.Starter < seats && g.Clock.Kind >= 0 && g.Clock.Kind < gameclock.Kinds && fits(len(g.Left), seats, timed)
+	good := g.ID == id && seats > 1 && g.Starter >= 0 && g.Starter < seats && g.Clock.Kind >= 0 && g.Clock.Kind < gameclock.Kinds && g.Teams >= 0 && g.Teams <= seats && fits(len(g.Left), seats, timed) && counts(g.Made, seats)
 	for _, s := range g.Seats {
 		good = good && s.Who >= 0 && s.Who < played.Sitters
 	}
 	for _, m := range g.Moves {
-		good = good && fits(len(m.Left), seats, timed)
+		good = good && fits(len(m.Left), seats, timed) && counts(m.Made, seats)
 	}
 	if g.End != nil {
 		good = good && g.End.Winner >= played.Nobody && g.End.Winner < seats && g.End.Reason >= 0 && g.End.Reason < played.Reasons
@@ -154,6 +155,11 @@ func fits(times, seats int, timed bool) bool {
 		return times == seats
 	}
 	return times == 0
+}
+
+// counts reports whether there is a number of moves for each seat, else none.
+func counts(made []int, seats int) bool {
+	return len(made) == 0 || len(made) == seats && slices.Min(made) >= 0
 }
 
 // Keep keeps a game and Drop deletes one, if there is one.

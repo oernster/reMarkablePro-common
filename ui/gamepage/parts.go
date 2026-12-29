@@ -1,11 +1,9 @@
 package gamepage
 
 import (
-	"image"
 	"image/color"
 	"math"
 
-	"remarkablepro-common/domain/ink"
 	"remarkablepro-common/ui/canvas"
 	"remarkablepro-common/ui/screens"
 	"remarkablepro-common/ui/theme"
@@ -73,52 +71,21 @@ func (p *Page[A]) Down(x, y, w int, of ...Tool[A]) {
 	}
 }
 
-// Plate is a player beside a board: who it is with a line under it, the clock where there is one and a tag such
-// as "to move". Strong is the one that stands out.
-type Plate struct {
-	Name              ink.Words
-	Under, Clock, Tag string
-	Strong            bool
-}
-
-// Seat draws a plate in r; piece draws what the player plays with in a square of it.
-func (p *Page[A]) Seat(r image.Rectangle, s Plate, piece func(image.Rectangle)) {
-	const (
-		wide, slim, broad   = 600, 34, 62 // over so wide a plate the piece may be larger
-		gapLeft, gapWords   = 14, 28
-		strong, plain       = 9, 3
-		namePx, clockPx     = 46, 50
-		clockRoom           = 170
-		tagW, tagH, tagPx   = 146, 46, 30
-		tagRoom             = tagW + 18 // so that the words beside it stand clear
-		tagRight, tagBottom = 16, 16
-		clockRight          = 22
-	)
-	width, less := float64(plain), broad
-	if s.Strong {
-		width = strong
+// Grid draws tools two to a row, each with its sign over its name, the last row ending over foot. It answers where
+// they begin.
+func (p *Page[A]) Grid(x, foot, w int, of ...Tool[A]) int {
+	const tall, step, over, gap, sign, word, px = 108, 118, 104, 12, 38, 95, 34
+	rows := (len(of) + 1) / 2
+	top := foot - over - rows*step
+	for i, t := range of {
+		r := Across(screens.Rect(x, top+i/2*step, w, tall), 2, i%2, gap)
+		p.Panel(r, corner, edge, theme.White, theme.Black)
+		m := (r.Min.X + r.Max.X) / 2
+		p.Draw(t.Sign, m, r.Min.Y+sign, theme.Black)
+		p.Fit(t.Label, m, r.Min.Y+word, r.Dx()-gap, px, Label, canvas.SansBold, theme.Black, canvas.Middle)
+		p.Spot(r, t.Act, 0)
 	}
-	if r.Dx() > wide {
-		less = slim
-	}
-	p.Box(r, width)
-	k := r.Dy() - less
-	at := screens.Rect(r.Min.X+gapLeft, r.Min.Y+(r.Dy()-k)/2, k, k)
-	piece(at)
-	left, room := at.Max.X+gapLeft, r.Max.X-at.Max.X-gapLeft-corner-corner/2
-	nameRoom, underRoom := room, room
-	if s.Clock != "" {
-		nameRoom -= clockRoom
-		p.Say(s.Clock, r.Max.X-clockRight, r.Min.Y+r.Dy()*46/100, clockRoom, clockPx, canvas.SansBold, canvas.End)
-	}
-	if s.Tag != "" {
-		underRoom -= tagRoom
-		tag := screens.Rect(r.Max.X-tagRight-tagW, r.Max.Y-tagBottom-tagH, tagW, tagH)
-		p.Panel(tag, corner, 1, theme.Black, theme.Black)
-		p.Fit(s.Tag, tag.Min.X+tagW/2, tag.Max.Y-18, tagW-corner/2, tagPx, Label, canvas.SansBold, theme.White, canvas.Middle)
-	}
-	p.Names([]ink.Words{s.Name}, left, r.Min.Y+r.Dy()*43/100, nameRoom, namePx, Said, canvas.SansBold, theme.Black, canvas.Start)
-	p.Fit(s.Under, left, r.Min.Y+r.Dy()*78/100, underRoom, Said, Label, canvas.Sans, theme.Black, canvas.Start)
+	return top
 }
 
 // Sign is a small drawing beside a tool's name.
@@ -136,6 +103,12 @@ const (
 	Cross
 	List
 	Person
+	Halves // of a draw
+	Moves
+	Pass
+	Turned
+	Next
+	Rules
 )
 
 type pts = [][2]float64
@@ -166,6 +139,12 @@ var signs = map[Sign]struct {
 	Cross:    {8, []pts{{{-20, -20}, {20, 20}}, {{-20, 20}, {20, -20}}}, nil},
 	List:     {7, []pts{{{-26, -18}, {26, -18}}, {{-26, 0}, {26, 0}}, {{-26, 18}, {26, 18}}}, nil},
 	Person:   {5, []pts{arc(0, -14, 10, 0, 360), arc(0, 28, 22, 180, 360)}, nil},
+	Halves:   {5, []pts{arc(0, 0, 25, 0, 360)}, []pts{arc(0, 0, 25, 90, 270)}},
+	Moves:    {6, []pts{{{-28, -20}, {-18, -20}}, {{-8, -20}, {28, -20}}, {{-28, 0}, {-18, 0}}, {{-8, 0}, {28, 0}}, {{-28, 20}, {-18, 20}}, {{-8, 20}, {28, 20}}}, nil},
+	Pass:     {6, []pts{{{-28, 0}, {14, 0}}}, []pts{{{30, 0}, {8, -16}, {8, 16}}}},
+	Turned:   {5, []pts{arc(0, 0, 24, 200, 340), arc(0, 0, 24, 20, 160)}, []pts{{{32, -14}, {12, -10}, {27, 6}}, {{-32, 14}, {-12, 10}, {-27, -6}}}},
+	Next:     {5, nil, []pts{{{-22, -24}, {24, 0}, {-22, 24}}}},
+	Rules:    {4, []pts{{{-24, -28}, {24, -28}, {24, 28}, {-24, 28}, {-24, -28}}, {{-13, -12}, {13, -12}}, {{-13, 0}, {13, 0}}, {{-13, 12}, {13, 12}}}, nil},
 }
 
 // Draw draws a sign about a place.

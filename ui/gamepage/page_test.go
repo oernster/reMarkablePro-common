@@ -160,6 +160,21 @@ func TestToolsAndPlates(t *testing.T) {
 	}
 }
 
+// A long name beside a clock of five characters has the piece smaller, then ends early, never under the clock.
+func TestANameKeepsClearOfItsClock(t *testing.T) {
+	t.Parallel()
+	narrow := screens.Rect(700, 500, 490, 158)
+	piece := func(of *int) func(image.Rectangle) { return func(r image.Rectangle) { *of = r.Dx() } }
+	short, long, alone := 0, 0, 0
+	p := page(t, surface.Portrait)
+	p.Seat(narrow, Plate{Name: typed("Ann"), Clock: "10:00"}, piece(&short))
+	p.Seat(narrow, Plate{Name: typed("A very long name indeed"), Clock: "10:00"}, piece(&long))
+	p.Seat(narrow, Plate{Name: typed("A name that is longer than its plate")}, piece(&alone))
+	if long >= short || alone >= short || len(p.Cut) != 0 {
+		t.Errorf("pieces of %d, %d and %d, cut %q", short, long, alone, p.Cut)
+	}
+}
+
 func TestEverySignShows(t *testing.T) {
 	t.Parallel()
 	const half = 45

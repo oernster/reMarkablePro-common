@@ -46,6 +46,7 @@ func TestWhatCountsTowardsRatings(t *testing.T) {
 		"a guest":          {Seat{Player: 1}, Seat{Who: Guest}, func(*Game[int]) {}, false},
 		"the computer":     {Seat{Who: Machine}, Seat{Player: 2}, func(*Game[int]) {}, false},
 		"a casual game":    {Seat{Player: 1}, Seat{Player: 2}, func(g *Game[int]) { g.Rated = false }, false},
+		"a void end":       {Seat{Player: 1}, Seat{Player: 2}, func(g *Game[int]) { g.End.Void = true }, false},
 		"one that goes on": {Seat{Player: 1}, Seat{Player: 2}, func(g *Game[int]) { g.End = nil }, false},
 	} {
 		g := pair(c.a, c.b)
@@ -54,6 +55,32 @@ func TestWhatCountsTowardsRatings(t *testing.T) {
 		if g.Counts() != c.counts {
 			t.Errorf("%s: counts is %v", name, g.Counts())
 		}
+	}
+}
+
+func TestWhoWon(t *testing.T) {
+	t.Parallel()
+	four := Game[int]{Start: Start[int]{Seats: make([]Seat, 4)}}
+	won := func() (out []bool) {
+		for i := range four.Seats {
+			out = append(out, four.Won(i))
+		}
+		return out
+	}
+	if slices.Contains(won(), true) {
+		t.Error("a game that goes on is won")
+	}
+	four.End = &End{Winner: 2}
+	if !slices.Equal(won(), []bool{false, false, true, false}) {
+		t.Errorf("alone: %v", won())
+	}
+	four.Teams = 2
+	if !slices.Equal(won(), []bool{true, false, true, false}) {
+		t.Errorf("in teams: %v", won())
+	}
+	four.End = &End{Winner: Nobody}
+	if slices.Contains(won(), true) {
+		t.Error("a draw is won")
 	}
 }
 

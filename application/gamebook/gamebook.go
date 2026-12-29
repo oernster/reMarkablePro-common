@@ -108,6 +108,24 @@ func (b *Book[O]) keep(of []played.Player) error {
 // Save keeps a game as the last one saved, a new one under a number of its own; it answers the game as kept.
 // One that is not kept leaves the book as it was.
 func (b *Book[O]) Save(g played.Game[O]) (played.Game[O], error) {
+	if old, ok := b.Game(g.ID); ok && old.Over() {
+		return g, ErrFinished
+	}
+	return b.put(g)
+}
+
+// Settle gives a game whose end was left open, one that counts for nothing, the end both agreed on.
+func (b *Book[O]) Settle(id int, end played.End) (played.Game[O], error) {
+	g, ok := b.Game(id)
+	if !ok || !g.Over() || !g.End.Void {
+		return g, ErrFinished
+	}
+	g.End = &end
+	return b.put(g)
+}
+
+// put keeps a game in its place, else in a new one.
+func (b *Book[O]) put(g played.Game[O]) (played.Game[O], error) {
 	at := -1
 	top, last := 0, 0
 	for i, o := range b.games {
@@ -115,9 +133,6 @@ func (b *Book[O]) Save(g played.Game[O]) (played.Game[O], error) {
 		if o.ID == g.ID {
 			at = i
 		}
-	}
-	if at >= 0 && b.games[at].Over() {
-		return g, ErrFinished
 	}
 	kept := g
 	if kept.Order = last + 1; at < 0 {
@@ -184,10 +199,10 @@ func (b *Book[O]) Tally(player int, wanted func(g played.Game[O], seat int) bool
 				continue
 			}
 			t.Games++
-			switch g.End.Winner {
-			case i:
+			switch {
+			case g.Won(i):
 				t.Won++
-			case played.Nobody:
+			case g.End.Winner == played.Nobody:
 				t.Drawn++
 			default:
 				t.Lost++

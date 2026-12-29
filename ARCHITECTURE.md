@@ -72,8 +72,9 @@ domain/record             what a reader writes down of their own: an Entry of a 
                           ingredients and its log of temperatures; each change answers another entry
 domain/hand               the strokes of a plain hand, for sample words that look written (Lines)
 domain/played             a game of any kind played at one tablet, as it is kept: who sat where, what was chosen, every
-                          move in the game's own words and how it ended
-domain/gameclock          the clocks of such a game: how much time each seat has and what a move costs it
+                          move in the game's own words and how it ended; seats left empty and teams
+domain/gameclock          the clocks of such a game: how much time each seat has and what a move costs it, with time added,
+                          a wait that costs nothing, periods and stretches
 domain/rating             a local rating of players, worked out from the games of one tablet alone
 application/logging       the Logger port
 application/credits       who made what an atlas shows, in words: the line under a page (Line), a source under its words
@@ -107,8 +108,12 @@ application/lookup        a place from a postcode, a name or coordinates (Find):
 application/published     whether a build may go on a tablet: never one later than the published version (Allow)
 application/gamebook      the players of a board game with the games they played; results, figures and ratings are worked
                           out from the games, never stored beside them; sample keeps them in memory for tests and pictures
-application/sitting       a game of two seats being played: its clocks, taking back, giving up, pausing; whatever is done
-                          is saved before it is shown
+application/sitting       a game being played: its clocks, taking back, giving up, pausing; whatever is done is saved before
+                          it is shown; an app's own rules (Rules) say whose turn it is, what lost time means and when
+                          no clock runs
+application/gamedesk      what every board game's app does the same (Desk): its pages, what it remembers, players, names,
+                          lists, seats and questions; an app adds its own acts from Own, its pages from OwnPage;
+                          sample runs an app over stores in memory for tests and pictures
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment
 infrastructure/feeds      the RSS parser (Fetch; FetchChannel with the feed's title, each item's Media RSS
@@ -159,7 +164,7 @@ infrastructure/kept       pictures fetched once and kept in a folder as sent (Pi
                           longer wanted
 infrastructure/atomic     a file written whole or not at all
 infrastructure/gamefiles  the players of a board game in one file and each game in a file of its own (In); one that is
-                          damaged or against the game's rules is set aside
+                          damaged or against the game's rules is set aside; Kept, all that such an app keeps in one folder
 infrastructure/jsonkey    top-level keys of a JSON settings file rewritten in one write, the rest kept (Set, SetAll)
 infrastructure/postcodesio  a UK postcode at postcodes.io, also the one nearest a point
 infrastructure/zippopotam  a postcode of any other country at Zippopotam.us
@@ -236,6 +241,11 @@ ui/scrawl                 sample words written by hand, for the pictures an app 
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/gamepage               the page every board game draws on: its head and foot, choices, tools, the seats with their
                           clocks and the signs on it
+ui/gameroom               the pages that are the same in every board game's app, drawn from what its desk gives (Painter):
+                          front, table, new game, games, players, names, looks, lessons; Both, the painters of the two
+                          layouts; shots, a sample of each page for tests and pictures
+ui/gameloop               the run of such an app: turns, taps, the pen, the clock and a search beside them that can be
+                          halted; a fault in a search is told on the page
 ui/screens                the shared screens: geometry, painting, the loops
 ui/solids                 a solid.Model drawn inside a box from a corner, square on or along an edge (Look.Draw), in an
                           app's own colours; Ball, an atom for a key; Turned and Fit for an app's own drawing of a cell
@@ -255,6 +265,8 @@ testkit/atlaskit          an atlas under test: its frames say what was drawn (Sa
                           its pages held to their words and places (Fit), what is wrong with
                           words and photographs built in (Faults, Unfit, Untidy); the dates of a timeline that stay
                           (DatesStay); small is an atlas made up for the tests here
+testkit/deskkit           a board game's app under test: every page held to its words, places and golden image
+                          (EveryPage), the whole app on a screen a test taps (Runs); a small game made up for the tests here (Toy)
 testkit/sourcekit         a folder of kept answers for testing the command that makes an app's data
 testkit/leafkit           walks every tap of an app of leaves, drawn in both layouts (Crawl) or not drawn at all
                           (Walk); what a page says in words (Says); a reader who taps, types and writes (Reader); sample,
