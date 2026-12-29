@@ -3,7 +3,8 @@
 # on Linux and macOS, as each app's deploy.sh asks; the same steps as
 # deploy-app.ps1. It never touches the settings file unless one is named to
 # upload. The app must be closed on the tablet first: a running binary
-# cannot be replaced.
+# cannot be replaced. A build later than the published version is refused
+# (cmd/maydeploy), which needs a network.
 #
 #   deploy-app.sh <root> <name> <config name> <tablet> [settings file]
 #
@@ -19,6 +20,7 @@ name=$2
 config_name=$3
 tablet=$4
 settings_file=${5:-}
+common=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 cd "$root"
 
 # Folders on the tablet (measured on a Paper Pro with AppLoad 0.6.0). The
@@ -30,6 +32,8 @@ build="$root/build/$name"
 label=$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\(.*\)",*[[:space:]]*$/\1/p' appload/external.manifest.json)
 
 [ -f "$build/$name" ] || { echo 'Nothing built yet: run ./build.sh first.'; exit 1; }
+
+go -C "$common" run ./cmd/maydeploy "$name" "$build/external.manifest.json" || { echo 'Nothing was copied to the tablet.'; exit 1; }
 
 ssh "root@$tablet" "mkdir -p $app_dir" || { echo "Cannot reach $tablet over SSH."; exit 1; }
 scp "$build"/* "root@$tablet:$app_dir/" || { echo "Copying the app failed (is $label still open on the tablet?)."; exit 1; }

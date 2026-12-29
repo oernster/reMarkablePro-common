@@ -57,6 +57,16 @@ A change to anything the dashboard draws must leave its golden images
 byte-identical unless the change is meant to be seen; the dashboard's
 TESTING.md says how to rewrite them after a deliberate change.
 
+## What may go on a tablet
+
+A tablet never gets a later version of an app than the published one. `deploy-app.ps1` and
+`deploy-app.sh` ask `cmd/maydeploy` before they copy anything. It reads the list InkFoundry installs
+from, so a deploy needs a network, even over the cable; where the list cannot be read nothing is copied.
+An app that is not on the list yet may be deployed at any version.
+
+A build is therefore tried out while `VERSION` still holds the published version; it is raised just
+before the release. Until then the trial and the published version show the same number in About.
+
 ## The map of the countries
 
 `infrastructure/countries/countries.bin` is made by a command, which downloads its source once and

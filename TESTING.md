@@ -245,6 +245,11 @@ each live service, a 404 reading as no such place. `infrastructure/placesearch` 
 place is typed, tells places of one name apart and says why there is nothing.
 `infrastructure/boardsettings` states every key of a new file; InkBoard's own suite loads one.
 
+`application/published` refuses a build later than the published version, lets an app that is not
+listed through and refuses what is no version; `infrastructure/publishedlist` refuses an empty list and
+one in another form. A structural test holds both deploy scripts to asking before they reach for the
+tablet.
+
 `infrastructure/webjson` decodes an answer and sends the header given; it
 tells a 404, another status and an answer that is not JSON apart, each
 naming the service, as is an address nothing answers.
@@ -257,7 +262,9 @@ of AppLoad's four rotation codes, where the frame's corners land, that taps
 map back to the frame pixel, that a frame of the wrong shape or an unknown
 code is refused, the RGB565 packing and that an init reply asking for an
 absurd amount of shared memory is refused. A lift is paired with its own
-touch, so a finger and a pen never make one drag between them. A part of a frame
+touch, so a finger and a pen never make one drag between them. A frame never waits for a change of
+refresh mode: that is held against a stand-in for AppLoad on a real socket, which runs on Linux and the
+tablet only; which connection asks is decided apart from it and tested everywhere. A part of a frame
 packs to the same bytes as the whole does there, for each rotation; fingers tapping
 together are counted and a palm beside the pen is not. `infrastructure/marker` reads
 pressure, tilt and the eraser end from the device's own events; followed, it gives each
@@ -322,7 +329,7 @@ it cannot read or write.
 
 ## What the tests never do
 
-They never reach the network, the tablet, a real qtfb socket or the clock.
+They never reach the network, the tablet or AppLoad itself.
 
 ## Running part of the suite
 

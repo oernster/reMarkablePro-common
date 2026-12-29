@@ -109,12 +109,18 @@ func (f Fit) EveryFigure(p *atlas.Painter, h words.Head, of words.Figures) {
 // with a blank strip between them.
 func (f Fit) About(p *atlas.Painter, a screens.About) {
 	f.Helper()
+	f.AboutDrawn(p.About(a), p.Shell().AboutBack, a)
+}
+
+// AboutDrawn is About for an app whose painter is its own: img is About as drawn and back is where its
+// Back stands.
+func (f Fit) AboutDrawn(img *image.RGBA, back image.Rectangle, a screens.About) {
+	f.Helper()
 	// strip is shorter than a line is tall, so no line can pass it unseen.
 	const strip = 25
 	if len(a.Credits) == 0 {
 		f.Fatal("About names no source of what is built in")
 	}
-	img, back := p.About(a), p.Shell().AboutBack
 	above := image.Rect(0, back.Min.Y-strip, img.Bounds().Dx(), back.Min.Y)
 	for y := above.Min.Y; y < above.Max.Y; y++ {
 		for x := above.Min.X; x < above.Max.X; x++ {

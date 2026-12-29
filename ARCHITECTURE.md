@@ -1,5 +1,7 @@
 # Architecture
 
+Why it is so, with what each choice costs, is in [DECISIONS-TRADEOFFS.md](DECISIONS-TRADEOFFS.md).
+
 ## 1. Invariants
 
 | # | Invariant | Enforced by |
@@ -25,6 +27,7 @@ domain/news               Feed (with its publisher), Same and its checks, Headli
 domain/place              where a dashboard is (Place), which warnings its country gets (ProviderFor), a UK
                           place's Met Office region (MetOfficeRegion)
 domain/freshness          when data has grown stale: StaleAfterCycles, Stale
+domain/version            two versions of a program compared by their numbers (Compare)
 domain/text               FitWords, WrapWords, BreakWords (a word wider than its line, split)
 domain/choice             things turned on and off, kept as the names off; the last one on stays (Usable, Toggle, On)
 domain/letters            finding by letters: Fold (small letters, no accents, a letter such as æ as the two it is
@@ -97,6 +100,7 @@ application/reading       articles fetched once, kept with their pictures (Stock
                           (Word, Entry); the ports and the network's pace
 application/lookup        a place from a postcode, a name or coordinates (Find): the places found (Candidates), then
                           one with its time zone and warnings (Settle); the ports it asks
+application/published     whether a build may go on a tablet: never one later than the published version (Allow)
 application/catalogue     the category screens: "My feeds" first, names, the one in use
 infrastructure/markup     the words out of HTML: Walk, Find, Attr, HasClass, Text, Fragment
 infrastructure/feeds      the RSS parser (Fetch; FetchChannel with the feed's title, each item's Media RSS
@@ -156,6 +160,7 @@ infrastructure/boardsettings  InkBoard's settings file for its other writers: th
                           file with what it starts with (New)
 infrastructure/webjson    a web service asked for JSON: body capped, status checked, a 404 told apart (Get; GetWithin for
                           longer answers)
+infrastructure/publishedlist  the list of the apps as published, the one InkFoundry installs from (Read)
 infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; drags too for an app that asks; for
                           one that is written on, the pen's movements, parts of a frame and the ultra fast mode
 infrastructure/notebooks  handwritten pages kept, a file for each thing written about under a name the app gives; a
@@ -240,6 +245,8 @@ testkit/sourcekit         a folder of kept answers for testing the command that 
 testkit/leafkit           walks every tap of an app of leaves, drawn in both layouts (Crawl) or not drawn at all
                           (Walk); what a page says in words (Says); a reader who taps, types and writes (Reader); sample,
                           larder and ledger are three such apps made up for the tests here
+cmd/maydeploy             asked by the deploy scripts before they copy anything: fails for a build later than the
+                          published one or where the list cannot be read; an app not on the list may go
 cmd/packcountries         makes the map of the countries from its published source
 tests/structural          runs the guards over this tree
 ```
@@ -299,16 +306,15 @@ pen is first put down or a page is left, since the whole window is drawn again e
 taken away is best shown a few times a second: told of every movement, the fast mode
 leaves bits of it behind (seen).
 
-InkMatter and WildFolio write in the same notebook: `application/notebook` holds what a
+InkFromage, InkGem, InkMatter, Scribarium and WildFolio write in the same notebook: `application/notebook` holds what a
 tool does, `ui/writing` the page and its loop. An app opens one with a name and a place to
 read and write it; `Pad` runs until the page is left. Only the part of the page that
 changed is drawn again, from the strokes themselves.
 
 ### 2.4 Reading Wikipedia
 
-`shelf.Open` hands an app everything `reading.Stock` needs, so CurioVault,
-InkCosmos, InkEpoch, InkMatter and WildFolio fetch, keep and show an article by
-the same code. The wording around it stays with each app.
+`shelf.Open` hands an app everything `reading.Stock` needs, so every app but InkBoard and
+Inkquirer, which show no article, fetches, keeps and shows one by the same code. The wording around it stays with each app.
 
 ### 2.5 Following the tablet's turn
 
@@ -321,7 +327,7 @@ one measured on the tablet (2026-12-21).
 
 ### 2.6 An atlas
 
-InkGem and InkMatter are atlases: a front page of tiles, subjects of pages with a head and a
+InkGem and InkMatter are atlases, as are most of the apps: a front page of tiles, subjects of pages with a head and a
 foot, bookmarks, a search, notes, every figure of a thing, its article. All of that is here.
 An app gives:
 
@@ -361,7 +367,7 @@ of each land into a shape of pixels, `plot.Bands` shares the map between the cor
 shape, which is where `plot.Names` writes its name. What a land is and when it was one is the
 app's own: InkEpoch's years stay there.
 
-The countries of today are here, since Chronarium and InkFromage both show them.
+The countries of today are here, since seven of the apps show them.
 `countries.Load` answers their `Outlines`; an app adds a `MapChart` with how many things each
 country has, `Tints` that say what each colour stands for and draws it with `Mapped` and
 `MapNumbers` on its `Sheet`. `MapChart.Tapped` says which country a tap opens. The code of a
@@ -378,13 +384,13 @@ app can list it in words.
 | Screen wording | each app's own labels passed to the shared painter | fixed labels | the dashboard says "Back to the dashboard"; the newspaper says "Back to the paper" |
 | Build and deploy | `build-app.ps1` and `deploy-app.ps1` here (with `.sh` twins for macOS and Linux), each app's `build.ps1` and `deploy.ps1` (and `.sh` twins) a call naming the app | a copy of the steps in each app | the steps are the same but for the app's name and settings folder, as the gate's are |
 | AppLoad after a restart | `autostart/start.sh`, a service of its own that starts xovi when `/home` is mounted, watches the interface and puts the stock one back after a crash | starting it from the triple press's service; xovi loaded from the interface's first start | its service restarts itself, which would start xovi again; `/home`, which holds xovi, is still locked when the interface first starts (measured) |
-| Starting an app | `infrastructure/launch`, used by every app but InkBoard and Inkquirer | InkBoard's and Inkquirer's own start code | those two work and were left as they are; each moves over when its start next changes |
+| Starting an app | `launch.Start`, used by every app but InkBoard and Inkquirer | InkBoard's and Inkquirer's own start code | those two work and were left as they are; they take only the folders from it (`launch.Dirs`) |
 | The atlases' shell | a generic desk over the app's own page type, with a topic for each subject | one page type for every atlas; a copy in each app | each app's page is a plain struct whose saved bookmarks stay as they are; a fix to the shell reaches both |
 | Test helpers | the golden check and the fake screen in `testkit`, shared | a copy in each app's tests | both apps check frames and drive a screen the same way; a fix to one copy would miss the other |
 | Crystals | `domain/solid`, `infrastructure/cif` and `ui/solids`, moved here from InkMatter | a copy in InkGem | both draw cells from the same database; a named `Structure` keeps its own exact places, since rounding the cosine of 90° changed which of two balls at one depth was drawn first (measured) |
 | Maps | `domain/geography`, `infrastructure/rings` and `ui/plot`, moved here from InkEpoch | a copy in the next app with a map | both fill the same kind of shapes; the edges and the zoom are the app's to give |
-| The countries | one file built into this module, moved here from InkFromage | a copy in each app | two apps show the same countries; a border put right is right in both |
-| Crimea | drawn as part of Ukraine | the source, which draws who holds a border | the United Nations has it so; every app that shows the map says it in its sources |
+| The countries | one file built into this module, moved here from InkFromage | a copy in each app | seven apps show the same countries; a border put right is right in both |
+| Crimea | drawn as part of Ukraine | the source, which draws who holds a border | the United Nations has it so; `countries.Told` holds the words an app says it with |
 | Pages described as data | `application/leaves` with one painter, `ui/leaf` | a layout, a painter and a desk method for each page, as the earlier atlases have | two apps of about fifty kinds of page each came at once; a page that is data is laid out, drawn and tested in one place |
 | Journals | a generic store over the app's own entry type | one entry type for every app; a copy | what an app writes of a thing is its own; WildFolio's file stays as it is on readers' tablets |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |

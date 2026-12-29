@@ -76,6 +76,7 @@ file the apps do not point it at.
 - [SETUP.md](SETUP.md): from a stock tablet to a running app: developer
   mode, SSH over USB and then Wi-Fi, keys, xovi and AppLoad, build and deploy
 - [ARCHITECTURE.md](ARCHITECTURE.md): layers, packages, invariants
+- [DECISIONS-TRADEOFFS.md](DECISIONS-TRADEOFFS.md): what was chosen, what it costs and why
 - [TESTING.md](TESTING.md): the gate and what each suite proves
 - [DEVELOPMENT.md](DEVELOPMENT.md): working on it beside the apps
 

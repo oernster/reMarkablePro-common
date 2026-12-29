@@ -420,6 +420,9 @@ cd Inkquirer
 It needs no settings; see its
 [DEVELOPMENT.md](https://github.com/oernster/Inkquirer/blob/main/DEVELOPMENT.md).
 
+A deploy needs a network, even over the cable: it reads the list of published versions first and
+refuses a build later than the published one.
+
 The build runs the tests first and builds nothing if they fail; it takes
 about two minutes. Check a step worked by its exit code, which is 0 on
 success:
