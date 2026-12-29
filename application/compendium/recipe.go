@@ -34,6 +34,9 @@ const (
 	apart, barDeep       = 22.0, 58.0
 	warnFrame, warnSides = 110.0, 48.0
 	stepApart, factApart = 14.0, 14.0
+	factLetter           = 22.0 // of what stands beside the name of a fact
+	factBeside           = 26.0
+	factLeast            = .42 // the least share of the line that it has
 	itemApart            = 18.0
 	shotDeep             = recipeShot + 90.0 // with two lines of what it shows
 )
@@ -50,12 +53,22 @@ type recipe struct {
 	facts  [][2]string
 	shot   []leaves.Block
 	says   []string
+	asides []string
 	// first is on its first page; over once what goes in has been told on a page of its own.
 	first, over bool
+	// also is that the app says more of it than its book.
+	also bool
 }
 
 func (p Pages) recipe(r *almanac.Recipe) recipe {
-	out := recipe{Recipe: r, warned: p.warnings(r.Warns...), facts: bookOf(r), says: r.Steps}
+	out := recipe{Recipe: r, warned: p.warnings(r.Warns...), says: r.Steps}
+	if p.Also != nil {
+		out.facts, out.also = p.Also(r), true
+	}
+	out.facts = append(out.facts, bookOf(r)...)
+	if p.Asides != nil {
+		out.asides = p.Asides(r)
+	}
 	if len(out.says) == 0 {
 		out.says = r.Printed
 	}
@@ -89,10 +102,29 @@ func (r recipe) amountsDeep(wide float64) float64 {
 	return sum
 }
 
+// amountsTwice is how deep they are in two columns.
+func (r recipe) amountsTwice(wide float64) float64 {
+	const between = 40
+	half := (len(r.Amounts) + 1) / 2
+	one, two := r, r
+	thing := *r.Recipe
+	thing.Amounts = r.Amounts[:half]
+	one.Recipe = &thing
+	other := *r.Recipe
+	other.Amounts = r.Amounts[half:]
+	two.Recipe = &other
+	return math.Max(one.amountsDeep((wide-between)/2), two.amountsDeep((wide-between)/2))
+}
+
 func (r recipe) factsDeep(wide float64) float64 {
 	sum := apart
 	for _, f := range r.facts {
-		sum += lines(f[0]+f[1], wide, letter, lineDeep) + factApart
+		if !r.also {
+			sum += lines(f[0]+f[1], wide, letter, lineDeep) + factApart
+			continue
+		}
+		value := math.Max(wide-letter*float64(utf8.RuneCountInString(f[0]))-factBeside, wide*factLeast)
+		sum += lines(f[1], value, factLetter, lineDeep) + factApart
 	}
 	return sum
 }
@@ -107,7 +139,10 @@ type put struct {
 // wide puts a page together. The amounts stand to the left; the warnings, the facts and the photograph
 // join them while there is room.
 func (r recipe) wide(shot []leaves.Block) (out put) {
-	left := pageWide - r.amountsDeep(leftWide)
+	left, across := pageWide-r.amountsDeep(leftWide), 1
+	if two := pageWide - r.amountsTwice(leftWide); left < 0 && two > left { // more than one column of them holds
+		left, across = two, 2
+	}
 	out.free = pageWide - barDeep - r.noteDeep(columnWide)
 	for _, w := range r.warned {
 		if deep := warnDeep(w, leftWide); deep <= left {
@@ -117,7 +152,7 @@ func (r recipe) wide(shot []leaves.Block) (out put) {
 		out.over = append(out.over, w)
 		out.free -= warnDeep(w, columnWide)
 	}
-	out.left = append(out.left, r.amounts(1)...)
+	out.left = append(out.left, r.amounts(across)...)
 	facts := []leaves.Block{leaves.Facts{Rows: r.facts}}
 	if deep := r.factsDeep(leftWide); deep <= left || len(out.left) == 0 {
 		out.left, left = append(out.left, facts...), left-deep
@@ -174,16 +209,28 @@ func (r recipe) amounts(across int) []leaves.Block {
 	}
 	goes := make([]leaves.Item, len(r.Amounts))
 	for i, a := range r.Amounts {
+		if name, is := almanac.Heading(a); is {
+			a = name + ":"
+		}
 		goes[i] = leaves.Item{Name: a}
 	}
 	return []leaves.Block{leaves.Bar{Title: "What goes in"}, leaves.Items{Rows: goes, Low: recipeLow, Across: across, Lines: recipeRows}}
 }
 
 func (r recipe) noteDeep(wide float64) float64 {
-	if !r.Old {
-		return apart
+	deep := apart
+	for _, n := range r.notes() {
+		deep += apart + lines(n, wide, noteLetter, noteDeep)
 	}
-	return apart + apart + lines(AsHistory, wide, noteLetter, noteDeep)
+	return deep
+}
+
+// notes are what stands under its words.
+func (r recipe) notes() (out []string) {
+	if r.Old {
+		out = append(out, AsHistory)
+	}
+	return append(out, r.asides...)
 }
 
 // how is the words of a page.
@@ -192,12 +239,12 @@ func (r sheet) how() (out []leaves.Block) {
 		return nil
 	}
 	if len(r.Steps) > 0 {
-		out = []leaves.Block{leaves.Bar{Title: "How"}, leaves.Steps{Steps: r.Steps[r.from:r.to], First: r.from + 1}}
+		out = []leaves.Block{leaves.Bar{Title: "How"}, leaves.Steps{Steps: r.Steps[r.from:r.to], First: almanac.Numbered(r.Steps[:r.from]) + 1}}
 	} else {
 		out = []leaves.Block{leaves.Bar{Title: "As it was printed"}, leaves.Say{Words: r.says[r.from:r.to], Whole: true}}
 	}
-	if r.Old {
-		out = append(out, leaves.Note{Words: AsHistory})
+	for _, n := range r.notes() {
+		out = append(out, leaves.Note{Words: n})
 	}
 	return out
 }
@@ -220,11 +267,11 @@ type sheet struct {
 }
 
 // sheets are its pages: each has a word at the least, unless what goes in and the warnings leave no room
-// for any; then they have a page to themselves and what goes in is not told again. The photograph is on
-// the first page, if that has room for it.
+// for one of them; then they have a page to themselves and what goes in is not told again. The photograph is
+// on the first page, if that has room for it. No page ends with a heading.
 func (r recipe) sheets() (out []sheet) {
 	r.first = true
-	if len(r.Amounts) > 0 && !r.fits(0, 1, nil) {
+	if len(r.Amounts) > 0 && !r.eachFits() {
 		out = append(out, r.sheet(0, 0))
 		r.first, r.over = false, true
 	}
@@ -233,9 +280,22 @@ func (r recipe) sheets() (out []sheet) {
 		for one.to < len(r.says) && r.fits(from, one.to+1, one.shot) {
 			one.to++
 		}
+		if _, is := almanac.Heading(r.says[one.to-1]); is && one.to < len(r.says) && one.to > from+1 {
+			one.to--
+		}
 		out, from = append(out, one), one.to
 	}
 	return out
+}
+
+// eachFits says whether each of its words has room beside what goes in.
+func (r recipe) eachFits() bool {
+	for i := range r.says {
+		if !r.fits(i, i+1, nil) {
+			return false
+		}
+	}
+	return true
 }
 
 // sheet is the page with those words and with the photograph if it is the first and has room.

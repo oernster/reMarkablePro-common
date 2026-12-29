@@ -23,6 +23,8 @@ type Listing struct{ Rows, Wide, Tall int }
 // Leaf is one page.
 type Leaf struct {
 	Title, Kind, Credit string
+	// Clear keeps a credit of two lines clear of the buttons over it on a tall page.
+	Clear bool
 	// Called is what a bookmark of the page is called; the title where it is empty.
 	Called string
 	// Article is the title of the article that Read has fetched; empty for none.
@@ -46,16 +48,22 @@ type Leaf struct {
 	Foot []Button
 }
 
-// Entry is a thing that Find finds.
+// Entry is a thing that Find finds. Within is what is told of it, in which Find looks last; empty to be found by name
+// alone.
 type Entry struct {
 	Name, Under string
 	Also        []string
+	Within      []string
+	// Further are names that find it after all that is found by its own.
+	Further []atlas.Further
 	// Key is what its notebook is kept under; empty for what no one writes about.
 	Key  string
 	Link Link
 	// Passing is one of the reader's own, which comes and goes: Find, whose list is made once, leaves it
 	// out while its notebook is found by Key.
 	Passing bool
+	// Leads has Find show it before all that does not.
+	Leads bool
 }
 
 // Tile is a subject on the front page: Draw is over its name and Count.
@@ -64,7 +72,16 @@ type Tile struct {
 	Draw        Drawing
 }
 
-// Front is the front page: the thing of the day and a tile for each subject, the last one double.
+// Day is a thing of the day.
+type Day struct {
+	Heading, Name, Under string
+	Words                []string
+	Picture              Picture
+	Link                 Link
+}
+
+// Front is the front page: the thing of the day and a tile for each subject, the last one double. One with a Second
+// thing of the day has the two in boxes of one size.
 type Front struct {
 	Heading, Name, Under string
 	Words                []string
@@ -72,6 +89,7 @@ type Front struct {
 	Link                 Link
 	Tiles                []Tile
 	Note                 string
+	Second               Day
 }
 
 // Book is an app: what it answers for each place.
@@ -92,6 +110,9 @@ type Book interface {
 	// NotFor ends every subject's part of About these figures.
 	NotFor() string
 }
+
+// Finder is a Book that has a name of its own for Find, which stands over its search.
+type Finder interface{ FindTitle() string }
 
 // Jotter is a Book with pages that are written on: each Pen of a page names the place its words go to.
 type Jotter interface {

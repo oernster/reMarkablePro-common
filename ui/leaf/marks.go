@@ -157,6 +157,13 @@ func (s *setter) text(m leaves.Text, x, y float64) {
 	for px > least && s.width(m.Words, px, m.Looks) > room {
 		px--
 	}
+	if m.Up {
+		if s.width(m.Words, px, m.Looks) > room {
+			s.Cut = append(s.Cut, m.Words)
+		}
+		s.Upward(m.Words, whole(x+m.X), whole(y+m.Y), px, styles[m.Looks], inked(m.Ink))
+		return
+	}
 	if m.Halo {
 		s.Haloed(m.Words, image.Pt(whole(x+m.X), whole(y+m.Y)), px, styles[m.Looks], anchors[m.Anchor])
 		return

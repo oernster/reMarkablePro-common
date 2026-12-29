@@ -374,7 +374,7 @@ journal whose entries are pages of an atlas can take one out: its app hands `jou
 
 ### 2.7 An app of leaves
 
-InkCacao and InkFudge draw no page of their own. Each gives a `leaves.Book`: its subjects, its
+InkCacao, InkFudge, Infusica, InkBread, InkKernel and InkWhisky draw no page of their own. Each gives a `leaves.Book`: its subjects, its
 dials and a `Leaf` for each `Link`. A leaf is its title, whose its words are and its blocks: in
 columns for landscape, one under another for portrait. `ui/leaf` measures the blocks, shares the
 room between them and draws them. What does not fit, a letter the fonts lack and a word cut
@@ -383,7 +383,13 @@ tap can reach.
 
 Most of what such an app holds is an `almanac.Almanac`: things with words, moments, people,
 recipes. `application/compendium` makes the pages of those; the app adds the pages that are its
-own.
+own. It can hand over what its book needs beyond them: headings and asides within a recipe,
+facts of its own beside one and its own way of crediting.
+
+Find looks through the names first, then further names an app gives for a thing and last the
+words of its pages. An app whose loop is told so (`Asks`) also offers to look the words up in
+Wikipedia; nothing is sent before that is pressed. A book that answers `FindTitle` heads the
+search in its own words.
 
 ### 2.8 A map
 
@@ -418,7 +424,7 @@ app can list it in words.
 | Maps | `domain/geography`, `infrastructure/rings` and `ui/plot`, moved here from InkEpoch | a copy in the next app with a map | both fill the same kind of shapes; the edges and the zoom are the app's to give |
 | The countries | one file built into this module, moved here from InkFromage | a copy in each app | seven apps show the same countries; a border put right is right in both |
 | Crimea | drawn as part of Ukraine | the source, which draws who holds a border | the United Nations has it so; `countries.Told` holds the words an app says it with |
-| Pages described as data | `application/leaves` with one painter, `ui/leaf` | a layout, a painter and a desk method for each page, as the earlier atlases have | two apps of about fifty kinds of page each came at once; a page that is data is laid out, drawn and tested in one place |
+| Pages described as data | `application/leaves` with one painter, `ui/leaf` | a layout, a painter and a desk method for each page, as the earlier atlases have | two apps of about fifty kinds of page each came at once and four more followed; a page that is data is laid out, drawn and tested in one place |
 | Journals | a generic store over the app's own entry type | one entry type for every app; a copy | what an app writes of a thing is its own; WildFolio's file stays as it is on readers' tablets |
 | Serif faces | DejaVu Serif 2.37, the release of the embedded Sans | another family | the newspaper's masthead and headlines are serif in its mock-ups; one family keeps the two faces' metrics alike |
 

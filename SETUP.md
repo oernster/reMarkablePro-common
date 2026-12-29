@@ -437,7 +437,7 @@ success:
 
 Close an app on the tablet before deploying a new build over it (each has
 Close in its corner menu). Then open AppLoad on the tablet and start the app.
-The other apps, Anatomica, Chronarium, CurioVault, InkBrew, InkCacao, InkCosmos, InkDomino, InkEpoch, InkFour, InkFromage, InkFudge, InkGambit, InkGammon, InkGem, InkGo, InkMatter, Luminarium, Scribarium and WildFolio, install
+The other apps, Anatomica, Chronarium, CurioVault, Infusica, InkBoard, InkBread, InkBrew, InkCacao, InkCosmos, InkDomino, InkEpoch, InkFour, InkFromage, InkFudge, InkGambit, InkGammon, InkGem, InkGo, InkKernel, InkMatter, InkWhisky, Luminarium, Scribarium and WildFolio, install
 the same way as The Inkquirer. InkGambit and InkGo take one more step for their
 computer player: the README of each says which.
 

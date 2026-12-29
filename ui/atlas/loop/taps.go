@@ -76,6 +76,8 @@ func (l *Loop) answer(ctx context.Context, s atlas.Spot, at image.Point) (gone b
 	case atlas.Look:
 		desk.Look(s.At)
 		l.open(onPage)
+	case atlas.Ask:
+		l.ask(ctx)
 	case atlas.Keep:
 		v.note = desk.Keep()
 	case atlas.Bookmark:

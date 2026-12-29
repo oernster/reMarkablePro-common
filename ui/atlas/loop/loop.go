@@ -137,9 +137,10 @@ type Tablet struct {
 }
 
 // Atlas is what differs from one app to the next. Fault titles the screen that
-// says the app itself failed.
+// says the app itself failed. Asks offers Wikipedia where the search finds nothing.
 type Atlas struct {
 	Fault   string
+	Asks    bool
 	Desk    Desk
 	Pages   Pages
 	Painter func(surface.Layout) Painter
@@ -277,7 +278,7 @@ func (l *Loop) frame(ctx context.Context) atlas.Drawn {
 		rows, keeps := desk.Bookmarks()
 		return p.Bookmarks(rows, keeps, desk.HasNotes(), v.note, v.page)
 	case onFind:
-		return p.Find(desk.Find(v.typed), v.page)
+		return p.Find(l.find(), v.page)
 	case onNotes:
 		return p.Notes(desk.Notes(), v.page)
 	case onArticle:

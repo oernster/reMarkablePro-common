@@ -53,7 +53,10 @@ type Desk[S Subject, P Page[S, P]] struct {
 	marks []P
 
 	things []Findable[P]
+	others Names   // the further names, each a row of tied
+	tied   []other // what each of those names
 	names  Names
+	within Names
 
 	notebooks Notebooks
 	kit       *notebook.Kit
@@ -77,6 +80,8 @@ func Open[S Subject, P Page[S, P]](seam Seam[S, P], store Store[P], books Notebo
 	}
 	for i, t := range d.things {
 		d.names.Add(i, append([]string{t.Name}, t.Also...)...)
+		d.within.Add(i, t.Within...)
+		d.know(i, t.Further)
 	}
 	for _, m := range st.Bookmarks {
 		if slices.Contains(seam.Subjects, m.Of()) {
@@ -228,6 +233,7 @@ func (d *Desk[S, P]) Find(typed string) Search {
 	for _, i := range d.names.Find(typed) {
 		s.Rows = append(s.Rows, Listed{At: i, Name: d.things[i].Name, Under: d.things[i].Under})
 	}
+	s.Rows = d.led(d.told(typed, d.further(typed, s.Rows)))
 	return s.Told()
 }
 

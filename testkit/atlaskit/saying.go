@@ -68,7 +68,7 @@ func (p Saying) Find(of words.Search, page int) atlas.Drawn {
 	for _, r := range of.Rows {
 		names = append(names, r.Name)
 	}
-	return p.Said(p.of.Find(of, page), "find %q, page %d: %s%s", of.Typed, page, strings.Join(names, ", "), of.None)
+	return p.Said(p.of.Find(of, page), "find %q, page %d: %s%s%s", of.Typed, page, strings.Join(names, ", "), of.None, of.Says)
 }
 
 // Article is a page of one.

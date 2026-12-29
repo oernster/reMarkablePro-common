@@ -30,6 +30,8 @@ const (
 	footApart = 16
 	arrowWide = 110
 	between   = 44 // between columns
+
+	creditClear = 18 // how much higher the buttons stand over a credit of two lines
 )
 
 // Drawn is a frame with what its places do.
@@ -115,6 +117,9 @@ func (p *Painter) Leaf(of leaves.Leaf, head worded.Head, from int, says string) 
 	part := leaves.Part{Pages: 1}
 	if each > 0 {
 		part = leaves.PartOf(of.Listing.Rows, each, from)
+	}
+	if of.Clear && !g.Wide() && len(of.Foot) > 0 && len(s.Broken(of.Credit, g.Room(), atlas.LeastPx, canvas.Sans)) > 1 {
+		end -= creditClear
 	}
 	foot := image.Rect(atlas.Margin, end+footDown, g.Width-atlas.Margin, end+footDown+footTall)
 	if !of.Arrows && part.Pages == 1 && len(of.Foot) == 0 {
@@ -205,7 +210,7 @@ func (p *Painter) Front(of leaves.Front) Drawn {
 	s := &setter{Sheet: p.HeadedOver(p.Name(), p.motto), p: p}
 	g := p.Shell()
 	area := image.Rect(atlas.Margin, over, g.Width-atlas.Margin, g.Height-up)
-	day, across, down := area, 4, 3
+	all, day, across, down := area, area, 4, 3
 	if g.Wide() {
 		day.Max.X = day.Min.X + dayWide
 		area.Min.X = day.Max.X + apart
@@ -214,8 +219,12 @@ func (p *Painter) Front(of leaves.Front) Drawn {
 		area.Min.Y = day.Max.Y + apart
 		across, down = down, across
 	}
-	s.day(of, day, g.Wide(), inside)
-	s.does(day, leaves.To(of.Link))
+	if of.Second.Heading == "" {
+		s.day(of, day, g.Wide(), inside)
+		s.does(day, leaves.To(of.Link))
+	} else {
+		area = s.twoDays(of, all, g.Wide(), apart)
+	}
 	boxes := atlas.Grid(area, across, down, apart)
 	for i, t := range of.Tiles {
 		box := boxes[i]

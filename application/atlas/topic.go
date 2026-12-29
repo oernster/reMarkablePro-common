@@ -67,11 +67,17 @@ type Keyed[P any] interface {
 // is kept under, what it is called and the sort it is of.
 type Thing struct{ Key, Name, Sort string }
 
-// Findable is a thing a search finds by its name and by others.
+// Findable is a thing a search finds by its name and by others; Within is what is told of it, in which it is found
+// after all those.
 type Findable[P any] struct {
 	Name, Under string
 	Also        []string
+	Within      []string
 	Page        P
+	// Further are names that find it after all that is found by its own.
+	Further []Further
+	// Leads has it come before all that does not, by whichever name each is found.
+	Leads bool
 }
 
 // Names are what a search reads, each with the row it leads to.

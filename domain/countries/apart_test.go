@@ -17,8 +17,8 @@ func TestLandsAreShownApart(t *testing.T) {
 		{Code: "NO", Land: rings.Land([]int{2, 3, 4})},
 		{Code: "SR", Land: rings.Land([]int{5})},
 		{Code: "NL", Land: rings.Land([]int{0})},
-		{Code: "SO", Land: rings.Land([]int{6})},
 		{Names: []string{"Somaliland"}, Land: rings.Land([]int{7})},
+		{Code: "SO", Land: rings.Land([]int{6})},
 		{Names: []string{"Elsewhere"}, Land: rings.Land([]int{7})},
 	})
 	got := o.Apart()
@@ -31,7 +31,7 @@ func TestLandsAreShownApart(t *testing.T) {
 	if got.Land("BQ") != nil || len(got.Lands) != len(o.Lands)+2 {
 		t.Errorf("%d lands are shown", len(got.Lands))
 	}
-	if got.Land("SO").Rings[0] != 6 || got.Lands[5].Code != "SO" || got.Lands[6].Code != "" || o.Lands[5].Code != "" {
+	if got.Land("SO").Rings[0] != 6 || got.Lands[4].Code != "SO" || got.Lands[6].Code != "" || o.Lands[4].Code != "" {
 		t.Error("a land with no letters is not counted with its country")
 	}
 	if !slices.Equal(o.Land("FR").Rings, []int{0, 1}) {

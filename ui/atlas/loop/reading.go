@@ -7,17 +7,19 @@ import (
 	"remarkablepro-common/ui/reader"
 )
 
-// read opens the article about the page showing, having it fetched first unless
+// read opens the article about what is showing, having it fetched first unless
 // it is kept.
-func (l *Loop) read(ctx context.Context) {
-	title := l.a.Desk.Article()
+func (l *Loop) read(ctx context.Context) { l.have(ctx, l.a.Desk.Article()) }
+
+// have opens the article titled title, having it fetched first unless it is kept.
+func (l *Loop) have(ctx context.Context, title string) {
 	if l.t.Stock.Library.Has(title) && l.openArticle(title) {
 		return
 	}
 	l.fetcher.Ask(ctx, title)
 }
 
-// tookArticle opens an article fetched if its page is still showing; one that
+// tookArticle opens an article fetched if what asked for it is still showing; one that
 // could not be had is said there.
 func (l *Loop) tookArticle(ctx context.Context, f reader.Fetched) {
 	got := l.fetcher.Took(f)
@@ -25,7 +27,7 @@ func (l *Loop) tookArticle(ctx context.Context, f reader.Fetched) {
 		l.fault(f.Fault)
 		return
 	}
-	if got == reader.Stale || l.view.kind != onPage || l.a.Desk.Article() != f.Title {
+	if got == reader.Stale || l.wanted() != f.Title {
 		return
 	}
 	if got == reader.Ready {

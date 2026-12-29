@@ -26,6 +26,7 @@ const (
 	Bookmark                 // the bookmark
 	Remove                   // the bookmark
 	Behind                   // the page About these figures
+	Ask                      // Wikipedia, for what the search found nothing for
 )
 
 // Each is how many numbers a block of acts has. Every subject of an app may have

@@ -36,6 +36,12 @@ func TestTheLandsShownApart(t *testing.T) {
 			t.Errorf("%s is in %v", c.name, l)
 		}
 	}
+	// A land that is only counted with another does not lend its name to it.
+	for code, name := range map[string]string{"CY": "Cyprus", "SO": "Somalia"} {
+		if l := shown.Land(code); l == nil || l.Names[0] != name {
+			t.Errorf("%s is called %v", code, l)
+		}
+	}
 	europe := geography.Box{West: -10, South: 35, East: 32, North: 72}
 	const u = geography.UnitsPerDegree
 	for _, code := range []string{"FR", "NO", "NL"} {

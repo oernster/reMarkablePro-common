@@ -15,6 +15,8 @@ import (
 type Walk struct {
 	Book  leaves.Book
 	Least int
+	// Single is as a Crawl has it.
+	Single bool
 }
 
 // hue is what a colour is written as; pure are those the panel shows well.
@@ -98,6 +100,9 @@ func written(b leaves.Book, of leaves.Subject) bool {
 // follow is where the acts of a page lead. One dial turned is enough: all of them would be endless.
 func (w Walk) follow(rack dials.Rack, from state, acts []leaves.Act) (to []state) {
 	for _, a := range acts {
+		if w.Single && more(from.set, a) {
+			continue
+		}
 		set := maps.Clone(from.set)
 		if a.Kind == leaves.Goes && a.Link != from.at {
 			set = dials.Set{}

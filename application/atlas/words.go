@@ -74,11 +74,25 @@ type Listed struct {
 }
 
 // Search is what a search shows: a row for each thing found; None is said in
-// their place when there are none.
+// their place when there are none. Title is an app's own name for it; empty for FindTitle. Ask is the
+// article Wikipedia may then be asked for, for an app that offers it; Says is how that goes.
 type Search struct {
-	Typed string
-	Rows  []Listed
-	None  string
+	Title     string
+	Typed     string
+	Rows      []Listed
+	None      string
+	Ask, Says string
+}
+
+// InItsWords stands under a thing that was found in what is told of it and not by its name.
+const InItsWords = "in its words"
+
+// within is what stands under a thing found so.
+func within(under string) string {
+	if under == "" {
+		return InItsWords
+	}
+	return under + "; " + InItsWords
 }
 
 // Told is s with what is said when it has found nothing.

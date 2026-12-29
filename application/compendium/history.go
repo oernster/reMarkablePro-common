@@ -47,6 +47,8 @@ type History struct {
 	// Ways are the app's own pages that the line of time leads to.
 	Ways   []told.Ref
 	Credit string
+	// Dates is how much room the dates have before the names of the moments; 0 for the usual.
+	Dates int
 
 	moments []*almanac.Moment // in the order of their years
 	people  []*almanac.Person // in the order they lived
@@ -183,7 +185,7 @@ func (h *History) line(at leaves.Link) (leaves.Leaf, bool) {
 			}
 			line.Bands = append(line.Bands, band)
 		}
-		rows := leaves.Items{First: dateWide, Across: across, Low: momentLow}
+		rows := leaves.Items{First: cmp.Or(h.Dates, dateWide), Across: across, Low: momentLow}
 		for _, m := range all[part.From:part.To] {
 			rows.Rows = append(rows.Rows, h.row(m))
 		}
@@ -243,7 +245,7 @@ func (h *History) moment(id string) (leaves.Leaf, bool) {
 		most = nearWithAShot
 	}
 	if near := after(same, m, most); len(near) > 0 {
-		rows := leaves.Items{First: dateWide, Low: momentLow}
+		rows := leaves.Items{First: cmp.Or(h.Dates, dateWide), Low: momentLow}
 		for _, o := range near {
 			rows.Rows = append(rows.Rows, h.row(o))
 		}

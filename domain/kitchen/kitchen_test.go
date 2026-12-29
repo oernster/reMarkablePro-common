@@ -107,7 +107,13 @@ func TestTheScalesOfTemperature(t *testing.T) {
 		t.Errorf("114 °C is %v °F and %v K", f, k)
 	}
 	want := []string{"238 °F is 114 °C"}
+	if got := Heat("Bake at 180 °C, 180°C or 180 degrees Celsius."); len(got) != 0 {
+		t.Errorf("a heat in °C is told as one in °F: %q", got)
+	}
 	if got := Heat("Boil to 238 °F, that is 238 degrees."); !slices.Equal(got, want) {
 		t.Errorf("the heat is %q", got)
+	}
+	if got := Heat("Preheat to 425 °F (220 °C) or 220C, never 220 °Celsius or 190°C."); !slices.Equal(got, []string{"425 °F is 218 °C"}) {
+		t.Errorf("a heat that is printed in °C is taken for °F: %q", got)
 	}
 }

@@ -51,7 +51,8 @@ type (
 
 	// Text is one line of words on the baseline Y. Where it has a Room it is made smaller to fit, down to
 	// Least. Halo is a white edge, for words that stand over lines. Cut is for words of the reader's, which may be
-	// of any length: what still does not fit is left out behind three points.
+	// of any length: what still does not fit is left out behind three points. Up is for words that stand, read from
+	// their foot up, with X at their baseline.
 	Text struct {
 		Words  string
 		X, Y   float64
@@ -63,6 +64,7 @@ type (
 		Ink    string
 		Halo   bool
 		Cut    bool
+		Up     bool
 	}
 
 	// Photo is a photograph, whole, in the middle of a box.

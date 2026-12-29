@@ -13,6 +13,7 @@ import (
 	"remarkablepro-common/domain/almanac"
 	"remarkablepro-common/domain/cited"
 	"remarkablepro-common/domain/dates"
+	"remarkablepro-common/domain/gallery"
 	"remarkablepro-common/domain/told"
 )
 
@@ -48,6 +49,12 @@ type Pages struct {
 	Of    *almanac.Almanac
 	Homes map[string]Home
 	Rooms map[string]Room
+	// Asides are what the app says under the words of a recipe; nil for nothing.
+	Asides func(*almanac.Recipe) []string
+	// Also is what an app says of a recipe in facts of its own, over those of its book; nil for nothing.
+	Also func(*almanac.Recipe) [][2]string
+	// Whose is how an app writes whose some words and photographs are; nil for the way of Credit.
+	Whose func([]cited.Words, []*gallery.Photograph) string
 }
 
 // Link is the page of what a Ref names, with its name; false for none.
@@ -153,6 +160,9 @@ func joined(of []string, by string) (out string) {
 
 // Credit is whose the words and the photographs of a page are.
 func (p Pages) Credit(words []cited.Words, shots ...string) string {
+	if p.Whose != nil {
+		return p.Whose(words, p.Of.Gallery.Held(shots))
+	}
 	var out []string
 	if said := Tellers(words); said != "" {
 		out = append(out, "Words: "+said+".")

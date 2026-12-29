@@ -68,6 +68,15 @@ func Open(book Book, settings Keeper, store atlas.Store[Page], books atlas.Noteb
 	return d
 }
 
+// Find is what a search finds, under the book's own name for it where it has one.
+func (d *Desk) Find(typed string) atlas.Search {
+	s := d.Desk.Find(typed)
+	if of, named := d.book.(Finder); named {
+		s.Title = of.FindTitle()
+	}
+	return s
+}
+
 // Front is the front page.
 func (d *Desk) Front() Front { return d.book.Front() }
 
@@ -167,7 +176,9 @@ func (t topic) Entries() (out []atlas.Findable[Page]) {
 		if e.Passing {
 			continue
 		}
-		out = append(out, atlas.Findable[Page]{Name: e.Name, Under: e.Under, Also: e.Also, Page: Page{e.Link}})
+		out = append(out, atlas.Findable[Page]{
+			Name: e.Name, Under: e.Under, Also: e.Also, Further: e.Further, Within: e.Within, Leads: e.Leads, Page: Page{e.Link},
+		})
 	}
 	return out
 }

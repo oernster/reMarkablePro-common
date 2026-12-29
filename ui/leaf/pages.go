@@ -11,10 +11,11 @@ import (
 )
 
 // Deps are what the composition root of an app hands over. Fault titles the screen that says the app
-// itself failed.
+// itself failed; Asks offers Wikipedia where Find finds nothing.
 type Deps struct {
 	loop.Tablet
 	Fault    string
+	Asks     bool
 	Desk     *leaves.Desk
 	Painters loop.Painters[*Painter]
 }
@@ -22,7 +23,7 @@ type Deps struct {
 // Run builds the run loop of an app of leaves, opening on its front page.
 func Run(d Deps) *loop.Loop {
 	return loop.New(d.Tablet, loop.Atlas{
-		Fault: d.Fault, Desk: d.Desk, Pages: &pages{desk: d.Desk, painters: d.Painters},
+		Fault: d.Fault, Asks: d.Asks, Desk: d.Desk, Pages: &pages{desk: d.Desk, painters: d.Painters},
 		Painter: func(l surface.Layout) loop.Painter { return d.Painters.For(l) },
 	})
 }

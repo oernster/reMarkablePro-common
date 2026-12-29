@@ -50,8 +50,17 @@ func (q Quoted) Told() []sources.Told {
 	}
 	for _, r := range q.Of.Recipes.All() {
 		for _, some := range [][]string{r.Printed, r.Amounts, r.Steps} {
-			add(r.ID, cited.Words{Sentences: some, From: r.From})
+			add(r.ID, cited.Words{Sentences: unheaded(some), From: r.From})
 		}
+	}
+	return out
+}
+
+// unheaded are the lines of a recipe as its source has them: a heading without the brackets that mark it here.
+func unheaded(lines []string) []string {
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		out[i], _ = almanac.Heading(l)
 	}
 	return out
 }

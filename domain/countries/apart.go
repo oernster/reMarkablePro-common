@@ -64,12 +64,20 @@ func (o *Outlines) Apart() *Outlines {
 			lands = append(lands, Land{Code: g.code, Names: []string{g.name}, Land: o.Rings.Land(own)})
 		}
 	}
+	with := map[int]bool{} // those counted with another
 	for i, l := range lands {
 		for _, name := range l.Names {
 			if code, known := counted[name]; known && l.Code == "" {
-				lands[i].Code = code
+				lands[i].Code, with[i] = code, true
 			}
 		}
 	}
-	return NewOutlines(o.Rings, lands)
+	shown := NewOutlines(o.Rings, lands)
+	// The letters name the country they belong to, wherever the map has it.
+	for i, l := range lands {
+		if first, has := shown.at[l.Code]; has && with[first] && !with[i] {
+			shown.at[l.Code] = i
+		}
+	}
+	return shown
 }

@@ -44,7 +44,8 @@ type Shown struct {
 type Laboratory struct {
 	Pages
 	Subject leaves.Subject
-	// Offered are the foods to choose from; Foods is whose figures they are.
+	// Offered are the foods to choose from; Foods is whose figures they are. With none there are no experiments by
+	// weight.
 	Offered []*almanac.Food
 	Foods   string
 	// Scale and Mixed are the parts of the scaler and of the mix at the first start, Want the batch wanted.
@@ -55,6 +56,9 @@ type Laboratory struct {
 	Marks                 []Mark
 	Cold, Hot, Each, Warm int
 	MarksCredit           string
+	// AtOnce is how many amounts of a recipe made more or less stand on a landscape and on a portrait page; more
+	// of them go on to another. Zero has all on one.
+	AtOnce [2]int
 	// What stands under each experiment, by its view.
 	Under map[string]Around
 }
@@ -64,6 +68,9 @@ func (l *Laboratory) mixed() parts { return parts{of: MixView, foods: l.Offered,
 
 // of are the parts of an experiment by its view; false for one without any.
 func (l *Laboratory) of(view string) (parts, bool) {
+	if len(l.Offered) == 0 {
+		return parts{}, false
+	}
 	switch view {
 	case ScalerView:
 		return l.scale(), true
@@ -102,8 +109,10 @@ const (
 
 // Rack adds the dials of the experiments to a rack.
 func (l *Laboratory) Rack(r dials.Rack) {
-	l.scale().rack(r)
-	l.mixed().rack(r)
+	if len(l.Offered) > 0 {
+		l.scale().rack(r)
+		l.mixed().rack(r)
+	}
 	r[wantDial] = dials.Dial{Least: leastWant, First: l.Want, Most: mostGrams, Per: 1, Taps: ByWeight}
 	n := len(l.Scales())
 	r[recipeDial] = dials.Dial{Most: n - 1, Per: 1, Taps: [][2]int{{n, 1}}}
@@ -123,6 +132,9 @@ func (l *Laboratory) Settled(r dials.Rack, s dials.Set, turned string) dials.Set
 	case fahrenheitDial:
 		return r.With(s, celsiusDial, r[celsiusDial].Of(kitchen.Celsius(r.In(s, fahrenheitDial))))
 	}
+	if len(l.Offered) == 0 {
+		return s
+	}
 	return l.mixed().settled(r, l.scale().settled(r, s))
 }
 
@@ -138,11 +150,14 @@ func (l *Laboratory) Times(id string) (leaves.Button, bool) {
 
 // Leaf is a page of these experiments; false where there is none.
 func (l *Laboratory) Leaf(at leaves.Link, d leaves.Reckoner) (leaves.Leaf, bool) {
+	if len(l.Offered) == 0 && (at.View == ScalerView || at.View == MixView) {
+		return leaves.Leaf{}, false
+	}
 	switch at.View {
 	case ScalerView:
 		return l.scaler(d), true
 	case TimesView:
-		return l.times(d), true
+		return l.times(d, at.From), true
 	case MixView:
 		return l.mix(d), true
 	case WarmthView:
@@ -199,7 +214,7 @@ func (l *Laboratory) scaler(d leaves.Reckoner) leaves.Leaf {
 	}
 }
 
-func (l *Laboratory) times(d leaves.Reckoner) leaves.Leaf {
+func (l *Laboratory) times(d leaves.Reckoner, from int) leaves.Leaf {
 	all := l.Scales()
 	r := all[d.At(recipeDial)]
 	by := kitchen.Batches[d.At(timesDial)]
@@ -220,18 +235,31 @@ func (l *Laboratory) times(d leaves.Reckoner) leaves.Leaf {
 		table.Rows = append(table.Rows, []string{a, now})
 	}
 	set := []leaves.Block{leaves.Settings{Rows: [][]leaves.Setting{{which}, {times}}}, leaves.Facts{Rows: bookOf(r)}}
-	amounts := []leaves.Block{leaves.Bar{Title: "Its amounts"}, table}
-	if len(r.Amounts) > recipesInTwo { // they need the room of the bar
-		amounts = amounts[1:]
+	listing := leaves.Listing{}
+	if n := len(table.Rows); l.AtOnce != [2]int{} && n > min(l.AtOnce[0], l.AtOnce[1]) {
+		listing = leaves.Listing{Rows: n, Wide: l.AtOnce[0], Tall: l.AtOnce[1]}
+	}
+	amounts := func(each int) []leaves.Block {
+		part := table
+		if listing.Rows > 0 {
+			p := leaves.PartOf(listing.Rows, each, from)
+			part.Rows = table.Rows[p.From:p.To]
+		}
+		if len(r.Amounts) > recipesInTwo { // they need the room of the bar
+			return []leaves.Block{part}
+		}
+		return []leaves.Block{leaves.Bar{Title: "Its amounts"}, part}
 	}
 	under := l.under(TimesView)
+	foot := []leaves.Button{{Label: "The recipe", Act: l.Act(told.Ref(almanac.RecipeSort + "/" + r.ID))}}
+	if len(l.Offered) > 0 {
+		foot = append(foot, leaves.Button{Label: "By weight", Act: leaves.To(leaves.At(l.Subject, ScalerView, ""))})
+	}
 	return leaves.Leaf{
 		Title: "Recipe scaler", Called: r.Name + ", more or less", Kind: WorkedOut, Credit: joined(some("Recipe: "+r.From.Name+", "+r.From.Licence+".", OnTheTablet), " "), Middle: Lab(l.Subject),
-		Foot: []leaves.Button{
-			{Label: "The recipe", Act: l.Act(told.Ref(almanac.RecipeSort + "/" + r.ID))}, {Label: "By weight", Act: leaves.To(leaves.At(l.Subject, ScalerView, ""))},
-			{Label: StartAgain, Act: leaves.Reset(recipeDial, timesDial)},
-		},
-		Wide: []leaves.Column{{Share: 1, Blocks: flat(set, under)}, {Share: drawnShare, Blocks: amounts}}, Tall: flat(set, amounts, under),
+		Foot:    append(foot, leaves.Button{Label: StartAgain, Act: leaves.Reset(recipeDial, timesDial)}),
+		Listing: listing,
+		Wide:    []leaves.Column{{Share: 1, Blocks: flat(set, under)}, {Share: drawnShare, Blocks: amounts(listing.Wide)}}, Tall: flat(set, amounts(listing.Tall), under),
 	}
 }
 

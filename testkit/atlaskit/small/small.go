@@ -51,6 +51,7 @@ type Desk struct {
 	Kept  *testkit.Kept[atlas.State[Page]]
 	Books *testkit.Notebooks[string]
 	Log   *testkit.Log
+	alter func([]atlas.Findable[Page]) // what Find finds, where a test has more to it
 }
 
 // Open is the desk with some bookmarks.
@@ -65,11 +66,19 @@ func Reopen(kept *testkit.Kept[atlas.State[Page]], books *testkit.Notebooks[stri
 
 // Named is Reopen for a desk whose subjects are called something else.
 func Named(kept *testkit.Kept[atlas.State[Page]], books *testkit.Notebooks[string], called func(Subject) string) *Desk {
-	d := &Desk{Kept: kept, Books: books, Log: &testkit.Log{}}
+	return (&Desk{Kept: kept, Books: books, Log: &testkit.Log{}}).open(called)
+}
+
+// Further is Open for a desk whose planets are found by what alter gives them besides.
+func Further(alter func([]atlas.Findable[Page])) *Desk {
+	return (&Desk{Kept: &testkit.Kept[atlas.State[Page]]{}, Books: &testkit.Notebooks[string]{}, Log: &testkit.Log{}, alter: alter}).open(nil)
+}
+
+func (d *Desk) open(called func(Subject) string) *Desk {
 	d.Desk = atlas.Open(atlas.Seam[Subject, Page]{
 		Page: &d.Now, Subjects: []Subject{Planets, Tides}, Topic: d.topic, NotFor: "Not for sailing.", Called: called,
 		On: func(p Page) atlas.Topic[Page] { return (&Desk{Now: p}).topic(p.Subject) },
-	}, kept, books, d.Log)
+	}, d.Kept, d.Books, d.Log)
 	return d
 }
 
@@ -115,6 +124,9 @@ func (t planets) Entries() (all []atlas.Findable[Page]) {
 		all = append(all, atlas.Findable[Page]{
 			Name: name, Under: "Planet", Also: []string{"no " + strconv.Itoa(i+1)}, Page: Page{Subject: Planets, Planet: i + 1},
 		})
+	}
+	if t.alter != nil {
+		t.alter(all)
 	}
 	return all
 }

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"remarkablepro-common/application/leaves"
+	"remarkablepro-common/domain/almanac"
 	"remarkablepro-common/ui/atlas"
 	"remarkablepro-common/ui/screens"
 	"remarkablepro-common/ui/theme"
@@ -242,7 +243,7 @@ func (b told) draw(x, y, w, _ float64, z int) {
 	}
 }
 
-// steps are numbered sentences.
+// steps are numbered sentences; a heading among them stands bold without a number.
 type steps struct {
 	plain
 	leaves.Steps
@@ -253,21 +254,33 @@ const (
 	stepBy          = 1.24
 )
 
+// row is how one of them is laid out: a heading in bold from the edge on, a step in from it.
+func (b steps) row(t string, w float64, z int) (rows []string, in float64, looks leaves.Looks) {
+	if name, is := almanac.Heading(t); is {
+		return b.s.broken(name, z, w, leaves.Bold), 0, leaves.Bold
+	}
+	return b.s.broken(t, z, w-stepIn, leaves.Plain), stepIn, leaves.Plain
+}
+
 func (b steps) high(w float64, z int) (sum float64) {
 	for _, t := range b.Steps.Steps {
-		sum += float64(len(b.s.broken(t, z, w-stepIn, leaves.Plain))*step(z, stepBy) + stepAir)
+		rows, _, _ := b.row(t, w, z)
+		sum += float64(len(rows)*step(z, stepBy) + stepAir)
 	}
 	return sum
 }
 func (b steps) most(w float64, z int) float64 { return b.high(w, z) }
 func (b steps) draw(x, y, w, _ float64, z int) {
 	const first = .95
-	from := max(b.First, 1)
-	for i, t := range b.Steps.Steps {
+	number := max(b.First, 1)
+	for _, t := range b.Steps.Steps {
 		at := y + first*float64(z)
-		b.s.say(strconv.Itoa(from+i), x, at, stepIn, z, leaves.Bold, leaves.Start, theme.Black)
-		rows := b.s.broken(t, z, w-stepIn, leaves.Plain)
-		b.s.lines(rows, x+stepIn, at, w-stepIn, z, step(z, stepBy), leaves.Plain, leaves.Start)
+		rows, in, looks := b.row(t, w, z)
+		if in > 0 {
+			b.s.say(strconv.Itoa(number), x, at, stepIn, z, leaves.Bold, leaves.Start, theme.Black)
+			number++
+		}
+		b.s.lines(rows, x+in, at, w-in, z, step(z, stepBy), looks, leaves.Start)
 		y += float64(len(rows)*step(z, stepBy) + stepAir)
 	}
 }

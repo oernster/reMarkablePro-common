@@ -7,6 +7,7 @@ import (
 	"image"
 	"maps"
 	"runtime"
+	"slices"
 	"sync"
 	"testing"
 
@@ -36,6 +37,9 @@ type Crawl struct {
 	Only leaves.Subject
 	// Leaves says which pages are left out, where they are others over again; nil leaves out none.
 	Leaves func(leaves.Link) bool
+	// Single has a button that sets dials followed only where no other dial was set, for an app whose choices
+	// would be endless together; its own test must try those that belong together.
+	Single bool
 }
 
 // Grey stands for every photograph.
@@ -200,6 +204,9 @@ func (c Crawl) look(f atlaskit.Fit, p *leaf.Painter, s state) (to []state) {
 			turned = append(turned, act)
 			continue
 		}
+		if c.Single && more(s.set, act) {
+			continue
+		}
 		d, kept := open(s.set)
 		leaf.Answer(d, act)
 		next := state{d.Page().Link, maps.Clone(kept.State)}
@@ -231,6 +238,19 @@ func (c Crawl) look(f atlaskit.Fit, p *leaf.Painter, s state) (to []state) {
 		c.turned(f, p, open, s, turned, by)
 	}
 	return to
+}
+
+// more says that dials were set which an act that sets some leaves as they are.
+func more(set dials.Set, act leaves.Act) bool {
+	if act.Kind == leaves.Goes || len(act.Sets) == 0 {
+		return false
+	}
+	for dial := range set {
+		if !slices.ContainsFunc(act.Sets, func(p leaves.Preset) bool { return p.Dial == dial }) {
+			return true
+		}
+	}
+	return false
 }
 
 // sameList says that two places are pages of one list.

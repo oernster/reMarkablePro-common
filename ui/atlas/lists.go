@@ -1,6 +1,7 @@
 package atlas
 
 import (
+	"cmp"
 	"image"
 
 	"remarkablepro-common/application/atlas"
@@ -60,7 +61,7 @@ func (p *Painter) Bookmarks(rows []atlas.Listed, keeps, written bool, note strin
 // Find draws the search: what has been typed, a page of what it found, else what
 // is said when it finds none and the keyboard.
 func (p *Painter) Find(of atlas.Search, page int) Drawn {
-	return p.Searching(atlas.FindTitle, of, page, Look, Key)
+	return p.Searching(cmp.Or(of.Title, atlas.FindTitle), of, page, Look, Key)
 }
 
 // Searching is Find for a search of an app's own: look is what a row asks for and key what a
@@ -77,7 +78,10 @@ func (p *Painter) Searching(title string, of atlas.Search, page int, look, key A
 	if of.None != "" {
 		const down = 66
 		first := at.Found[0]
-		s.Warn(of.None, image.Pt(first.Min.X, first.Min.Y+down), first.Dx(), 2)
+		s.Warn(of.None, image.Pt(first.Min.X, first.Min.Y+down), s.roomOf(of, first), 2)
+	}
+	if of.Ask != "" {
+		s.offered(of.Says)
 	}
 	s.Board(key)
 	s.Bar(page, pages)

@@ -200,13 +200,17 @@ func Sum(masses []float64) (all float64) {
 	return all
 }
 
-// Heat finds temperatures in °F in a text and answers each with it in °C, to a whole degree.
+// Heat finds temperatures in °F in a text and answers each with it in °C, to a whole degree. One that the text gives in
+// °C is passed over.
 func Heat(printed string) (out []string) {
 	for _, of := range degrees.FindAllStringSubmatch(printed, -1) {
+		if strings.HasPrefix(strings.TrimSpace(of[2]), "C") {
+			continue
+		}
 		f, _ := strconv.ParseFloat(of[1], 64) // digits alone
 		out = append(out, of[1]+" °F is "+strconv.Itoa(int(Celsius(f)+.5))+" °C")
 	}
 	return slices.Compact(out)
 }
 
-var degrees = regexp.MustCompile(`(\d{3}) ?(?:°|degrees|deg\.|º)(?: ?F| Fahrenheit)?`)
+var degrees = regexp.MustCompile(`(\d{3}) ?(?:°|degrees|deg\.|º)( ?F\b| ?Fahrenheit| ?C\b| ?Celsius)?`)

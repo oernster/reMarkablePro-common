@@ -77,6 +77,9 @@ func TestTheListsFit(t *testing.T) {
 		}
 		f.Fits("nothing typed", p.Find(words.Search{}, 0))
 		f.Fits("nothing found", p.Find(words.Search{Typed: strings.Repeat("w", 24)}.Told(), 0))
+		for _, says := range atlaskit.Coming {
+			f.Fits("Wikipedia offered", p.Find(words.Search{Typed: strings.Repeat("w", 24)}.Told().Asking(func(string) string { return says }), 0))
+		}
 		f.EachPage("the search", func(page int) atlas.Drawn { return p.Find(words.Search{Typed: "p", Rows: many()}, page) })
 
 		var notes []words.Written
@@ -262,5 +265,20 @@ func TestDashes(t *testing.T) {
 				f.Errorf("dash %d is not where it should be", i)
 			}
 		}
+	})
+}
+
+// The search has the name it is given; with none it has the shared one.
+func TestTheSearchIsNamed(t *testing.T) {
+	over(t, func(f atlaskit.Fit, p *atlas.Painter) {
+		shown := func(title string) []uint8 { return p.Find(words.Search{Title: title}, 0).Frame.Pix }
+		if !slices.Equal(shown(""), shown(words.FindTitle)) {
+			f.Errorf("a search with no name has not the shared one")
+		}
+		const own = "Find anything told"
+		if slices.Equal(shown(own), shown("")) {
+			f.Errorf("a search called %q has the shared name", own)
+		}
+		f.Fits("a search of its own name", p.Find(words.Search{Title: own}, 0))
 	})
 }

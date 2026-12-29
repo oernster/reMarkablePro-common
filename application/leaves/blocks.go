@@ -149,7 +149,7 @@ type (
 	// Told are headings, each with what stands under it.
 	Told struct{ Parts [][2]string }
 
-	// Steps are numbered sentences, from First on; 0 for 1.
+	// Steps are numbered sentences, from First on; 0 for 1. One in square brackets names a part and has no number.
 	Steps struct {
 		Steps []string
 		First int
