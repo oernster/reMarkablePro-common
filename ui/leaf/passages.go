@@ -38,7 +38,11 @@ func (b bar) draw(x, y, w, _ float64, _ int) {
 		b.s.say(b.Right, x+w-inside, y+rightDown, room, rightPx, leaves.Plain, leaves.End, theme.White)
 		room -= b.s.width(b.Right, rightPx, leaves.Plain) + apart
 	}
-	b.s.fit(b.Title, x+inside, y+down, room, headPx, atlas.LeastPx, leaves.Bold, leaves.Start, theme.White)
+	title, px := b.Title, headPx
+	if b.Cut {
+		title, px = b.s.short(title, room, px, leaves.Bold)
+	}
+	b.s.fit(title, x+inside, y+down, room, px, atlas.LeastPx, leaves.Bold, leaves.Start, theme.White)
 }
 
 // said is sentences run together, the first n of them.
@@ -205,8 +209,9 @@ func (b big) draw(x, y, w, h float64, _ int) {
 	b.s.Fill(r, fill)
 	b.s.Outline(r, edge, theme.Black)
 	room := w - inside - inside
-	b.s.fit(b.Label, x+inside, y+h/2+15, room, labelPx, atlas.LeastPx, leaves.Plain, leaves.Start, theme.On(fill))
-	b.s.fit(b.Value, x+w-inside, y+h/2+21, room-apart-b.s.width(b.Label, labelPx, leaves.Plain), valuePx, atlas.LeastPx, leaves.Bold, leaves.End, theme.On(fill))
+	label := max(room/2, room-apart-b.s.width(b.Value, valuePx, leaves.Bold))
+	b.s.fit(b.Label, x+inside, y+h/2+15, label, labelPx, atlas.LeastPx, leaves.Plain, leaves.Start, theme.On(fill))
+	b.s.fit(b.Value, x+w-inside, y+h/2+21, max(room/2-apart, room-apart-b.s.width(b.Label, labelPx, leaves.Plain)), valuePx, atlas.LeastPx, leaves.Bold, leaves.End, theme.On(fill))
 }
 
 // told are headings, each with what stands under it.

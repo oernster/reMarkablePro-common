@@ -99,6 +99,8 @@ func (d *Desk) Do(a Act) {
 		}
 	case Resets:
 		d.set = d.set.Without(a.Dials...)
+	case Writes:
+		d.page = Page{a.Do()}
 	}
 	if maps.Equal(was, d.set) {
 		return
@@ -162,6 +164,9 @@ func (t topic) Lead()  { t.page.Place = Place{} }
 // Entries are the things that Find finds.
 func (t topic) Entries() (out []atlas.Findable[Page]) {
 	for _, e := range t.book.Entries(t.of) {
+		if e.Passing {
+			continue
+		}
 		out = append(out, atlas.Findable[Page]{Name: e.Name, Under: e.Under, Also: e.Also, Page: Page{e.Link}})
 	}
 	return out

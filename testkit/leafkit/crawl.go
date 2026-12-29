@@ -32,6 +32,10 @@ type Crawl struct {
 	Least int
 	// Fronts are the front pages of other days, each of which must hold its words as well.
 	Fronts []leaves.Front
+	// Only keeps to the pages of one subject, for a second crawl over other words of the reader's; 0 is all.
+	Only leaves.Subject
+	// Leaves says which pages are left out, where they are others over again; nil leaves out none.
+	Leaves func(leaves.Link) bool
 }
 
 // Grey stands for every photograph.
@@ -99,18 +103,8 @@ func (c Crawl) Everywhere(t *testing.T) {
 			t.Parallel()
 			all := &found{seen: map[string]bool{}}
 			all.more = sync.NewCond(&all.mu)
-			for i := range c.Book.Subjects() {
-				all.todo = append(all.todo, state{at: leaves.At(leaves.Subject(i+1), "", ""), set: dials.Set{}})
-			}
-			for i := range c.Book.Subjects() {
-				for _, e := range c.Book.Entries(leaves.Subject(i + 1)) {
-					all.todo = append(all.todo, state{at: e.Link, set: dials.Set{}})
-				}
-			}
-			all.todo = append(all.todo, state{set: dials.Set{}})
-			first := all.todo
-			all.todo, all.doing = nil, 1
-			all.did(first)
+			all.doing = 1
+			all.did(c.starts())
 			var work sync.WaitGroup
 			for range max(1, runtime.NumCPU()/2) {
 				work.Add(1)
@@ -127,6 +121,24 @@ func (c Crawl) Everywhere(t *testing.T) {
 			t.Logf("%d pages", len(all.seen))
 		})
 	}
+}
+
+// starts are the pages that the crawl sets out from: the front page, each subject and all that Find finds.
+func (c Crawl) starts() (out []state) {
+	if c.Only == 0 {
+		out = append(out, state{set: dials.Set{}})
+	}
+	for i := range c.Book.Subjects() {
+		of := leaves.Subject(i + 1)
+		if c.Only != 0 && c.Only != of {
+			continue
+		}
+		out = append(out, state{at: leaves.At(of, "", ""), set: dials.Set{}})
+		for _, e := range c.Book.Entries(of) {
+			out = append(out, state{at: e.Link, set: dials.Set{}})
+		}
+	}
+	return out
 }
 
 // fronts holds the front pages of other days to their rules.
@@ -181,6 +193,9 @@ func (c Crawl) look(f atlaskit.Fit, p *leaf.Painter, s state) (to []state) {
 	drawn := leaf.Shown(d, p, says)
 	var turned []leaves.Act
 	for i, act := range acts(drawn) {
+		if act.Kind == leaves.Writes { // the app's own tests do those: here they would change it for every page
+			continue
+		}
 		if act.Kind == leaves.Turns {
 			turned = append(turned, act)
 			continue
@@ -197,9 +212,20 @@ func (c Crawl) look(f atlaskit.Fit, p *leaf.Painter, s state) (to []state) {
 		if act.Kind != leaves.Resets && next.String() == what {
 			f.Errorf("%s: the place %d leads to where the reader is", what, i)
 		}
-		to = append(to, next)
+		if (c.Only == 0 || c.Only == next.at.Subject) && (c.Leaves == nil || !c.Leaves(next.at)) {
+			to = append(to, next)
+		}
 	}
-	f.Boxes(what, drawn.Drawn)
+	var pens []image.Rectangle
+	for _, of := range drawn.Pens {
+		pens = append(pens, of.Area.Inset(-screens.ButtonEdge)) // its frame is round it
+	}
+	for _, s := range drawn.Spots { // a large button that changes something has one word in it
+		if s.Act == leaf.Does && drawn.Acts[s.At](s.Box.Min).Kind == leaves.Writes {
+			pens = append(pens, s.Box.Inset(-screens.ButtonEdge))
+		}
+	}
+	f.Boxes(what, drawn.Drawn, pens...)
 	f.Fits(what, drawn.Drawn)
 	for _, by := range []int{-1, 1} {
 		c.turned(f, p, open, s, turned, by)

@@ -63,6 +63,11 @@ another. `application/leaves`, `application/compendium` and `ui/leaf` are tested
 made up for them, `sample` and `larder`: every tap in both layouts, a golden image of each kind of
 page and one page with too much on it, which must say so.
 
+`domain/record` and `application/diary` are tested on a third, `ledger`, with a reader who taps, types and writes: entries begun, left
+empty, changed and deleted; numbers given once and never again; a save that fails, which keeps the words on the page; a recipe copied, made
+into a batch and costed, an unknown price named; copies out and in, one brought in twice adding nothing. `infrastructure/records`: entries
+after a restart, a file that cannot be read moved aside, copies cut short or of another app refused with nothing changed.
+
 `domain/ink`: how wide each pen draws; a rubber splitting a line in two; what is inside a
 loop; moving, resizing, mirroring and turning; which strokes become a shape and which stay
 as written; layers and pages.

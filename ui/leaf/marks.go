@@ -30,6 +30,8 @@ func (s *setter) mark(m leaves.Mark, x, y float64) {
 		s.text(m, x, y)
 	case leaves.Photo:
 		s.Photographs(s.p.photographs, max(m.W, m.H) <= SmallSide, false, atlas.Shown{Key: m.Picture.Key, Held: true, Box: inBox(m.Picture, rectOf(x+m.X, y+m.Y, m.W, m.H))})
+	case leaves.Hand:
+		s.hand(m.Strokes, x+m.X, y+m.Y, m.W, m.H, m.Most, m.Middled)
 	case leaves.Tap:
 		s.does(rectOf(x+m.X, y+m.Y, m.W, m.H), m.Act)
 	case leaves.Lands:
@@ -84,7 +86,7 @@ func boxOf(at [][2]float64) (r image.Rectangle, upright bool) {
 	return rectOf(at[0][0], at[0][1], at[2][0]-at[0][0], at[2][1]-at[0][1]), true
 }
 
-// inkOn is what the pattern of a fill is drawn in: whichever of black and white reads best on its hue, but
+// inkOn is what the pattern of a fill is drawn in: whichever of black and white reads best on its hue;
 // white for level lines on cyan, which black ones would turn into another colour.
 func inkOn(fill leaves.Fill) color.RGBA {
 	if fill.Hue == leaves.Cyan && fill.Pattern == "level" {
@@ -147,6 +149,9 @@ func (s *setter) text(m leaves.Text, x, y float64) {
 	}
 	if least == 0 {
 		least = m.Px
+	}
+	if m.Cut {
+		m.Words, m.Px = s.short(m.Words, room, m.Px, m.Looks)
 	}
 	px := m.Px
 	for px > least && s.width(m.Words, px, m.Looks) > room {

@@ -12,8 +12,6 @@ import (
 )
 
 const (
-	// fine is how many whole numbers a unit of the page is kept in.
-	fine = 10
 	// each is how many numbers a point takes: its x, y and width.
 	each = 3
 )
@@ -63,7 +61,7 @@ func packed(points []ink.Point) []int {
 	var last [each]int
 	for _, p := range points {
 		for i, v := range [each]float64{p.X, p.Y, p.W} {
-			whole := int(math.Round(v * fine))
+			whole := int(math.Round(v * ink.Fine))
 			out = append(out, whole-last[i])
 			last[i] = whole
 		}
@@ -78,7 +76,7 @@ func unpacked(numbers []int) []ink.Point {
 		for n := range sum {
 			sum[n] += numbers[i*each+n]
 		}
-		out[i] = ink.Point{X: float64(sum[0]) / fine, Y: float64(sum[1]) / fine, W: float64(sum[2]) / fine}
+		out[i] = ink.Point{X: float64(sum[0]) / ink.Fine, Y: float64(sum[1]) / ink.Fine, W: float64(sum[2]) / ink.Fine}
 	}
 	return out
 }

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"remarkablepro-common/application/leaves"
+	"remarkablepro-common/domain/ink"
 )
 
 // letterWide is how wide a letter is of its size, near enough for a drawing with no fonts to measure by.
@@ -66,8 +67,8 @@ func (p *Page) whole(v reflect.Value) {
 	case leaves.Act:
 		p.Acts = append(p.Acts, of)
 		return
-	case leaves.Lands:
-		return // the whole world's outlines
+	case leaves.Lands, ink.Stroke:
+		return // the whole world's outlines; what no letters are in
 	case leaves.Button:
 		p.Ways[of.Label] = of.Act
 	}

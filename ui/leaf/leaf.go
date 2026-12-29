@@ -36,6 +36,7 @@ const (
 type Drawn struct {
 	atlas.Drawn
 	Acts []Action
+	Pens []Penned
 }
 
 // Action answers what a tap at a pixel of a place does.
@@ -48,13 +49,14 @@ type Painter struct {
 	photographs *atlas.Photographs
 	widths      map[wordKey]float64
 	has         func(rune) bool // the letters the font has
+	fonts       *canvas.Fonts
 }
 
 // New is a painter of layout l for the app about describes, whose motto stands on its front page.
 func New(l surface.Layout, fonts *canvas.Fonts, about screens.About, motto string, from atlas.Pictures) *Painter {
 	return &Painter{
 		Painter: atlas.New(atlas.For(l), fonts, about, atlas.Firsts{}), motto: motto,
-		photographs: atlas.NewPhotographs(from), widths: map[wordKey]float64{}, has: atlas.Has(fonts),
+		photographs: atlas.NewPhotographs(from), widths: map[wordKey]float64{}, has: atlas.Has(fonts), fonts: fonts,
 	}
 }
 
@@ -63,6 +65,7 @@ type setter struct {
 	*atlas.Sheet
 	p     *Painter
 	acts  []Action
+	pens  []Penned
 	later []atlas.Shown // photographs, which are read side by side at the end
 	small []atlas.Shown
 	edges []image.Rectangle // lines round some of them
@@ -89,7 +92,7 @@ func (s *setter) place(act leaves.Act) (atlas.Act, int) {
 	return Does, len(s.acts) - 1
 }
 
-func (s *setter) finished(d atlas.Drawn) Drawn { return Drawn{Drawn: d, Acts: s.acts} }
+func (s *setter) finished(d atlas.Drawn) Drawn { return Drawn{Drawn: d, Acts: s.acts, Pens: s.pens} }
 
 // pictures draws the photographs that were put off.
 func (s *setter) pictures() {

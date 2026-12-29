@@ -21,8 +21,9 @@ type Box struct {
 
 // BoxLook is how what is in a box is drawn. Typed words are Px large in Most lines at
 // most, Step apart; Inside is what is left free at each side, Rule how far from the
-// foot the line to write on is and Over how far over that the words stand.
-type BoxLook struct{ Px, Step, Most, Inside, Rule, Over int }
+// foot the line to write on is and Over how far over that the words stand. One with Lines
+// has so many to write on instead, evenly down the box; typed words stand in the middle of it.
+type BoxLook struct{ Px, Step, Most, Inside, Rule, Over, Lines int }
 
 // Fill draws what is in the box again as far as part of it shows, inside its edge.
 func (b Box) Fill(frame *image.RGBA, fonts *canvas.Fonts, w ink.Words, part image.Rectangle) {
@@ -32,15 +33,49 @@ func (b Box) Fill(frame *image.RGBA, fonts *canvas.Fonts, w ink.Words, part imag
 	}
 	in, look := canvas.Over(fonts, frame.SubImage(part).(*image.RGBA)), b.Look
 	in.Fill(part, theme.White)
-	left, right, foot := b.Area.Min.X+look.Inside, b.Area.Max.X-look.Inside, b.Area.Max.Y-look.Rule
-	in.Fill(image.Rect(left, foot, right, foot+1).Intersect(part), theme.Black)
+	left, right := b.Area.Min.X+look.Inside, b.Area.Max.X-look.Inside
 	lines := screens.Wrapped(in, w.Typed, right-left, look.Most, look.Px, canvas.Sans)
+	last := b.Area.Max.Y - look.Rule - look.Over // the baseline of the last of them
+	if look.Lines > 0 {
+		last = b.Area.Min.Y + b.Area.Dy()/2 + (len(lines)-1)*look.Step/2 + screens.LabelDrop(look.Px)
+	}
+	if look.Lines == 0 || w.Typed == "" {
+		for _, y := range b.rules() {
+			in.Fill(image.Rect(left, y, right, y+1).Intersect(part), theme.Black)
+		}
+	}
 	for i, words := range lines {
-		in.StyledText(words, left, foot-look.Over-(len(lines)-1-i)*look.Step, look.Px, canvas.Sans, theme.Black, canvas.Start)
+		in.StyledText(words, left, last-(len(lines)-1-i)*look.Step, look.Px, canvas.Sans, theme.Black, canvas.Start)
 	}
 	for _, st := range w.Strokes {
 		Ink(in.Img, st, func(p ink.Point) ink.Point { return b.OnScreen(p, false) })
 	}
+}
+
+// rules are how far down the screen the lines to write on are.
+func (b Box) rules() (out []int) {
+	const over = 6 // a line stands over the foot of its part of the box by a part in so many
+	if b.Look.Lines == 0 {
+		return []int{b.Area.Max.Y - b.Look.Rule}
+	}
+	for i := range b.Look.Lines {
+		out = append(out, b.Area.Min.Y+(over*(i+1)-1)*b.Area.Dy()/(over*b.Look.Lines))
+	}
+	return out
+}
+
+// Fitted is how large a unit is drawn in an area so that all of some strokes shows there, no larger than
+// a pixel.
+func Fitted(strokes []ink.Stroke, area image.Rectangle) float64 {
+	b := ink.Covered(strokes)
+	by := 1.0
+	if b.X1 > 0 {
+		by = min(by, float64(area.Dx())/b.X1)
+	}
+	if b.Y1 > 0 {
+		by = min(by, float64(area.Dy())/b.Y1)
+	}
+	return by
 }
 
 // Small draws what of some strokes is within an area of their own units in r, all of it and

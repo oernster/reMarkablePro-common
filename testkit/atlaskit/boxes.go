@@ -2,6 +2,7 @@ package atlaskit
 
 import (
 	"image"
+	"slices"
 
 	"remarkablepro-common/ui/atlas"
 	"remarkablepro-common/ui/theme"
@@ -15,9 +16,12 @@ const (
 
 // Boxes holds a page to framing nothing that is not there: no frame as large as a picture's stands
 // empty or has only a line of words in it. It is asked before Fits, which hands the frame back.
-func (f Fit) Boxes(what string, d atlas.Drawn) {
+func (f Fit) Boxes(what string, d atlas.Drawn, pens ...image.Rectangle) {
 	f.Helper()
 	for _, r := range EmptyBoxes(d.Frame) {
+		if slices.ContainsFunc(pens, r.In) {
+			continue
+		}
 		f.Errorf("%s: the box at %v is empty", what, r)
 	}
 }

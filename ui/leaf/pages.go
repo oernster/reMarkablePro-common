@@ -7,6 +7,7 @@ import (
 	"remarkablepro-common/domain/surface"
 	"remarkablepro-common/ui/atlas"
 	"remarkablepro-common/ui/atlas/loop"
+	"remarkablepro-common/ui/writing"
 )
 
 // Deps are what the composition root of an app hands over. Fault titles the screen that says the app
@@ -31,12 +32,26 @@ type pages struct {
 	desk     *leaves.Desk
 	painters loop.Painters[*Painter]
 	acts     []Action // of the frame drawn last
+	ready    *Drawn   // a frame drawn to know its boxes, which is to show next
+}
+
+// Boxes are those of the page showing to write in; nil for one with none.
+func (a *pages) Boxes(l surface.Layout) writing.Boxed {
+	a.ready = nil
+	if !a.desk.Penned() {
+		return nil
+	}
+	return &penned{pages: a, draw: func() Drawn { return Shown(a.desk, a.painters.For(l), "") }}
 }
 
 // Page is what is showing, drawn.
 func (a *pages) Page(l surface.Layout, says string) atlas.Drawn {
-	d := Shown(a.desk, a.painters.For(l), says)
-	a.acts = d.Acts
+	d := a.ready
+	if d == nil || says != "" {
+		drawn := Shown(a.desk, a.painters.For(l), says)
+		d = &drawn
+	}
+	a.ready, a.acts = nil, d.Acts
 	return d.Drawn
 }
 

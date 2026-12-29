@@ -7,6 +7,7 @@ package leaves
 import (
 	"remarkablepro-common/application/atlas"
 	"remarkablepro-common/domain/dials"
+	"remarkablepro-common/domain/ink"
 )
 
 // Column is a part of the landscape page, as wide as its share of all.
@@ -52,6 +53,9 @@ type Entry struct {
 	// Key is what its notebook is kept under; empty for what no one writes about.
 	Key  string
 	Link Link
+	// Passing is one of the reader's own, which comes and goes: Find, whose list is made once, leaves it
+	// out while its notebook is found by Key.
+	Passing bool
 }
 
 // Tile is a subject on the front page: Draw is over its name and Count.
@@ -87,6 +91,16 @@ type Book interface {
 	Settled(set dials.Set, turned string) dials.Set
 	// NotFor ends every subject's part of About these figures.
 	NotFor() string
+}
+
+// Jotter is a Book with pages that are written on: each Pen of a page names the place its words go to.
+type Jotter interface {
+	// Penned says whether a subject has such pages.
+	Penned(of Subject) bool
+	// Put has other words in a place. Keep saves what was put; it answers whether the page showing has
+	// something else to say for it.
+	Put(slot string, w ink.Words)
+	Keep() (says bool)
 }
 
 // PagesOf are pages of a subject that are of no one thing, each found by its title.

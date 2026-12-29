@@ -62,9 +62,12 @@ domain/harvests           what a country grew year by year with the flag of each
 domain/molecules          a molecule's atoms and bonds as they lie on a page
 domain/almanac            everything an app tells of a subject: Things, Moments, People, Recipes, Patents, Warnings and
                           Foods, each found by a Ref, with what is wrong among them (Faults)
-domain/kitchen            a recipe's amounts made more or less in the units they are printed in (Made, Scaled), what a
-                          mix holds (Mix), a temperature on three scales
+domain/kitchen            a recipe's amounts made more or less in the units they are printed in (Made, Scaled), by weight or in
+                          pieces (Weighed), what a mix holds (Mix), a temperature on three scales
 domain/dials              what the reader of a laboratory sets: a Dial with its limits and steps, a Rack of them, a Set
+domain/record             what a reader writes down of their own: an Entry of a sort its app names, with its Fields, its
+                          ingredients and its log of temperatures; each change answers another entry
+domain/hand               the strokes of a plain hand, for sample words that look written (Lines)
 application/logging       the Logger port
 application/credits       who made what an atlas shows, in words: the line under a page (Line), a source under its words
                           (Source), a picture's (Picture), those of About these figures (Sources), what several
@@ -85,6 +88,9 @@ application/compendium    the pages of an almanac as leaves: one of a thing, lis
                           people and patents, a recipe, the experiments of a kitchen (Laboratory)
 application/journal       dated entries of an app's own kind (Entry), the latest first: kept, changed, removed with their
                           notebooks, copied as a table; the words that say what came of it
+application/diary         the reader's own entries in an app of leaves (Open): begun, written by pen or keys, chosen from a list,
+                          deleted after asking; recipes with their batches and costs, a few entries side by side, copies out and
+                          in; the pieces an app builds pages of its own with
 application/stamp         how dates and times are written; the update line, Updated
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/reading       articles fetched once, kept with their pictures (Stock) and worded with their credits
@@ -118,7 +124,7 @@ infrastructure/sources    holds what is built into an atlas to its sources: arti
                           answers (Holding, Command) and its tables of credits (Credited); never in an app
 infrastructure/photographs  the two files of each built-in photograph, by its key (Name, Read)
 infrastructure/compendium an almanac read from its files (Read, File) and held to its sources (Quoted: Told, Credits, Parts)
-infrastructure/clock      the tablet's day (Today)
+infrastructure/clock      the tablet's day (Today); one that stands still, for pictures (On)
 infrastructure/rings      a map's rings in a file of built-in data (Pack, Unpack); for the commands that make one, the
                           lands of a published GeoJSON file put on the grid, each different ring once (Table,
                           Features, Collect)
@@ -133,7 +139,8 @@ infrastructure/answers    what a server answered kept in a folder for such a com
 infrastructure/library    reading.Library: the kept articles, a file each, with an index
 infrastructure/shelf      the four adapters above and below put together over one folder (Open);
                           with the paced client for an app that asks Wikipedia for more (OpenAsking)
-infrastructure/statefile  what an app remembers, one versioned JSON file; one that cannot be read is moved aside
+infrastructure/statefile  what an app remembers, one versioned JSON file; one that cannot be read is moved aside;
+                          a file of the reader's own (NewOwn), which is never written over while the one before it cannot be moved aside
 infrastructure/launch     an app's start under AppLoad: its folders, its log, its window (Start), its handwritten notes with
                           the pen connected (Session.Notebooks); the marker itself for an app that measures it (Session.Written)
 infrastructure/kept       pictures fetched once and kept in a folder as sent (Pictures); Prune removes those no
@@ -153,6 +160,8 @@ infrastructure/qtfb       the AppLoad qtfb screen client: frames, taps, turns; d
                           one that is written on, the pen's movements, parts of a frame and the ultra fast mode
 infrastructure/notebooks  handwritten pages kept, a file for each thing written about under a name the app gives; a
                           damaged one is set aside; ByNumber names them by the numbers of a journal's entries
+infrastructure/records    a diary's entries in one file (At) and its copies, a folder for each day (CopiesIn): a copy that is
+                          not whole or not the app's is refused with the place of its fault
 infrastructure/table      a journal's copy, a CSV file, written whole and read back (File)
 infrastructure/strokes    ink as the files that hold it have it; as lines a web page can draw (Lines)
 infrastructure/webcopy    what a reader recorded as one web page that needs nothing but itself, handwriting drawn (Copies);
@@ -207,7 +216,7 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
 ui/leaf                   leaves measured and drawn on an atlas's frame (Painter, Shown); what a tap on one does; the
                           loop of an app of leaves (Run)
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
-ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by
+ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by; a diary's entries, written by hand (ByHand)
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by; the same as lines (Lines)
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/screens                the shared screens: geometry, painting, the loops
@@ -229,8 +238,8 @@ testkit/atlaskit          an atlas under test: its frames say what was drawn (Sa
                           (DatesStay); small is an atlas made up for the tests here
 testkit/sourcekit         a folder of kept answers for testing the command that makes an app's data
 testkit/leafkit           walks every tap of an app of leaves, drawn in both layouts (Crawl) or not drawn at all
-                          (Walk); what a page says in words (Says); sample and larder are two such
-                          apps made up for the tests here
+                          (Walk); what a page says in words (Says); a reader who taps, types and writes (Reader); sample,
+                          larder and ledger are three such apps made up for the tests here
 cmd/packcountries         makes the map of the countries from its published source
 tests/structural          runs the guards over this tree
 ```

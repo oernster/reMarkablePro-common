@@ -5,6 +5,7 @@ import (
 
 	"remarkablepro-common/domain/countries"
 	"remarkablepro-common/domain/geography"
+	"remarkablepro-common/domain/ink"
 )
 
 // Room is what a drawing has: its size in pixels and the width words take in the real font.
@@ -49,7 +50,8 @@ type (
 	}
 
 	// Text is one line of words on the baseline Y. Where it has a Room it is made smaller to fit, down to
-	// Least. Halo is a white edge, for words that stand over lines.
+	// Least. Halo is a white edge, for words that stand over lines. Cut is for words of the reader's, which may be
+	// of any length: what still does not fit is left out behind three points.
 	Text struct {
 		Words  string
 		X, Y   float64
@@ -60,12 +62,22 @@ type (
 		Room   float64
 		Ink    string
 		Halo   bool
+		Cut    bool
 	}
 
 	// Photo is a photograph, whole, in the middle of a box.
 	Photo struct {
 		Picture    Picture
 		X, Y, W, H float64
+	}
+
+	// Hand is words written by hand, whole within a box and no larger than Most pixels to a unit of
+	// theirs, from its left or in its middle.
+	Hand struct {
+		Strokes    []ink.Stroke
+		X, Y, W, H float64
+		Most       float64
+		Middled    bool
 	}
 
 	// Tap makes a box answer.
@@ -91,6 +103,7 @@ func (Poly) mark()  {}
 func (Disc) mark()  {}
 func (Text) mark()  {}
 func (Photo) mark() {}
+func (Hand) mark()  {}
 func (Tap) mark()   {}
 func (Lands) mark() {}
 
@@ -165,6 +178,9 @@ func Shifted(of []Mark, x, y float64) []Mark {
 			m.X, m.Y = m.X+x, m.Y+y
 			out = append(out, m)
 		case Photo:
+			m.X, m.Y = m.X+x, m.Y+y
+			out = append(out, m)
+		case Hand:
 			m.X, m.Y = m.X+x, m.Y+y
 			out = append(out, m)
 		case Tap:

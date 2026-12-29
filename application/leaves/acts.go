@@ -30,6 +30,7 @@ const (
 	Reads       // the article about the page
 	Turns       // the dials of Dials by one step, up or down as By says
 	Resets      // the dials of Dials to the first start
+	Writes      // what the app itself does with Do, as to an entry of the reader's own
 )
 
 // Preset is a dial with what it is put at.
@@ -45,6 +46,7 @@ type Act struct {
 	Dials []string
 	By    int
 	Sets  []Preset
+	Do    func() Link
 }
 
 // Does says that a tap on it does something.
@@ -64,6 +66,9 @@ func Put(sets ...Preset) Act { return Act{Sets: sets} }
 
 // Reset puts dials back.
 func Reset(dials ...string) Act { return Act{Kind: Resets, Dials: dials} }
+
+// Write has the app do something to what the reader has written, then goes to where do says.
+func Write(do func() Link) Act { return Act{Kind: Writes, Do: do} }
 
 // Button is a labelled way to do something; On is one that says what is chosen.
 type Button struct {

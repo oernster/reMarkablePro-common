@@ -79,13 +79,20 @@ func (w Walk) Everywhere(t *testing.T) {
 	t.Logf("%d pages", len(seen))
 }
 
-// behind holds each subject to having things to find and somebody whose they are.
+// behind holds each subject to having things to find and somebody whose they are. One that the reader writes
+// has nothing to find until something is written.
 func (w Walk) behind(t *testing.T) {
 	for i, name := range w.Book.Subjects() {
-		if of := leaves.Subject(i + 1); len(w.Book.Entries(of)) == 0 || len(w.Book.Behind(of)) == 0 {
+		if of := leaves.Subject(i + 1); len(w.Book.Entries(of)) == 0 && !written(w.Book, of) || len(w.Book.Behind(of)) == 0 {
 			t.Errorf("%s: nothing to find or nobody behind it", name)
 		}
 	}
+}
+
+// written says that a subject is the reader's own to write.
+func written(b leaves.Book, of leaves.Subject) bool {
+	own, is := b.(leaves.Jotter)
+	return is && own.Penned(of)
 }
 
 // follow is where the acts of a page lead. One dial turned is enough: all of them would be endless.

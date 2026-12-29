@@ -211,5 +211,31 @@ func (s *setter) piece(b leaves.Block) piece {
 	case leaves.Warn:
 		return warn{own, b}
 	}
+	return s.yours(b)
+}
+
+// yours is piece for the blocks of the reader's own pages.
+func (s *setter) yours(b leaves.Block) piece {
+	own := plain{s}
+	switch b := b.(type) {
+	case leaves.Pen:
+		return pen{own, b}
+	case leaves.Lines:
+		return asked{own, b}
+	case leaves.Rating:
+		return rating{own, b}
+	case leaves.Entries:
+		return entries{own, b}
+	case leaves.Side:
+		return side{own, b}
+	case leaves.Choices:
+		return choices{own, b}
+	case leaves.Keys:
+		return board{own, b}
+	case leaves.Pad:
+		return pad{own, b}
+	case leaves.Typed:
+		return typed{own, b}
+	}
 	return nil
 }

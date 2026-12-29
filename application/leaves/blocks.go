@@ -47,7 +47,10 @@ type Block interface{ block() }
 
 type (
 	// Bar is a heading, white on black, with a count at its right end.
-	Bar struct{ Title, Right string }
+	Bar struct {
+		Title, Right string
+		Cut          bool // the title is of the reader's words: what does not go on is left out behind three points
+	}
 
 	// Say is sentences run together. Its last ones may be left out where there is no room, down to the
 	// first; Whole says that none may. Most is how many are said at the most, 0 for all; Plus is how much
