@@ -43,7 +43,8 @@ type (
 	}
 
 	// Choices are buttons of which any may be On, so many across under a heading where there is one. A row
-	// of First pixels before them has the name of Family.
+	// of First pixels before them has the name of Family. Cut shortens what does not go on a button, as words of the
+	// reader may be of any length.
 	Choices struct {
 		Title     string
 		Of        []Button
@@ -51,6 +52,7 @@ type (
 		Low, Most int
 		Family    string
 		First     int
+		Cut       bool
 	}
 
 	// Keys is the board of keys: Types is what one that enters letters does, Space among them.

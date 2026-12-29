@@ -142,12 +142,7 @@ func (h *History) choice(title, before string, of []string) leaves.Leaf {
 	return l.Leaf(0)
 }
 
-func capital(s string) string {
-	if s == "" {
-		return s
-	}
-	return strings.ToUpper(s[:1]) + s[1:]
-}
+func capital(s string) string { return leaves.Capital(s) }
 
 const (
 	momentsWide, momentsTall = 8, 9

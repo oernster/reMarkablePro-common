@@ -199,7 +199,8 @@ func (s *setter) arrow(r image.Rectangle, points int, act leaves.Act) {
 	s.does(r, act)
 }
 
-// Front draws the front page: the thing of the day beside the tiles, over them on a tall page.
+// Front draws the front page: the thing of the day beside the tiles, over them on a tall page. It has room for one
+// tile more than the grid holds.
 func (p *Painter) Front(of leaves.Front) Drawn {
 	const (
 		apart, up, over    = 16, 214, 146 // over is where it starts; up is what is under the tiles
@@ -219,32 +220,51 @@ func (p *Painter) Front(of leaves.Front) Drawn {
 		area.Min.Y = day.Max.Y + apart
 		across, down = down, across
 	}
+	low, tiles, more := area.Max.Y, of.Tiles, len(of.Tiles) > across*down
+	if more {
+		tiles = tiles[:across*down]
+	}
 	if of.Second.Heading == "" {
-		s.day(of, day, g.Wide(), inside)
+		if more {
+			var given image.Rectangle
+			day, given = givenUp(day, area, across, down, apart, g.Wide())
+			s.tile(of.Tiles[len(tiles)], given, len(tiles))
+		}
+		s.day(of, day, g.Wide(), more, inside)
 		s.does(day, leaves.To(of.Link))
 	} else {
-		area = s.twoDays(of, all, g.Wide(), apart)
+		area = s.twoDays(of, all, g.Wide(), more, apart)
+		if more {
+			under := area
+			under.Min.Y = low - stripHigh
+			area.Max.Y = under.Min.Y - apart
+			s.strip(of.Tiles[len(tiles)], under, len(tiles))
+		}
 	}
 	boxes := atlas.Grid(area, across, down, apart)
-	for i, t := range of.Tiles {
+	for i, t := range tiles {
 		box := boxes[i]
-		if i == len(of.Tiles)-1 {
+		if i == len(tiles)-1 {
 			box.Max.X = area.Max.X
 		}
 		s.tile(t, box, i)
 	}
 	s.pictures()
-	s.fit(of.Note, float64(g.Width)/2, float64(area.Max.Y+noteDown), float64(g.Width-noteInside-noteInside), notePx, notePx, leaves.Plain, leaves.Middle, theme.Black)
+	s.fit(of.Note, float64(g.Width)/2, float64(low+noteDown), float64(g.Width-noteInside-noteInside), notePx, notePx, leaves.Plain, leaves.Middle, theme.Black)
 	return s.finished(s.Along(atlas.Contents, atlas.Find, atlas.Bookmarks))
 }
 
-// day draws the thing of the day in its box.
-func (s *setter) day(of leaves.Front, box image.Rectangle, wide bool, inside int) {
+// day draws the thing of the day in its box, its photograph smaller where the box gave up a part of itself.
+func (s *setter) day(of leaves.Front, box image.Rectangle, wide, gave bool, inside int) {
 	const (
-		headPx, namePx, tallNamePx, low = 42, 56, 60, 420
-		edge, pictureWide, beside       = 14, 560, 30
-		headDown, under                 = 60, 88 // from the box's top to its heading and to what is under that
+		headPx, namePx, tallNamePx = 42, 56, 60
+		edge, beside               = 14, 30
+		headDown, under            = 60, 88 // from the box's top to its heading and to what is under that
 	)
+	low, pictureWide := 420, 560.0
+	if gave {
+		low, pictureWide = 250, 420
+	}
 	s.Outline(box, screens.ButtonEdge, theme.Black)
 	x, y, w := float64(box.Min.X+inside), float64(box.Min.Y), float64(box.Dx()-inside-inside)
 	name, said := leaves.Name{Name: of.Name, Under: of.Under, Px: namePx}, leaves.Say{Words: of.Words}

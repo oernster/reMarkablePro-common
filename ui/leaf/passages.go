@@ -110,6 +110,8 @@ const (
 	nameMost, nameLeast, nameRows = 60, 42, 3
 	nameBy                        = 1.2
 	nameUnderPx, nameUnderBy      = 38, 48
+	nameHand, nameHandMost        = 84, 3.2 // how high one by hand stands and its most pixels to a unit
+	nameHandAir                   = 16      // under one by hand
 )
 
 func (b name) rows(w float64) (px int, rows, under []string) {
@@ -127,13 +129,25 @@ func (b name) rows(w float64) (px int, rows, under []string) {
 func (b name) high(w float64, _ int) float64 {
 	const air = 6
 	px, rows, under := b.rows(w)
-	return float64(px*len(rows))*nameBy + float64(nameUnderBy*len(under)) + air
+	return b.over(px, rows) + float64(nameUnderBy*len(under)) + air
 }
 func (b name) most(w float64, z int) float64 { return b.high(w, z) }
 func (b name) draw(x, y, w, _ float64, _ int) {
 	px, rows, under := b.rows(w)
-	b.s.lines(rows, x, y+.9*float64(px), w, px, step(px, nameBy), leaves.Titled, leaves.Start)
-	b.s.lines(under, x, y+float64(px*len(rows))*nameBy+34, w, nameUnderPx, nameUnderBy, leaves.Slanted, leaves.Start)
+	if len(b.Hand) > 0 {
+		b.s.hand(b.Hand, x, y, w, nameHand, nameHandMost, false)
+	} else {
+		b.s.lines(rows, x, y+.9*float64(px), w, px, step(px, nameBy), leaves.Titled, leaves.Start)
+	}
+	b.s.lines(under, x, y+b.over(px, rows)+34, w, nameUnderPx, nameUnderBy, leaves.Slanted, leaves.Start)
+}
+
+// over is how high the name stands over what is under it.
+func (b name) over(px int, rows []string) float64 {
+	if len(b.Hand) > 0 {
+		return nameHand + nameHandAir
+	}
+	return float64(px*len(rows)) * nameBy
 }
 
 // facts are labels with their values; what is long goes on under itself, the value first, then the label.
@@ -186,6 +200,9 @@ func (b facts) draw(x, y, w, h float64, z int) {
 	}
 }
 
+// bigBy is from one line of a long label beside a result to the next.
+const bigBy = 38
+
 // big is a result in a box of its own.
 type big struct {
 	plain
@@ -211,7 +228,14 @@ func (b big) draw(x, y, w, h float64, _ int) {
 	b.s.Outline(r, edge, theme.Black)
 	room := w - inside - inside
 	label := max(room/2, room-apart-b.s.width(b.Value, valuePx, leaves.Bold))
-	b.s.fit(b.Label, x+inside, y+h/2+15, label, labelPx, atlas.LeastPx, leaves.Plain, leaves.Start, theme.On(fill))
+	if rows := b.s.broken(b.Label, atlas.LeastPx, label, leaves.Plain); len(rows) > 1 { // it goes on under itself
+		top := y + h/2 + 15 - bigBy*float64(len(rows)-1)/2
+		for i, words := range rows {
+			b.s.fit(words, x+inside, top+bigBy*float64(i), label, atlas.LeastPx, atlas.LeastPx, leaves.Plain, leaves.Start, theme.On(fill))
+		}
+	} else {
+		b.s.fit(b.Label, x+inside, y+h/2+15, label, labelPx, atlas.LeastPx, leaves.Plain, leaves.Start, theme.On(fill))
+	}
 	b.s.fit(b.Value, x+w-inside, y+h/2+21, max(room/2-apart, room-apart-b.s.width(b.Label, labelPx, leaves.Plain)), valuePx, atlas.LeastPx, leaves.Bold, leaves.End, theme.On(fill))
 }
 

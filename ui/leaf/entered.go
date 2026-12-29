@@ -65,7 +65,11 @@ func (b choices) draw(x, y, w, h float64, _ int) {
 		} else {
 			b.s.Outline(r, screens.ButtonEdge, theme.Black)
 		}
-		b.s.fit(of.Label, mid, top+deep/2+baselineDown, room, choicePx, atlas.LeastPx, leaves.Bold, leaves.Middle, ink)
+		label := of.Label
+		if b.Cut {
+			label, _ = b.s.short(label, room, choicePx, leaves.Bold)
+		}
+		b.s.fit(label, mid, top+deep/2+baselineDown, room, choicePx, atlas.LeastPx, leaves.Bold, leaves.Middle, ink)
 		b.s.does(r, of.Act)
 	}
 }

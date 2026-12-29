@@ -1,6 +1,7 @@
 package record
 
 import (
+	"cmp"
 	"math"
 	"slices"
 	"strconv"
@@ -10,8 +11,12 @@ import (
 const gramsToKilogram = 1000
 
 // Ingredient is what goes in: Grams and Price, a kilogram, as they were entered; empty where they are not
-// known. One copied from a recipe that has it in cups is named with its cups.
-type Ingredient struct{ Name, Grams, Price string }
+// known. One copied from a recipe that has it in cups is named with its cups. Form is whether it is whole, ground or
+// the like, where an app asks for it.
+type Ingredient struct {
+	Name, Grams, Price string
+	Form               string `json:",omitempty"`
+}
 
 // Known is a figure as it was entered; false for none and for one without an end, which a file may hold.
 func Known(entered string) (float64, bool) {
@@ -28,6 +33,12 @@ func (i Ingredient) Cost() (float64, bool) {
 	price, priced := Known(i.Price)
 	return grams / gramsToKilogram * price, weighed && priced
 }
+
+// Unnamed stands for the name of an ingredient that was weighed or priced and never named.
+const Unnamed = "something unnamed"
+
+// Called is its name, else what stands for one.
+func (i Ingredient) Called() string { return cmp.Or(i.Name, Unnamed) }
 
 // Blank says that nothing of it was entered.
 func (i Ingredient) Blank() bool { return i == Ingredient{} }
@@ -61,7 +72,7 @@ func (e Entry) total(of func(Ingredient) (float64, bool)) (t Total) {
 		if v, known := of(i); known {
 			t.Sum += v
 		} else {
-			t.Missing = append(t.Missing, i.Name)
+			t.Missing = append(t.Missing, i.Called())
 		}
 	}
 	return t

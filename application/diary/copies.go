@@ -241,12 +241,21 @@ func (d *Diary) compared(all []record.Entry) (out []came) {
 				c.here, c.differs = o.No, false
 				break
 			}
-			name := e.Words[Name]
-			c.differs = c.differs || e.Sort == o.Sort && e.Day == o.Day && !name.Empty() && name.Same(o.Words[Name])
+			c.differs = c.differs || e.Sort == o.Sort && e.Day == o.Day && d.alike(e, o)
 		}
 		out = append(out, c)
 	}
 	return out
+}
+
+// alike says that two entries go by one name: the one given or what stands for it where none was.
+func (d *Diary) alike(e, o record.Entry) bool {
+	name, other := e.Words[Name], o.Words[Name]
+	if name.Empty() && other.Empty() {
+		stands := d.Covers(e)
+		return stands != "" && stands == d.Covers(o)
+	}
+	return name.Same(other)
 }
 
 func (d *Diary) coming() (leaves.Leaf, bool) {

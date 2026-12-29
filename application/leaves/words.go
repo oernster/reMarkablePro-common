@@ -2,6 +2,7 @@ package leaves
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"remarkablepro-common/domain/dials"
 	"remarkablepro-common/domain/figures"
@@ -65,4 +66,13 @@ func Joined(of []string) string {
 	}
 	last := len(of) - 1
 	return strings.Join(of[:last], ", ") + " and " + of[last]
+}
+
+// Capital is some words begun with a large letter, whatever letter it is; none for none.
+func Capital(s string) string {
+	first, wide := utf8.DecodeRuneInString(s)
+	if wide == 0 {
+		return s
+	}
+	return strings.ToUpper(string(first)) + s[wide:]
 }

@@ -161,6 +161,7 @@ func (b entries) draw(x, y, w, h float64, _ int) {
 		namePx, underPx, underBy  = 42, 34, 46
 		tick, tickEdge, ticked    = 48, 5, 70
 		end, inside               = 44, 4
+		handUp                    = 64 // the most a name by hand stands over the middle
 	)
 	step, left := h/float64(len(b.Rows)), 0.0
 	if b.Boxes {
@@ -178,7 +179,12 @@ func (b entries) draw(x, y, w, h float64, _ int) {
 		if r.Most == 0 && r.Says.Empty() { // all of it up to what is at its end
 			room = w - left - end - apart - apart - b.s.width(r.End, namePx, leaves.Bold)
 		}
-		b.s.words(r.Name, x+left, mid-inside, room, namePx, leaves.Bold)
+		if len(r.Name.Strokes) > 0 { // clear of the row above and of what stands under it
+			up := math.Min(step/2-inside, handUp)
+			b.s.hand(r.Name.Strokes, x+left, mid-up, room, up, handMost, false)
+		} else {
+			b.s.shorter(r.Name.Typed, x+left, mid-inside, room, namePx, leaves.Bold)
+		}
 		b.s.fit(r.Under, x+left, mid-inside+underBy, room, underPx, atlas.LeastPx, leaves.Plain, leaves.Start, theme.Black)
 		if r.Most > 0 {
 			if r.Rating == leaves.NoRating {
@@ -187,7 +193,11 @@ func (b entries) draw(x, y, w, h float64, _ int) {
 				b.s.rated(x+w*stars, mid, r.Rating, r.Most)
 			}
 		}
-		b.s.words(r.Says, x+w*stars+says, mid+baselineDown, w*(1-stars)-says-end-apart, underPx, leaves.Plain)
+		said := w*(1-stars) - says - end - apart
+		if r.End != "" {
+			said -= math.Min(b.s.width(r.End, namePx, leaves.Bold), said/2) + apart
+		}
+		b.s.words(r.Says, x+w*stars+says, mid+baselineDown, said, underPx, leaves.Plain)
 		b.s.fit(r.End, x+w-end-apart, mid+baselineDown, w*(1-named)-end-apart, namePx, atlas.LeastPx, leaves.Bold, leaves.End, theme.Black)
 		if !b.Boxes {
 			b.s.opens(x+w-arrowReach-arrowReach, mid)
@@ -195,61 +205,6 @@ func (b entries) draw(x, y, w, h float64, _ int) {
 		b.s.does(rectOf(x, y, w, step), r.Act)
 		y += step
 		b.s.rule(x, y, w)
-	}
-}
-
-// side is things side by side.
-type side struct {
-	plain
-	leaves.Side
-}
-
-const sideHead = 66
-
-func (b side) high(float64, int) float64 {
-	low, _ := limits(b.Low, b.Most, 58, 92)
-	return sideHead + low*float64(len(b.Rows))
-}
-func (b side) most(float64, int) float64 {
-	_, most := limits(b.Low, b.Most, 58, 92)
-	return sideHead + most*float64(len(b.Rows))
-}
-
-func (b side) draw(x, y, w, h float64, _ int) {
-	const (
-		least, px, headPx            = .25, 36, 40
-		inside, after, apart, labels = 14, 24, 24, 4
-		headDown, under, line        = 44, 62, 5
-	)
-	first := w * least
-	for _, r := range b.Rows {
-		first = math.Max(first, b.s.width(r.Label, px, leaves.Plain)+after)
-	}
-	each := (w - first) / float64(len(b.Heads))
-	for i, t := range b.Heads {
-		b.s.words(t, x+first+each*float64(i)+inside, y+headDown, each-apart, headPx, leaves.Bold)
-	}
-	b.s.Fill(rectOf(x, y+under, w, line), theme.Black)
-	step, at := (h-sideHead)/float64(len(b.Rows)), y+sideHead
-	for _, r := range b.Rows {
-		mid := at + step/2
-		b.s.fit(r.Label, x+labels, mid+baselineDown, first-inside, px, atlas.LeastPx, leaves.Plain, leaves.Start, theme.Black)
-		for i, c := range r.Cells {
-			left := x + first + each*float64(i) + inside
-			switch {
-			case c.Rating != leaves.NoRating:
-				b.s.rated(left, mid, c.Rating, c.Most)
-			case c.Has():
-				b.s.words(c.Words, left, mid+baselineDown, each-apart, px, leaves.Bold)
-			default:
-				b.s.fit(leaves.NotWritten, left, mid+missedBaseline, each-apart, missedPx, atlas.LeastPx, leaves.Slanted, leaves.Start, theme.Black)
-			}
-		}
-		at += step
-		b.s.rule(x, at, w)
-	}
-	for i := range b.Heads {
-		b.s.Fill(rectOf(x+first+each*float64(i), y, rowRule, at-y), theme.Line)
 	}
 }
 

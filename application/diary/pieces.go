@@ -18,10 +18,10 @@ const fromTheCopy = ", from the copy"
 // NameOf is what an entry is called, by hand or typed; empty where it has no name. One whose name is covered
 // is called what stands for it.
 func (d *Diary) NameOf(e record.Entry) ink.Words {
-	if stands := d.Covers(e); stands != "" {
-		return ink.Words{Typed: stands}
-	}
 	w := e.Words[Name]
+	if stands := d.Covers(e); stands != "" {
+		w = ink.Words{Typed: stands}
+	}
 	if w.Typed != "" && e.Copied {
 		w.Typed += fromTheCopy
 	}
@@ -55,10 +55,27 @@ func (d *Diary) Head(e record.Entry) ink.Words {
 	return ink.Words{Typed: NoName}
 }
 
-// Kept are entries as rows, each with what was written of it in a field; press is what a tap on one does.
+// Listed is what an entry is called on a row: the first line of a name by hand, else what it is called in type.
+func (d *Diary) Listed(e record.Entry) ink.Words {
+	if w := d.NameOf(e); w.Typed == "" && len(w.Strokes) > 0 {
+		return ink.Words{Strokes: ink.FirstLine(w.Strokes)}
+	}
+	return ink.Words{Typed: capital(d.Called(e))}
+}
+
+// Entitled is the name of an entry over a page about something of its, by hand where it was written so.
+func (d *Diary) Entitled(e record.Entry, under string) leaves.Name {
+	if w := d.NameOf(e); w.Typed == "" && len(w.Strokes) > 0 {
+		return leaves.Name{Hand: w.Strokes, Under: under}
+	}
+	return leaves.Name{Name: capital(d.Called(e)), Under: under}
+}
+
+// Kept are entries as rows, each with the first line of what was written of it in a field; press is what a tap on one does.
 func (d *Diary) Kept(all []record.Entry, says string, press func(record.Entry) leaves.Act) (out []leaves.Kept) {
 	for _, e := range all {
 		row := leaves.Kept{Name: d.Head(e), Under: record.Said(e), Says: e.Words[says], Act: press(e)}
+		row.Name.Strokes, row.Says.Strokes = ink.FirstLine(row.Name.Strokes), ink.FirstLine(row.Says.Strokes)
 		if e.Copied && d.NameOf(e).Typed == "" {
 			row.Under += fromTheCopy
 		}
@@ -137,7 +154,7 @@ func (d *Diary) asks(e record.Entry, f record.Field) leaves.Link {
 // it is not given.
 func (d *Diary) Leaf(title, credit string, middle leaves.Button, foot ...leaves.Button) leaves.Leaf {
 	if middle.Label == "" {
-		middle = leaves.Button{Label: d.App.Called, Act: leaves.To(d.Home())}
+		middle = d.Homeward()
 	}
 	return leaves.Leaf{Title: title, Kind: Yours, Credit: cmp.Or(credit, d.Ours()), Middle: middle, Foot: foot}
 }
@@ -206,7 +223,15 @@ func Count(n int, one, many string) string {
 	return strconv.Itoa(n) + " " + many
 }
 
-func capital(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
+func capital(s string) string { return leaves.Capital(s) }
+
+// thing is the name of an ingredient where it stands first, as it was written.
+func thing(i record.Ingredient) string {
+	if i.Name == "" {
+		return capital(record.Unnamed)
+	}
+	return i.Name
+}
 
 // lowered is the name of a field within a sentence: "What I saw" is "what I saw" there.
 func lowered(s string) string {

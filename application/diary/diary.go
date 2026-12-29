@@ -58,17 +58,18 @@ func (s Sort) Some(ids ...string) (out []record.Field) {
 	return out
 }
 
-// App is what an app says of its diary. Called is the name of its subject, Place where the pages of a
+// App is what an app says of its diary. Called is the name of its subject, Short a shorter one for a row of buttons
+// that has no room for it, Place where the pages of a
 // slot stand: the page to go back to once it was entered. Choosing are the pages of the choices, by the
 // IDs of their fields. Covers is what stands for a name that nobody may see yet; empty for any other.
 type App struct {
-	Name, Called string
-	Subject      leaves.Subject
-	Sorts        []Sort
-	Place        func(e record.Entry, slot string) leaves.Place
-	Covers       func(e record.Entry) string
-	Choosing     map[string]Choosing
-	Recipes      Recipes
+	Name, Called, Short string
+	Subject             leaves.Subject
+	Sorts               []Sort
+	Place               func(e record.Entry, slot string) leaves.Place
+	Covers              func(e record.Entry) string
+	Choosing            map[string]Choosing
+	Recipes             Recipes
 }
 
 // Store keeps the entries. Highest is the highest number there ever was, so that none is given twice.

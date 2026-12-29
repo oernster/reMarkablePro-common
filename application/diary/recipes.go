@@ -1,6 +1,7 @@
 package diary
 
 import (
+	"cmp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -35,13 +36,16 @@ type Held struct {
 }
 
 // Recipes says which sorts are the recipes and the batches made from them, what the app holds of them and
-// where a tap from one leads. Begun is a batch as it begins, with what is known of it already.
+// where a tap from one leads. Begun is a batch as it begins, with what is known of it already. Piece and Many are
+// what one and several of what a batch makes are called, Fixed what does not grow with a recipe; each has a usual word.
 type Recipes struct {
 	Sort, Batch string
 	Held        []Held
 	Credit      string
 	See         []leaves.Button
 	Begun       func(record.Entry) record.Entry
+	Piece, Many string
+	Fixed       string
 }
 
 func (r Recipes) held(id string) (Held, bool) {
@@ -172,18 +176,18 @@ func (d *Diary) scale(e record.Entry, at leaves.Link) (leaves.Leaf, bool) {
 	part := leaves.PartOf(len(e.Lines), rowsEach, at.From)
 	for no := part.From; no < part.To; no++ {
 		was, is := e.Lines[no], now.Lines[no]
-		row := []string{brief(was.Name), brief(is.Name)}
+		row := []string{brief(thing(was)), brief(thing(is))}
 		if was.Grams != "" {
-			row = []string{brief(was.Name) + ", " + Weighed(was.Grams), Weighed(is.Grams)}
+			row = []string{brief(thing(was)) + ", " + Weighed(was.Grams), Weighed(is.Grams)}
 		} else if was.Name == is.Name {
 			row[1] = "as you wrote it"
 		}
 		table.Rows = append(table.Rows, row)
 	}
-	out := d.Leaf("Make more or less", "Worked out on the tablet from what you wrote.", back(d.Page(e)), leaves.Button{Label: "Keep it as another recipe", Act: leaves.Write(func() leaves.Link {
+	out := d.Leaf("Make more or less", "Worked out on the tablet from what you wrote.", back(d.Page(e)), leaves.Button{Label: "Keep it as another " + d.SortOf(d.Recipes.Sort).One, Act: leaves.Write(func() leaves.Link {
 		of := now.With(Pieces, "")
 		return d.Page(d.Add(of.Writing(Name, ink.Words{Typed: d.Called(e) + ", " + by.String() + " times"})))
 	})})
 	out.Listing = leaves.Listing{Rows: len(e.Lines), Wide: rowsEach, Tall: rowsEach}
-	return TwoAcross(out, 1, []leaves.Block{ways, Said("Amounts grow evenly. Times, temperatures and pans do not grow with them.")}, []leaves.Block{table}), true
+	return TwoAcross(out, 1, []leaves.Block{ways, Said("Amounts grow evenly. " + cmp.Or(d.Recipes.Fixed, "Times, temperatures and pans") + " do not grow with them.")}, []leaves.Block{table}), true
 }

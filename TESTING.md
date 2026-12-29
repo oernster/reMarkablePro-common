@@ -61,11 +61,13 @@ not shown twice; `domain/surface` that a drag is as long as its straight line.
 figure is not known, never none. `domain/almanac`: each kind of fault among things that name one
 another. `application/leaves`, `application/compendium` and `ui/leaf` are tested on two small apps
 made up for them, `sample` and `larder`: every tap in both layouts, a golden image of each kind of
-page and one page with too much on it, which must say so.
+page and one page with too much on it, which must say so. A front page with thirteen tiles, beside one thing
+of the day and under two: every tile opens its subject and no two places to tap lie over one another.
 
 `domain/record` and `application/diary` are tested on a third, `ledger`, with a reader who taps, types and writes: entries begun, left
 empty, changed and deleted; numbers given once and never again; a save that fails, which keeps the words on the page; a recipe copied, made
-into a batch and costed, an unknown price named; copies out and in, one brought in twice adding nothing. `infrastructure/records`: entries
+into a batch and costed, an unknown price named and the cost of one piece then not worked out; copies out and in, one brought in
+twice adding nothing; the page before a deletion naming what goes. `infrastructure/records`: entries
 after a restart, a file that cannot be read moved aside, copies cut short or of another app refused with nothing changed.
 
 `domain/ink`: how wide each pen draws; a rubber splitting a line in two; what is inside a

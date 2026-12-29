@@ -69,7 +69,7 @@ func labelled(f record.Field) string {
 }
 
 func limits(f record.Field) string {
-	return "From " + short(f.Least) + " to " + short(f.Most) + "."
+	return "From " + leaves.Exact(f.Least) + " to " + leaves.Exact(f.Most) + "."
 }
 
 func short(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
@@ -157,7 +157,7 @@ func (d *Diary) figure(e record.Entry, at leaves.Link) (leaves.Leaf, bool) {
 
 // Choosing is the page of a choice: Title stands over it and Bar over the names where there are any. Wide
 // and Tall are how many are across; EachWide and EachTall how many stand on a page, 0 for all. Under stands
-// beneath them. Other offers to write one that is not there.
+// beneath them. Other offers to write one that is not there. Cut shortens a long name on its button; it is kept whole.
 type Choosing struct {
 	Title, Bar, Credit string
 	Names              []string
@@ -165,7 +165,7 @@ type Choosing struct {
 	EachWide, EachTall int
 	Low, Most          int
 	Under              []leaves.Block
-	Other              bool
+	Other, Cut         bool
 }
 
 func (d *Diary) choice(e record.Entry, at leaves.Link) (leaves.Leaf, bool) {
@@ -197,7 +197,7 @@ func (d *Diary) choice(e record.Entry, at leaves.Link) (leaves.Leaf, bool) {
 		if c.Bar != "" {
 			out = append(out, leaves.Bar{Title: c.Bar, Right: strconv.Itoa(part.From+1) + " to " + strconv.Itoa(part.To) + " of " + strconv.Itoa(len(names))})
 		}
-		of := leaves.Choices{Across: across, Low: c.Low, Most: c.Most}
+		of := leaves.Choices{Across: across, Low: c.Low, Most: c.Most, Cut: c.Cut}
 		for _, n := range names[part.From:part.To] {
 			of.Of = append(of.Of, leaves.Button{Label: n, On: n == now, Act: puts(n, onward)})
 		}

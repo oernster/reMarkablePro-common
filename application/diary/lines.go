@@ -1,6 +1,7 @@
 package diary
 
 import (
+	"cmp"
 	"math"
 	"slices"
 	"strconv"
@@ -98,9 +99,9 @@ func (d *Diary) ofLine(e record.Entry, no int, part string) blank {
 		}}
 	}
 	f := asFigure(part)
-	out := blank{label: was.Name + ", grams", limits: limits(f), now: was.Grams}
+	out := blank{label: thing(was) + ", grams", limits: limits(f), now: was.Grams}
 	if part == partPrice {
-		out.label, out.now = was.Name+", the price of a kilogram", was.Price
+		out.label, out.now = thing(was)+", the price of a kilogram", was.Price
 	}
 	out.put = func(s string) (record.Entry, bool) {
 		v, takes := f.Takes(s)
@@ -146,7 +147,7 @@ const linesEach = 12
 // Ingredients are those of an entry as lines, each of which a tap changes.
 func (d *Diary) Ingredients(e record.Entry) (out []leaves.Asked) {
 	for no, i := range e.Lines {
-		out = append(out, leaves.Asked{Label: i.Name, Value: Weighed(i.Grams), Act: leaves.To(d.Link(LineView, e.No, strconv.Itoa(no)))})
+		out = append(out, leaves.Asked{Label: thing(i), Value: Weighed(i.Grams), Act: leaves.To(d.Link(LineView, e.No, strconv.Itoa(no)))})
 	}
 	return out
 }
@@ -171,7 +172,11 @@ func SaysLines(e record.Entry) string {
 	}
 	var of []string
 	for _, i := range e.Lines {
-		of = append(of, strings.TrimSpace(i.Name+" "+Weighed(i.Grams)))
+		name := i.Called()
+		if i.Form != "" {
+			name += ", " + i.Form + ","
+		}
+		of = append(of, strings.TrimSuffix(strings.TrimSpace(name+" "+Weighed(i.Grams)), ","))
 	}
 	return strings.Join(of, ", ") + "."
 }
@@ -196,7 +201,7 @@ func (d *Diary) line(e record.Entry, at leaves.Link) (leaves.Leaf, bool) {
 			now := e.Holding(no, record.Ingredient{})
 			return d.Change(now, d.lines(now))
 		})}, way("Done", d.lines(e)))
-	return Both(out, leaves.Name{Name: i.Name}, leaves.Lines{Title: tapLine, Rows: []leaves.Asked{
+	return Both(out, leaves.Name{Name: thing(i)}, leaves.Lines{Title: tapLine, Rows: []leaves.Asked{
 		ask("What it is", i.Name, TypeView, partName), ask("How much", Weighed(i.Grams), FigureView, partGrams), ask("The price of a kilogram", i.Price, FigureView, partPrice),
 	}}, Said("A recipe printed in cups is copied in cups. Weigh yours and write the grams in: nothing is turned into grams for you.")), true
 }
@@ -207,7 +212,7 @@ const tapLine = "Tap a line to change it"
 func (d *Diary) allLines(e record.Entry, from int) leaves.Leaf {
 	out := d.Leaf("What went in", "", back(d.Page(e)), d.Adding(e))
 	if len(e.Lines) == 0 {
-		return Both(out, leaves.Name{Name: "Nothing written down yet"}, Said("Add what went in one by one. A batch made from a recipe of yours has them all from the start."))
+		return Both(out, leaves.Name{Name: "Nothing written down yet"}, Said("Add what went in one by one. A "+d.SortOf(d.Recipes.Batch).One+" made from a "+d.SortOf(d.Recipes.Sort).One+" of yours has them all from the start."))
 	}
 	out.Listing = leaves.Listing{Rows: len(e.Lines), Wide: linesEach, Tall: linesEach}
 	part := leaves.PartOf(len(e.Lines), linesEach, from)
@@ -234,7 +239,7 @@ func (d *Diary) cost(e record.Entry, from int) (leaves.Leaf, bool) {
 	}
 	rows := leaves.Lines{Title: "Tap a line to set its price a kilogram"}
 	for no, i := range e.Lines {
-		row := leaves.Asked{Label: i.Name, Value: "price not known", Act: leaves.To(d.Link(FigureView, e.No, lineSlot(no, partPrice)))}
+		row := leaves.Asked{Label: thing(i), Value: "price not known", Act: leaves.To(d.Link(FigureView, e.No, lineSlot(no, partPrice)))}
 		if g := Weighed(i.Grams); g != "" {
 			row.Label += ", " + g
 		} else {
@@ -247,7 +252,8 @@ func (d *Diary) cost(e record.Entry, from int) (leaves.Leaf, bool) {
 		}
 		rows.Rows = append(rows.Rows, row)
 	}
-	foot := []leaves.Button{way("Pieces", d.Link(FigureView, e.No, Pieces))}
+	_, many := d.pieces()
+	foot := []leaves.Button{way(capital(many), d.Link(FigureView, e.No, Pieces))}
 	if slices.ContainsFunc(e.Lines, func(i record.Ingredient) bool { return i.Price != "" }) {
 		foot = append(foot, leaves.Button{Label: "Clear the prices", Act: leaves.Write(func() leaves.Link { return d.Change(e.Unpriced(), d.Link(CostView, e.No, "")) })})
 	}
@@ -283,6 +289,14 @@ func unknown(e record.Entry) string {
 	return "The price"
 }
 
+// pieces are what one and several of what a batch makes are called.
+func (d *Diary) pieces() (one, many string) {
+	return cmp.Or(d.Recipes.Piece, "piece"), cmp.Or(d.Recipes.Many, "pieces")
+}
+
+// notWorked stands for what one piece cost while something of the sum is missing.
+const notWorked = "not worked out"
+
 // sums are what all of an entry and one piece of it cost.
 func (d *Diary) sums(e record.Entry) (out []leaves.Block) {
 	t := e.Cost()
@@ -293,7 +307,8 @@ func (d *Diary) sums(e record.Entry) (out []leaves.Block) {
 	for i, name := range t.Missing {
 		missing[i] = strings.ToLower(name)
 	}
-	label, lack := "The batch", leaves.Joined(missing)
+	all := "The " + d.SortOf(d.Recipes.Batch).One
+	label, lack := all, leaves.Joined(missing)
 	if len(missing) > namedMost || utf8.RuneCountInString(lack) > mostMissing {
 		lack = Count(len(missing), "thing", "things")
 	}
@@ -306,10 +321,18 @@ func (d *Diary) sums(e record.Entry) (out []leaves.Block) {
 		if each < tenth {
 			places = fraction
 		}
-		out = append(out, leaves.Big{Label: "One of " + Count(int(n), "piece", "pieces"), Value: money(each, places), Fill: leaves.Cyan})
+		one, many := d.pieces()
+		of := leaves.Big{Label: "One " + one, Value: money(each, places), Fill: leaves.Cyan}
+		if n > 1 {
+			of.Label = "One of " + Count(int(n), one, many)
+		}
+		if !t.Whole() {
+			of.Value, of.Fill = notWorked, leaves.White
+		}
+		out = append(out, of)
 	}
 	if !t.Whole() {
-		out = append(out, Loud(unknown(e)+" of "+lack+" is not known, so the batch cost more than this."))
+		out = append(out, Loud(unknown(e)+" of "+lack+" is not known, so "+strings.ToLower(all)+" cost more than this."))
 	}
 	return out
 }

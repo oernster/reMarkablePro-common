@@ -108,7 +108,7 @@ func TestCosts(t *testing.T) {
 	t.Parallel()
 	r := open(t, ledger.Full()...).at(5)
 	r.Tap("What it cost").Sees("The batch", "1.18", "One of 36 pieces", "0.033").Misses("not known")
-	r.Tap("Pieces").Types("1").Tap("What it cost").Sees("One of 1 piece")
+	r.Tap("Pieces").Types("1").Tap("What it cost").Sees("One piece")
 	r.Tap("Clear the prices").Sees("No price is known yet").Misses("Clear the prices")
 	r.at(4).Tap("What it costs").Sees("without 2 cups butter", "weight not known", "The weight of 2 cups butter is not known", "cost more than this")
 	wordy := ledger.Full()[3]
@@ -189,6 +189,31 @@ func TestBringingACopyIn(t *testing.T) {
 		t.Errorf("the other is %+v, the batch %+v of %d", from, batch, recipe.No)
 	}
 	r.Tap("A copy", "Bring a copy in").Sees("Nothing in it is new")
+}
+
+// An entry without a name of its own goes by what stands for it: changed, it comes in beside the one here and says
+// so. Two of one day with no name at all are never taken for one.
+func TestACopyOfWhatHasNoName(t *testing.T) {
+	t.Parallel()
+	stands := record.Entry{No: 1, Sort: ledger.Tasting, Day: ledger.Today}.With(ledger.Hidden, "Walnut").Rated(2)
+	bare := record.Entry{No: 2, Sort: ledger.Tasting, Day: ledger.Today}.Rated(2)
+	r := open(t, stands, bare)
+	r.Copies.Kept = map[string][]record.Entry{"2026-03-13": {stands.Rated(5), bare.Rated(5)}}
+	r.Tap("A copy", "Bring a copy in").Sees("One tasting is here with other words, 'Walnut'.").Tap("Add the new ones")
+	if a, b := r.Called(r.entry(3)), r.entry(4); a != "Walnut, from the copy" || b.Copied {
+		t.Errorf("they are called %q and %+v", a, b)
+	}
+}
+
+// An ingredient that was weighed and never named is spoken of all the same.
+func TestAnIngredientWithoutAName(t *testing.T) {
+	t.Parallel()
+	e := record.Entry{No: 1, Sort: ledger.Recipe, Day: ledger.Today, Lines: []record.Ingredient{{Grams: "20"}, {Name: "Milk", Grams: "150", Price: "1.2"}}}
+	r := open(t, e)
+	r.At = r.Link(diary.CostView, 1, "")
+	r.Sees("Something unnamed, 20 g", "The batch, without something unnamed", "The price of something unnamed is not known")
+	r.At = r.Link(diary.ScaleView, 1, "0")
+	r.Sees("Something unnamed, 20 g")
 }
 
 // What is here already is left alone while what is new comes in.

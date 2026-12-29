@@ -266,6 +266,10 @@ func TestWhatAnEntryIsCalled(t *testing.T) {
 			t.Errorf("%q is not %q", c.got, c.want)
 		}
 	}
+	penned := one.Writing(diary.Name, ink.Words{Strokes: []ink.Stroke{{Points: []ink.Point{{X: 1, Y: 1}, {X: 9, Y: 9}}}}})
+	if of := r.Listed(penned); of.Typed != "" || len(of.Strokes) != 1 || r.Listed(r.entry(2).Writing(diary.Name, ink.Words{})).Typed != "The tasting of 12 March 2026" {
+		t.Errorf("a name by hand is listed as %v", of)
+	}
 	if rows := r.Kept(r.All(ledger.Recipe), "", r.Opens); rows[0].Most != 0 {
 		t.Error("a recipe has a rating")
 	}

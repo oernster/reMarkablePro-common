@@ -1,6 +1,7 @@
 package diary
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
@@ -77,13 +78,24 @@ func (d *Diary) goes(e record.Entry) (out [][2]string) {
 			out = append(out, [2]string{name, says})
 		}
 	}
-	var wrote []string
+	said := map[string][]string{}
 	for _, f := range sort.Fields {
-		if f.Kind == record.Written && !e.Words[f.ID].Empty() {
-			wrote = append(wrote, lowered(f.Name))
+		what := "What you chose"
+		switch f.Kind {
+		case record.Day:
+			continue // its day stands over the page
+		case record.Written, record.Short:
+			what = "What you wrote"
+		case record.Figure:
+			what = "What you measured"
+		}
+		if !f.Of(e).Empty() {
+			said[what] = append(said[what], lowered(f.Name))
 		}
 	}
-	add("What you wrote", leaves.Joined(wrote), len(wrote) > 0)
+	for _, what := range []string{"What you wrote", "What you measured", "What you chose"} {
+		add(what, named(said[what]), len(said[what]) > 0)
+	}
 	add(sort.Marks, strings.Join(e.Marks, ", "), len(e.Marks) > 0)
 	add("What went in", Count(len(e.Lines), "ingredient", "ingredients"), len(e.Lines) > 0)
 	add("Its log", Count(len(e.Log), "temperature", "temperatures"), len(e.Log) > 0)
@@ -93,6 +105,15 @@ func (d *Diary) goes(e record.Entry) (out [][2]string) {
 	}
 	add("Its notes", Count(notes.Written(), "page", "pages"), notes.Written() > 0)
 	return out
+}
+
+// named are some names in a sentence, the first few of many.
+func named(of []string) string {
+	const most = 5
+	if len(of) > most {
+		of = append(of[:most-1:most-1], Count(len(of)-most+1, "more", "more"))
+	}
+	return leaves.Joined(of)
 }
 
 // small are numbers as a sentence has them.
@@ -127,12 +148,16 @@ func (d *Diary) stays(e record.Entry) string {
 func (d *Diary) removal(e record.Entry) leaves.Leaf {
 	sort := d.SortOf(e.Sort)
 	out := d.Leaf("Delete it?", "", leaves.Button{}, way("No, keep it", d.Page(e)), leaves.Button{Label: "Yes, delete it", Act: leaves.Write(func() leaves.Link { return d.remove(e) })})
-	blocks := []leaves.Block{leaves.Name{Name: d.Dated(e)}}
+	name := leaves.Name{Name: d.Dated(e)}
+	if by := d.Entitled(e, record.Said(e)); len(by.Hand) > 0 {
+		name = by
+	}
+	blocks := []leaves.Block{name}
 	if goes := d.goes(e); len(goes) > 0 {
 		blocks = append(blocks, leaves.Bar{Title: "Goes with it"}, leaves.Told{Parts: goes})
 	}
 	out.Middle = leaves.Button{Label: "List", Act: leaves.To(d.listOf(sort))}
-	return Both(out, append(blocks, leaves.Bar{Title: "Stays"}, Said(d.stays(e)), Loud("It cannot be brought back unless it is in a copy; its notes are in none."))...)
+	return Both(out, append(blocks, leaves.Bar{Title: "Stays"}, Said(d.stays(e)), Loud("It cannot be brought back unless it is in a copy. A copy never holds the pages under Notes."))...)
 }
 
 func (d *Diary) remove(e record.Entry) leaves.Link {
@@ -164,4 +189,4 @@ func (d *Diary) First(middle leaves.Button, ways []leaves.Item, foot ...leaves.B
 }
 
 // Homeward is the way back to the page the diary opens on.
-func (d *Diary) Homeward() leaves.Button { return way(d.App.Called, d.Home()) }
+func (d *Diary) Homeward() leaves.Button { return way(cmp.Or(d.Short, d.App.Called), d.Home()) }

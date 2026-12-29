@@ -10,16 +10,19 @@ import (
 )
 
 // twoDays draws the two things of the day of a front page in boxes of one size, one over the other on a wide page and
-// side by side on a tall one. It answers the area that is left for the tiles.
-func (s *setter) twoDays(of leaves.Front, area image.Rectangle, wide bool, apart int) image.Rectangle {
-	const dayWide, dayTall = 560, 640
-	all := area
+// side by side on a tall one, lower where a strip takes its room as well. It answers the area that is left for the tiles.
+func (s *setter) twoDays(of leaves.Front, area image.Rectangle, wide, strip bool, apart int) image.Rectangle {
+	const dayWide, dayTall, dayLow = 560, 640, 516
+	all, high := area, dayTall
+	if strip {
+		high = dayLow
+	}
 	across, down := 1, 2
 	if wide {
 		all.Max.X = all.Min.X + dayWide
 		area.Min.X = all.Max.X + apart
 	} else {
-		all.Max.Y = all.Min.Y + dayTall
+		all.Max.Y = all.Min.Y + high
 		area.Min.Y = all.Max.Y + apart
 		across, down = down, across
 	}

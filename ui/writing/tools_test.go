@@ -2,6 +2,7 @@ package writing
 
 import (
 	"image"
+	"slices"
 	"testing"
 	"time"
 
@@ -32,13 +33,16 @@ func TestRubbingLetsTheScreenSettle(t *testing.T) {
 	}
 	at(surface.Up, to)
 	r.settled()
-	r.does(Tool, BarEraser) // taken only once the lift has been
-	if n := len(r.onPage()); n != 1 {
+	r.does(Tool, BarEraser) // taken only once the lift has been; it opens the choices of the rubber over the page
+	ofLine := func() []image.Rectangle {
+		return slices.DeleteFunc(r.onPage(), func(p image.Rectangle) bool { return y < p.Min.Y || y >= p.Max.Y })
+	}
+	if n := len(ofLine()); n != 1 {
 		t.Errorf("the screen was told %d times before it settled", n)
 	}
 	w.settle <- time.Time{}
 	var told []image.Rectangle
-	testkit.Eventually(t, "the screen told of the rest", func() bool { told = append(told, r.onPage()...); return len(told) > 0 })
+	testkit.Eventually(t, "the screen told of the rest", func() bool { told = append(told, ofLine()...); return len(told) > 0 })
 	if p := told[0]; p.Min.X > from || p.Max.X < to-step {
 		t.Errorf("told of %v alone", p)
 	}

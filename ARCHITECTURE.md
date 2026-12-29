@@ -55,7 +55,8 @@ domain/figures            a number as its source writes it, digit for digit
 domain/hues               where each colour of the light we see begins among the wavelengths
 domain/passage            sentences of an article with its revision
 domain/ink                handwriting: nine pens and how wide each draws; strokes moved, resized, turned and made
-                          straight; a Page of layers with what is rubbed out or circled; a Book of pages
+                          straight; a Page of layers with what is rubbed out or circled; a Book of pages; the first line of what is
+                          written, for a row of a list (FirstLine)
 domain/solid              where the atoms of a crystal or a molecule are: a Cell of any shape with its volume, density,
                           system and neighbours (Around); a named Structure; the Model of balls, edges and joins
                           that either is drawn as; Agrees, a density held to its published range
@@ -69,7 +70,7 @@ domain/kitchen            a recipe's amounts made more or less in the units they
                           pieces (Weighed), what a mix holds (Mix), a temperature on three scales
 domain/dials              what the reader of a laboratory sets: a Dial with its limits and steps, a Rack of them, a Set
 domain/record             what a reader writes down of their own: an Entry of a sort its app names, with its Fields, its
-                          ingredients and its log of temperatures; each change answers another entry
+                          ingredients (whole or ground where an app asks) and its log of temperatures; each change answers another entry
 domain/hand               the strokes of a plain hand, for sample words that look written (Lines)
 domain/played             a game of any kind played at one tablet, as it is kept: who sat where, what was chosen, every
                           move in the game's own words and how it ended; seats left empty and teams
@@ -98,7 +99,7 @@ application/journal       dated entries of an app's own kind (Entry), the latest
                           notebooks, copied as a table; the words that say what came of it
 application/diary         the reader's own entries in an app of leaves (Open): begun, written by pen or keys, chosen from a list,
                           deleted after asking; recipes with their batches and costs, a few entries side by side, copies out and
-                          in; the pieces an app builds pages of its own with
+                          in; the pieces an app builds pages of its own with; an app's own words for what a recipe makes (Recipes)
 application/stamp         how dates and times are written; the update line, Updated
 application/story         Source and Pictures (the ports), Part, Block, View, Waiting, Compose
 application/reading       articles fetched once, kept with their pictures (Stock) and worded with their credits
@@ -234,7 +235,7 @@ ui/atlas                  what every atlas's screens share: where it sits (Geome
                           country numbered, the number beside it where there is no room on it (NumberEvery);
                           the page of where a collection's things were made (Made)
 ui/leaf                   leaves measured and drawn on an atlas's frame (Painter, Shown); what a tap on one does; the
-                          loop of an app of leaves (Run)
+                          loop of an app of leaves (Run); a front page with room for one tile more than its grid
 ui/atlas/loop             the run loop of an atlas over its desk, its painters and its own pages (Pages)
 ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas is shown by; a diary's entries, written by hand (ByHand)
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by; the same as lines (Lines)

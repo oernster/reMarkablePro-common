@@ -119,7 +119,7 @@ type itemPut struct {
 func (b items) across() int { return max(1, b.Across) }
 
 // down is how many rows a column has.
-func (b items) down() int { return (len(b.Rows) + b.across() - 1) / b.across() }
+func (b items) down() int { return max(1, (len(b.Rows)+b.across()-1)/b.across()) }
 
 func (b items) each(w float64) float64 {
 	return (w - itemNext*float64(b.across()-1)) / float64(b.across())

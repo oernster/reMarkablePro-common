@@ -1,5 +1,7 @@
 package leaves
 
+import "remarkablepro-common/domain/ink"
+
 import "remarkablepro-common/domain/cutaway"
 
 // The hues a fill may have, as ui/theme names them.
@@ -68,10 +70,11 @@ type (
 	Note struct{ Words string }
 
 	// Name is what the page is about, large, with a line under it. Px is its size at the most; 0 for
-	// the usual.
+	// the usual. Hand is one written by hand, in place of the typed one.
 	Name struct {
 		Name, Under string
 		Px          int
+		Hand        []ink.Stroke
 	}
 
 	// Facts are labels with their values.

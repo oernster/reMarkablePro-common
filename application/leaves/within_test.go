@@ -46,3 +46,13 @@ func TestFindIsNamedByTheBook(t *testing.T) {
 		}
 	}
 }
+
+// A name begins with a large letter whatever its first one is.
+func TestCapital(t *testing.T) {
+	t.Parallel()
+	for of, want := range map[string]string{"": "", "éclair": "Éclair", "walnut": "Walnut", "½ egg": "½ egg"} {
+		if got := leaves.Capital(of); got != want {
+			t.Errorf("%q begins as %q", of, got)
+		}
+	}
+}
