@@ -1,6 +1,6 @@
 # Setting up a reMarkable Paper Pro for the apps
 
-**On Windows or a Mac with Apple Silicon you do not need this guide:** [InkFoundry](https://ernster.dev/InkFoundry/)
+**On Windows, a Mac with Apple Silicon or 64-bit Linux you do not need this guide:** [InkFoundry](https://ernster.dev/InkFoundry/)
 prepares the tablet and installs the apps you tick. Read
 [Keep your documents](#before-you-start-keep-your-documents) first all the same.
 
