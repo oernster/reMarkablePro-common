@@ -18,6 +18,8 @@ type Library struct {
 	mu   sync.Mutex
 	held map[string]article.Article
 	boom string
+	// full is what saving answers; none when nil.
+	full error
 }
 
 // NewLibrary is a library with nothing in it.
@@ -28,6 +30,13 @@ func (l *Library) Boom(title string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.boom = title
+}
+
+// Fill makes saving answer err, as a full tablet does; nil ends that.
+func (l *Library) Fill(err error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.full = err
 }
 
 // Has, Load, Save and Entries are the library an app reads.
@@ -54,6 +63,9 @@ func (l *Library) Load(title string) (article.Article, error) {
 func (l *Library) Save(a article.Article) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.full != nil {
+		return l.full
+	}
 	l.held[a.Topic.Title] = a
 	return nil
 }

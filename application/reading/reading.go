@@ -39,6 +39,13 @@ var ErrNoArticle = errors.New("no article")
 // ErrRefused is a source asking to be left alone for a while.
 var ErrRefused = errors.New("the source refused")
 
+// ErrNotKept is an article that came but could not be saved on the tablet.
+var ErrNotKept = errors.New("not saved")
+
+// SaysNotKept tells a reader of ErrNotKept. The usual reason is a full tablet, which is
+// asked and not claimed: nothing here has looked.
+const SaysNotKept = "Not saved: is the tablet full?"
+
 // Source reads a topic's article from the web, its pictures named but not
 // fetched. A topic with none gives an error wrapping ErrNoArticle.
 type Source interface {
@@ -71,14 +78,19 @@ type Stock struct {
 }
 
 // Fetch has t's words kept, fetching them. A failure to keep them is an error
-// too.
+// wrapping ErrNotKept.
 func (s Stock) Fetch(ctx context.Context, t article.Topic) error {
 	a, err := s.Source.Article(ctx, t)
 	if err != nil {
 		return err
 	}
+	return s.Save(a)
+}
+
+// Save keeps a's words; a failure is an error wrapping ErrNotKept.
+func (s Stock) Save(a article.Article) error {
 	if err := s.Library.Save(a); err != nil {
-		return fmt.Errorf("keeping %q: %w", t.Title, err)
+		return fmt.Errorf("%w: %q: %w", ErrNotKept, a.Topic.Title, err)
 	}
 	return nil
 }

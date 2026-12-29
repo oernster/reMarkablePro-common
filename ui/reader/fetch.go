@@ -128,6 +128,8 @@ func whyNot(err error) string {
 		return SaysNone
 	case errors.Is(err, reading.ErrRefused):
 		return SaysRefused
+	case errors.Is(err, reading.ErrNotKept):
+		return reading.SaysNotKept
 	}
 	return SaysOffline
 }

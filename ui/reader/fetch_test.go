@@ -56,6 +56,17 @@ func TestAnArticleThatCannotBeHadSaysWhy(t *testing.T) {
 	}
 }
 
+// An article that came and could not be saved never blames the network.
+func TestAnArticleThatCannotBeSavedSaysSo(t *testing.T) {
+	t.Parallel()
+	f := newFetching()
+	f.lib.Fill(testkit.ErrDown)
+	f.Ask(t.Context(), "Ash")
+	if got := f.Took(<-f.Fetched()); got != Failed || f.Says("Ash") != reading.SaysNotKept {
+		t.Errorf("outcome %v, says %q", got, f.Says("Ash"))
+	}
+}
+
 func TestAnArticleGivenUpChangesNothing(t *testing.T) {
 	t.Parallel()
 	f := newFetching()
