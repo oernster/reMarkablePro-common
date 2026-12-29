@@ -21,7 +21,7 @@ func (l *Loop) tap(ctx context.Context, at image.Point) (gone bool) {
 		return false
 	}
 	if s.Act == atlas.Menu {
-		l.boxes.Aside(func() { gone = l.menu(ctx) })
+		l.boxes.Aside(func() { gone = l.menu(ctx, l.over(ctx)) })
 	} else {
 		faulted := true
 		l.guard(func() { gone = l.answer(ctx, s, at) || l.padded(ctx); faulted = false })
@@ -137,11 +137,11 @@ func (l *Loop) key(at int) {
 	l.view.typed, l.view.page = l.painter().Shell().Lists.Entered(l.view.typed, at), 0
 }
 
-// menu shows the corner menu and does what was chosen: the figures' sources go
+// menu shows the corner menu over a page and does what was chosen: the figures' sources go
 // back to it as About and the licence do.
-func (l *Loop) menu(ctx context.Context) (gone bool) {
+func (l *Loop) menu(ctx context.Context, over screens.Over) (gone bool) {
 	for {
-		c, _ := l.session().MenuWith(ctx, l.t.Info, atlas.MenuAbout, atlas.MenuLicence, nil, nil)
+		c, _ := over(l.session()).MenuWith(ctx, l.t.Info, atlas.MenuAbout, atlas.MenuLicence, nil, nil)
 		if c == atlas.MenuFigures {
 			if c = l.figures(ctx); c == screens.Back {
 				continue

@@ -36,8 +36,8 @@ type fakeDrawer struct{ pages int }
 
 func drawn(s string) *image.RGBA { return &image.RGBA{Pix: []byte(s)} }
 
-func (fakeDrawer) Shared() Geometry  { return For(surface.Landscape, 2) }
-func (fakeDrawer) Menu() *image.RGBA { return drawn("menu") }
+func (fakeDrawer) Shared() Geometry                   { return For(surface.Landscape, 2) }
+func (fakeDrawer) Menu(under *image.RGBA) *image.RGBA { return drawn("menu" + string(under.Pix)) }
 func (fakeDrawer) Licence(v story.View, page int) *image.RGBA {
 	return drawn("licence:" + v.Title + ":" + string(rune('0'+page)))
 }
@@ -59,7 +59,7 @@ func rig(pages int) (Session, *fakeScreen, chan time.Time) {
 	return Session{
 		Screen: s, Drawer: func() Drawer { return fakeDrawer{pages: pages} },
 		After: func(time.Duration) <-chan time.Time { return tick },
-		Guard: func(work func()) { work() }, Log: discard{},
+		Guard: func(work func()) { work() }, Log: discard{}, Under: func() *image.RGBA { return drawn("") },
 	}, s, tick
 }
 

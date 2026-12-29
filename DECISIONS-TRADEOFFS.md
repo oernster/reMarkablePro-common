@@ -51,6 +51,10 @@ so the asking has connections of its own and no page waits. It holds a few more 
 **A button that leads nowhere is not shown.** Every button does something. Pages of the same kind can differ by a
 button; only arrows and steppers turn grey at their end.
 
+**The menu opens over the page.** It is a panel over the corner whose button was tapped, not a screen of its own, so the
+reader never loses sight of where they are. It hides that corner while it is open; its rows are smaller than a screen
+of buttons would allow, though still taller than a fingertip.
+
 **A failure is said in words.** A page that cannot be drawn or fetched says why, with the menu still on it. Each
 way of failing needs its own wording.
 

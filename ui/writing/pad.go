@@ -29,14 +29,14 @@ type Drawer interface {
 }
 
 // Pad writes in notebooks on Screen. Session runs the shared screens on it;
-// After waits (time.After in production). Menu shows the app's corner menu and
-// answers whether the run is over; Fault draws the screen that says in words
+// After waits (time.After in production). Menu shows the app's corner menu
+// over the page and answers whether the run is over; Fault draws the screen that says in words
 // that the app itself failed.
 type Pad struct {
 	Screen  Screen
 	Drawer  func(surface.Layout) Drawer
 	Session screens.Session
-	Menu    func(ctx context.Context) (gone bool)
+	Menu    func(ctx context.Context, over screens.Over) (gone bool)
 	Fault   func(detail string) *image.RGBA
 	// Own answers a tap on a place of the app's own; nil for an app with none.
 	Own func(Spot, *notebook.Notebook) Then
@@ -99,6 +99,7 @@ type open struct {
 	// taken is whether the app took it away, so that nothing more is saved.
 	taken bool
 
+	shown  screens.Showing
 	frame  *image.RGBA // what is showing; nil when it is another screen
 	spots  []Spot
 	layout surface.Layout
@@ -146,7 +147,7 @@ func (b *open) draw() {
 		b.layout = b.Screen.Layout()
 		d := b.drawer().Page(b.n, b.look)
 		b.spots = d.Spots
-		b.Session.Show(d.Frame)
+		b.shown.Show(b.Session, d.Frame)
 		b.frame, b.panel, b.marks = d.Frame, d.Panel, b.marked()
 		b.around = b.drawer().Around(b.n, b.look)
 		b.changed()
@@ -160,7 +161,7 @@ func (b *open) guard(work func()) (faulted bool) {
 		if p := recover(); p != nil {
 			faulted = true
 			b.frame, b.spots = nil, []Spot{{Box: b.geometry().Menu, Act: Menu}}
-			b.Session.Show(b.Fault(fmt.Sprint(p)))
+			b.shown.Show(b.Session, b.Fault(fmt.Sprint(p)))
 		}
 	}()
 	work()

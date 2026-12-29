@@ -173,6 +173,7 @@ type Loop struct {
 	a     Atlas
 	view  view
 	spots []atlas.Spot
+	shown screens.Showing
 	drags <-chan surface.Drag // nil for an app with nothing to drag
 	boxes *writing.Boxes      // those of the page showing
 
@@ -259,7 +260,13 @@ func (l *Loop) boxed() writing.Boxed {
 
 func (l *Loop) show(d atlas.Drawn) {
 	l.spots = d.Spots
-	l.session().Show(d.Frame)
+	l.shown.Show(l.session(), d.Frame)
+}
+
+// over is the menu over what is showing. The boxes on it are left as they are, since the
+// pen taps on the menu.
+func (l *Loop) over(ctx context.Context) screens.Over {
+	return l.shown.Over(func() { l.guard(func() { l.show(l.frame(ctx)) }) })
 }
 
 // frame is what is showing, drawn.

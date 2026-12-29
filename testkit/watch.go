@@ -8,6 +8,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"remarkablepro-common/domain/surface"
 )
 
 // Frame is a frame of a size that says what was drawn in place of the
@@ -31,6 +33,16 @@ func (s *Screen) Sees(t *testing.T, parts ...string) Shown {
 	}
 	t.Fatalf("no frame holds %q; saw %q", parts, passed)
 	return Shown{}
+}
+
+// TurnsMenu turns the tablet while the menu is open over page: the next frame is the menu
+// over that page, turned with it.
+func (s *Screen) TurnsMenu(t *testing.T, to surface.Layout, page string) {
+	t.Helper()
+	s.Turn(t, to)
+	if f := s.Wait(t); f.Layout != to || !strings.HasPrefix(f.Kind, "menu over "+page) {
+		t.Errorf("turned to %s the menu over %q is %q in %s", to, page, f.Kind, f.Layout)
+	}
 }
 
 // TapIn is a finger lifted in the middle of r.

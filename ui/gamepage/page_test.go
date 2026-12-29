@@ -2,7 +2,6 @@ package gamepage
 
 import (
 	"image"
-	"slices"
 	"strings"
 	"testing"
 
@@ -182,20 +181,5 @@ func TestTheMarkAndTheMenu(t *testing.T) {
 	}
 	if x := p.Mark(image.NewRGBA(image.Rect(0, 0, 20, 10)), 40, 10, 100); x != 240 {
 		t.Errorf("one twice as wide as it is tall ends at %d", x)
-	}
-	f, err := canvas.NewFonts()
-	if err != nil {
-		t.Fatal(err)
-	}
-	labels := []string{"Back", "About", "Close"}
-	Menu(f, p.Img, labels)
-	rows := MenuRows(p.Img.Bounds().Size(), len(labels))
-	if !slices.IsSortedFunc(rows, func(a, b image.Rectangle) int { return a.Min.Y - b.Min.Y }) || len(rows) != len(labels) {
-		t.Errorf("rows at %v", rows)
-	}
-	for i, r := range rows {
-		if !r.In(p.Img.Bounds()) || r.Dy() < Target || dark(p.Img, r.Inset(20)) == 0 {
-			t.Errorf("row %d at %v is empty, small or off the page", i, r)
-		}
 	}
 }

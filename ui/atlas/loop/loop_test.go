@@ -249,12 +249,24 @@ func TestTheMenu(t *testing.T) {
 	r.Menu(atlas.MenuFigures)
 	r.Sees("licence About these figures")
 	r.Screen.TapIn(at.StoryBack)
-	r.Sees("menu")
+	r.Sees("menu over page Planets 2")
 	r.Screen.TapIn(at.Menu[atlas.MenuAbout])
 	r.Sees("about")
 	r.Screen.TapIn(at.AboutBack)
 	r.Sees("menu")
 	r.Screen.TapIn(at.Menu[atlas.MenuBack])
+	r.Sees("page Planets 2")
+}
+
+// A tablet turned while the menu is open has the page under it turned too; the page alone
+// is not shown first.
+func TestTheMenuTurnsWithItsPage(t *testing.T) {
+	t.Parallel()
+	r := onVenus(t)
+	r.Does(atlas.Menu, 0)
+	r.Sees("menu over page Planets 2")
+	r.Screen.TurnsMenu(t, surface.Landscape, "page Planets 2")
+	r.Screen.TapIn(atlas.For(surface.Landscape).Menu[atlas.MenuBack])
 	r.Sees("page Planets 2")
 }
 
@@ -285,7 +297,7 @@ func TestAFault(t *testing.T) {
 		t.Error("the log does not say what failed")
 	}
 	r.Does(atlas.Menu, 0)
-	r.Sees("menu")
+	r.Sees("menu over message " + fault)
 }
 
 // An article is asked for by a tap only, opens, turns with the tablet and opens

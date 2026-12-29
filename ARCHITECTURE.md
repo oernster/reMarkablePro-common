@@ -235,7 +235,7 @@ ui/atlas/shots            a desk that keeps nothing, for the pictures an atlas i
 ui/scrawl                 sample words written by hand, for the pictures an app is shown by; the same as lines (Lines)
 ui/keys                   keys on the glass: Board lays them out, Draw draws them, Pressed says which, Typed shows the line
 ui/gamepage               the page every board game draws on: its head and foot, choices, tools, the seats with their
-                          clocks, the menu over a corner and the signs on it
+                          clocks and the signs on it
 ui/screens                the shared screens: geometry, painting, the loops
 ui/solids                 a solid.Model drawn inside a box from a corner, square on or along an edge (Look.Draw), in an
                           app's own colours; Ball, an atom for a key; Turned and Fit for an app's own drawing of a cell
@@ -274,6 +274,7 @@ tests/structural          runs the guards over this tree
 | `Toggler`, `Toggles` | a toggle screen: a choice screen whose choices are each on or off, a box filled with a tick when on, then Back and a note in red beneath; an app that shows one gives a `Toggler`, so the others need not draw it |
 | story layout | splits a story into pages by height: a line of text, the gap between blocks, a picture with its caption kept whole; a picture as wide as the body allows while it fits a page with its caption; a headline wrapped in full up to four lines, each line past the geometry's `StoryTitleLines` moving the page under it down; a heading kept with what follows it; a picture on its way keeping its place (`Block.Size`). `LayStory` lays a story out once, `LaidStory` draws a page of it and `StoryLayout.Holds` says which page shows a picture |
 | `Painter.Fault`, `Painter.PageBar` | a screen that says what went wrong in words, the menu button on it; Back, Previous, Next and the page count, for an app's own paged screens |
+| `MenuRows`, `Painter.Menu`, `Showing` | the corner menu: a panel of rows over the lower right corner of a page, which stays in sight; `Showing` remembers the page an app last showed so that the menu opens over a copy of it at once, drawing it again only for a turned tablet |
 | `MenuControl`, `MenuHit` | the three bars of the corner menu button; a tap within `MenuMargin` of them is on it |
 | `BannerLogo`, `BannerLine`, `Solid` | where an app's logo sits beside its banner or masthead: as tall as the text as drawn (measured from the strings' own ink with the canvas's `StyledInk`), as wide as the logo's shape; `Solid` trims a logo to the part at least half opaque, kept on `About.Mark` |
 | `Foot`, `Painter.FootCells` | the row of controls along a page's foot, each a sign beside its label, spread evenly; the one in use marked |

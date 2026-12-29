@@ -37,7 +37,7 @@ func TestTheMenu(t *testing.T) {
 	t.Parallel()
 	r, _ := writing(t)
 	r.stroke(portrait.Menu.Min.Add(portrait.Menu.Size().Div(2)))
-	r.sees("menu")
+	r.sees("menu over " + written)
 	if writes, _ := r.screen.Writing(); writes {
 		t.Error("the pen writes on the menu")
 	}
@@ -78,7 +78,7 @@ func TestAFaultIsTold(t *testing.T) {
 		t.Errorf("%v is drawn over what it says", got)
 	}
 	r.does(Menu, 0)
-	r.sees("menu")
+	r.sees("menu over fault paper bug")
 	r.menus <- true
 	r.left()
 }

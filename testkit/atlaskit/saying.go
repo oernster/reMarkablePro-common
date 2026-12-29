@@ -86,7 +86,7 @@ func (p Saying) Notes(of []words.Written, page int) atlas.Drawn {
 }
 
 // Menu, About and Licence are the corner menu and what it opens.
-func (p Saying) Menu() *image.RGBA                       { return p.frame("menu") }
+func (p Saying) Menu(under *image.RGBA) *image.RGBA      { return p.frame("menu over %s", under.Pix) }
 func (p Saying) About(screens.About) *image.RGBA         { return p.frame("about") }
 func (p Saying) Licence(v story.View, _ int) *image.RGBA { return p.frame("licence %s", v.Title) }
 

@@ -108,7 +108,7 @@ func (b *open) does(ctx context.Context, s Spot) (gone bool) {
 	n := b.n
 	switch s.Act {
 	case Menu:
-		b.aside(func() { gone = b.Menu(ctx) })
+		b.aside(func() { gone = b.Menu(ctx, b.shown.Over(b.draw)) })
 		return gone
 	case Finish:
 		b.leave()

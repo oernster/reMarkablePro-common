@@ -239,7 +239,7 @@ func TestTheSharedScreens(t *testing.T) {
 			f.Error("one line takes more than a page")
 		}
 		size := p.Blank().Img.Bounds()
-		for what, img := range map[string]*image.RGBA{"menu": p.Menu(), "choices": p.Choices("Which", []string{"One", "Two"}, 0), "licence": p.Licence(v, 0), "message": p.Message("Oh", "no").Frame} {
+		for what, img := range map[string]*image.RGBA{"menu": p.Menu(p.Blank().Img), "choices": p.Choices("Which", []string{"One", "Two"}, 0), "licence": p.Licence(v, 0), "message": p.Message("Oh", "no").Frame} {
 			if img.Bounds() != size {
 				f.Errorf("the %s is %v", what, img.Bounds())
 			}

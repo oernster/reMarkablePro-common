@@ -26,7 +26,8 @@ type Screen interface {
 // Shared is where their parts sit.
 type Drawer interface {
 	Shared() Geometry
-	Menu() *image.RGBA
+	// Menu draws the menu on the page it opens over.
+	Menu(under *image.RGBA) *image.RGBA
 	About(a About) *image.RGBA
 	Choices(title string, labels []string, marked int) *image.RGBA
 	Story(v story.View, page int) *image.RGBA
@@ -54,8 +55,10 @@ const (
 
 // Session runs the shared screens on Screen. Drawer is the drawer for the
 // layout the screen is in now; Guard runs drawing work, turning a panic into
-// something the app shows; After waits (time.After in production).
+// something the app shows; After waits (time.After in production). Under is a page for the
+// menu to be drawn on, in the layout the screen is in now; Showing.Over gives it.
 type Session struct {
+	Under  func() *image.RGBA
 	Screen Screen
 	Drawer func() Drawer
 	After  func(time.Duration) <-chan time.Time
@@ -70,10 +73,10 @@ func (s Session) Show(frame *image.RGBA) {
 	}
 }
 
-// Menu shows the menu and answers the index of the button tapped, else
+// Menu shows the menu over the page and answers the index of the button tapped, else
 // Timeout or Gone. A tap outside the buttons is ignored.
 func (s Session) Menu(ctx context.Context) int {
-	return s.buttons(ctx, func() *image.RGBA { return s.Drawer().Menu() },
+	return s.buttons(ctx, func() *image.RGBA { return s.Drawer().Menu(s.Under()) },
 		func() []image.Rectangle { return s.Drawer().Shared().Menu })
 }
 

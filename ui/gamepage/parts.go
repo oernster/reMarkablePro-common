@@ -121,34 +121,6 @@ func (p *Page[A]) Seat(r image.Rectangle, s Plate, piece func(image.Rectangle)) 
 	p.Fit(s.Under, left, r.Min.Y+r.Dy()*78/100, underRoom, Said, Label, canvas.Sans, theme.Black, canvas.Start)
 }
 
-// The menu over the corner of a page.
-const (
-	menuW, menuRow, menuOff = 620, 120, 24
-	menuPx, menuIn          = 44, 50
-)
-
-// MenuRows are where n of the menu's buttons sit on a page of a size, over its lower right corner.
-func MenuRows(page image.Point, n int) (out []image.Rectangle) {
-	x, y := page.X-menuW-menuOff, page.Y-menuRow*n-menuOff
-	for i := range n {
-		out = append(out, screens.Rect(x, y+i*menuRow, menuW, menuRow))
-	}
-	return out
-}
-
-// Menu draws the menu over a frame.
-func Menu(f *canvas.Fonts, frame *image.RGBA, labels []string) {
-	c := canvas.Over(f, frame)
-	rows := MenuRows(frame.Bounds().Size(), len(labels))
-	c.Panel(image.Rectangle{Min: rows[0].Min, Max: rows[len(rows)-1].Max}, corner, edge+edge, theme.White, theme.Black)
-	for i, r := range rows {
-		if i > 0 {
-			c.Fill(image.Rect(r.Min.X, r.Min.Y-1, r.Max.X, r.Min.Y+2), theme.Black)
-		}
-		c.StyledText(labels[i], r.Min.X+menuIn, r.Min.Y+menuRow/2+screens.LabelDrop(menuPx), menuPx, canvas.SansBold, theme.Black, canvas.Start)
-	}
-}
-
 // Sign is a small drawing beside a tool's name.
 type Sign int
 

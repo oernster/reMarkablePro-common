@@ -283,8 +283,10 @@ leaves the box, that an element without a colour is told and that smaller balls 
 `ui/screens` checks that a banner logo's top and foot meet the title's and
 subtitle's ink within a pixel in sans and serif, that its width follows the
 logo's shape and that `Solid` keeps a solid block while leaving a faint stray
-pixel out. It checks, in both layouts and for menus of two and three buttons,
-that the menu buttons, the story areas and the choice buttons sit inside the
+pixel out. It checks that the menu is drawn over the corner of a page with
+nothing else on that page touched and that a turned tablet has the page under it
+drawn again without being shown alone. It checks, in both layouts and for menus of
+two and three buttons, that the menu buttons, the story areas and the choice buttons sit inside the
 frame with none overlapping another, for a full large grid, a full dense
 grid and a list longer than it, with a note beneath Back still inside the
 frame and dense labels at no less than the reading size. The About screen's

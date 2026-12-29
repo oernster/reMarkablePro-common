@@ -84,8 +84,9 @@ func (r *rig) start() {
 	pad := Pad{
 		Screen: r.screen, Own: r.own, Drawer: func(l surface.Layout) Drawer { return painters[l] },
 		Session: screens.Session{Screen: r.screen, Drawer: func() screens.Drawer { return asker{} }, After: r.after, Guard: func(work func()) { work() }, Log: r.log},
-		Menu: func(context.Context) bool {
-			r.screen.Show(testkit.Frame(portrait.Width, portrait.Height, "menu"))
+		Menu: func(_ context.Context, over screens.Over) bool {
+			under := over(screens.Session{Screen: r.screen, Drawer: func() screens.Drawer { return asker{} }}).Under()
+			r.screen.Show(testkit.Frame(portrait.Width, portrait.Height, "menu over %s", under.Pix))
 			return <-r.menus
 		},
 		Fault: func(detail string) *image.RGBA {

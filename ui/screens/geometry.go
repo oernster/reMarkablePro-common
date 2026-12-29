@@ -1,5 +1,5 @@
-// Package screens holds the screens every app on the tablet shares: a menu of
-// large buttons, a list of choices and a story read page by page. Geometry is
+// Package screens holds the screens every app on the tablet shares: a menu
+// over the corner of a page, a list of choices and a story read page by page. Geometry is
 // where their parts sit in each layout; Painter draws them; the loops that
 // run them are in run.go.
 package screens
@@ -69,13 +69,6 @@ const (
 	storyTurnW   = 380
 )
 
-// The menu: buttons of one size stacked in the middle of the frame.
-const (
-	menuButtonW   = 1100
-	menuButtonH   = 200
-	menuButtonGap = 60
-)
-
 // The About screen: the app's name where a choice screen's title goes, its
 // subtitle on AboutSubtitleY, the logo's square under that, the text under
 // the logo and Back at the foot, the size of a story page's Back.
@@ -104,7 +97,6 @@ const (
 
 // Text sizes in pixels.
 const (
-	MenuPx        = 80
 	ChoicePx      = 64
 	ChoiceDensePx = 52
 	ChoiceTitlePx = 66
@@ -131,7 +123,7 @@ func landscape(menuButtons int) Geometry {
 		choice:          choiceGrid{columns: 2, w: 1000, h: 190, colGap: 40, rowGap: 40},
 		dense:           choiceGrid{columns: 3, w: 653, h: denseH, colGap: 40, rowGap: denseRowGap},
 	}
-	g.Menu = stack(g.Width, g.Height, menuButtons, menuButtonW, menuButtonH, menuButtonGap)
+	g.Menu = MenuRows(image.Pt(g.Width, g.Height), menuButtons)
 	g.StoryBody = image.Rect(storyMargin, storyBodyTop, g.Width-storyMargin, storyBarTop-storyGap)
 	g.StoryBack = Rect(storyMargin/2, storyBarTop, storyBackW, storyBarH)
 	g.StoryNext = Rect(g.Width-storyMargin/2-storyTurnW, storyBarTop, storyTurnW, storyBarH)
@@ -149,7 +141,7 @@ func portrait(menuButtons int) Geometry {
 		choice:          choiceGrid{columns: 1, w: 1000, h: 160, rowGap: 30},
 		dense:           choiceGrid{columns: 2, w: 740, h: denseH, colGap: 40, rowGap: denseRowGap},
 	}
-	g.Menu = stack(g.Width, g.Height, menuButtons, menuButtonW, menuButtonH, menuButtonGap)
+	g.Menu = MenuRows(image.Pt(g.Width, g.Height), menuButtons)
 	// Back sits beneath Previous, the page count and Next, since the three
 	// do not fit one row beside it at this width.
 	storyBottom := g.Height - margin
@@ -167,17 +159,6 @@ func portrait(menuButtons int) Geometry {
 func (g *Geometry) about(side int) {
 	g.AboutLogo = Rect((g.Width-side)/2, aboutLogoTop, side, side)
 	g.AboutBack = Rect((g.Width-storyBackW)/2, g.Height-storyMargin/2-storyBarH, storyBackW, storyBarH)
-}
-
-// stack is n buttons of one size stacked in the middle of a frame, top to
-// bottom.
-func stack(width, height, n, w, h, gap int) []image.Rectangle {
-	left, top := (width-w)/2, (height-(n*h+(n-1)*gap))/2
-	out := make([]image.Rectangle, n)
-	for i := range out {
-		out[i] = Rect(left, top+i*(h+gap), w, h)
-	}
-	return out
 }
 
 // Shown is how many of n choices a list screen shows: all of them up to
