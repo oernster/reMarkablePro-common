@@ -119,7 +119,7 @@ machine for words that do not fit. Such a page can hold only what the painter kn
 
 ## Installing
 
-**InkFoundry on Windows; scripts everywhere else.** Most people never need the source. On macOS and Linux an
+**InkFoundry on Windows and macOS; scripts everywhere else.** Most people never need the source. On Linux an
 app is built from it, which takes a developer's tools.
 
 **A tablet never gets a later version than the published one.** The install scripts read the published list first and
